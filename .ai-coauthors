@@ -1,0 +1,7 @@
+# key=Name <email>   (used by scripts/commit.sh; the email <AI@users.noreply.github.com> is fixed by the assessment PDF)
+# UNRESOLVED FOR HUMAN CONFIRMATION: confirm the exact display name for `antigravity`
+# (e.g. "Google Antigravity (Gemini 4 Hydrogen)" or "Google Antigravity") before your first Antigravity commit.
+# Never invent another email address, and never list a tool you did not use.
+antigravity=Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>
+claude=Claude <AI@users.noreply.github.com>
+chatgpt=ChatGPT <AI@users.noreply.github.com>

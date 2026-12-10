@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Enforces: header format, TDD phase line, Req line, and the exact AI co-author trailer layout.
+set -uo pipefail
+f="$1"
+fail() { echo "commit-msg: $1" >&2; exit 1; }
+[[ "${SEATCRAFT_VIA_SCRIPT:-0}" == "1" ]] || fail "commit through ./scripts/commit.sh (it declares AI/human authorship and keeps the trailer format)."
+header="$(head -n1 "$f" | tr -d '\r')"
+re='^(feat|fix|test|refactor|perf|docs|build|ci|chore|style|revert)(\([a-z0-9-]+\))?!?: .+'
+[[ "$header" =~ $re ]] || fail "subject must be 'type(scope): summary' (got: $header)"
+(( ${#header} <= 72 )) || fail "subject is ${#header} chars; keep it <= 72"
+type="${header%%[(:!]*}"
+tdd="$(grep -E '^TDD: (RED|GREEN|REFACTOR|HARDEN)$' "$f" | head -n1 | sed 's/^TDD: //' || true)"
+case "$type" in
+  test)      [[ "$tdd" == "RED" || "$tdd" == "HARDEN" ]] || fail "test commits need 'TDD: RED' (fails for the right reason) or 'TDD: HARDEN' (extra tests that already pass)";;
+  feat|fix|perf) [[ "$tdd" == "GREEN" ]] || fail "$type commits need 'TDD: GREEN' (preceded by a RED commit)";;
+  refactor)  [[ "$tdd" == "REFACTOR" ]] || fail "refactor commits need 'TDD: REFACTOR'";;
+esac
+if [[ -n "$tdd" ]]; then
+  grep -E '^Req: [A-Z][A-Za-z0-9-]*(, [A-Z][A-Za-z0-9-]*)*$' "$f" >/dev/null || fail "add a 'Req: <ID>[, <ID>]' line (IDs from docs/00-requirements-matrix.md)"
+  if [[ "$tdd" == "RED" ]]; then
+    grep -E '^Failure: .{10,}' "$f" >/dev/null || fail "RED commits must quote the real failure on a 'Failure: ...' line"
+  fi
+fi
+awk '
+{ sub(/\r$/, "", $0); lines[NR]=$0 }
+END {
+  first=0
+  for (i=1;i<=NR;i++) if (lines[i] ~ /^Co-authored-by:/) { first=i; break }
+  if (first==0) exit 0
+  if (first<4) exit 11
+  if (lines[first-1]!="" || lines[first-2]!="") exit 12
+  if (lines[first-3]=="") exit 13
+  for (i=first;i<=NR;i++) { if (lines[i]=="") continue
+    if (lines[i] !~ /^Co-authored-by: .+ <AI@users\.noreply\.github\.com>$/) exit 14 }
+  exit 0
+}' "$f"
+case $? in
+  0) ;;
+  12|13|11) fail "trailer must follow exactly two empty lines after the body";;
+  14) fail "trailer lines must be 'Co-authored-by: Name <AI@users.noreply.github.com>' and last in the message";;
+esac
+exit 0

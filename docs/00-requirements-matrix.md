@@ -1,0 +1,75 @@
+# Requirements traceability matrix
+
+Sources: **PDF** = `Event_Ticket_Booking_System_Incubyte_Assessment.pdf` (4 pages). **JD** = Software Craftsperson Apprentice job description (context only, no requirements).
+Status values: `todo`, `red`, `green`, `done` (done = RED+GREEN commits exist, tests pass, evidence linked). The human updates status at each milestone exit.
+Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). **C** engineering improvement. **D** optional. Only A is mandatory.
+
+## A. Explicit assessment requirements
+
+| ID | Exact source requirement (quoted or tight excerpt) | Src | Responsibility | Acceptance criteria | Required tests | Evidence | Status |
+|---|---|---|---|---|---|---|---|
+| E-TECH-01 | "Node.js/TypeScript (with Express/NestJS)" | PDF p1 | backend | Express + TS builds, runs | typecheck gate, boot smoke | CI log | todo |
+| E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | test report | todo |
+| E-AUTH-01 | "Users must be able to register" `POST /api/auth/register` | PDF p1 | auth | 201 with user (no hash), role=user; duplicate email 409 | unit, integration, security | RED/GREEN commits | todo |
+| E-AUTH-02 | "...and log in" `POST /api/auth/login` | PDF p1 | auth | 200 + token on valid creds; generic 401 otherwise | integration, security | commits | todo |
+| E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | commits | todo |
+| E-EVT-01 | `POST /api/events`: "Add a new event (Admin only)" | PDF p1 | events | admin 201; user 403; no token 401; validation | integration, security | commits | todo |
+| E-EVT-02 | `GET /api/events`: "View a list of all upcoming events" | PDF p1 | events | only starts_at > now(); ordered by start; paginated | integration | commits | todo |
+| E-EVT-03 | `GET /api/events/search`: "by name, venue, category, date range, or price range" | PDF p1 | events | each filter and combinations; invalid ranges 400 | integration, property (filters) | commits | todo |
+| E-EVT-04 | `PUT /api/events/:id`: "Update an event's details (Admin only)" | PDF p1 | events | admin only; code uniqueness; 404 | integration, security | commits | todo |
+| E-EVT-05 | `DELETE /api/events/:id`: "Delete an event (Admin only)" | PDF p1 | events | admin only; policy in BR-DEL (ADR-0005) | integration | commits | todo |
+| E-BKG-01 | `POST /api/events/:id/book` "{ "tickets": 2 }, and seats available decrease by that amount" | PDF p1 | bookings | atomic reserve+insert; seats decrease exactly | integration, concurrency, property | commits | todo |
+| E-BKG-02 | `POST /api/events/:id/add-seats` "{ "seats": 50 } (Admin only)" | PDF p1 | events | admin only; seats_available += n atomically | integration, concurrency | commits | todo |
+| E-BKG-03 | `GET /api/bookings/me`: "View the logged-in user's bookings" | PDF p1 | bookings | only own, newest first, paginated | integration, security | commits | todo |
+| E-BKG-04 | `POST /api/bookings/:id/cancel`: "Cancel a booking (only the user who made it)" | PDF p1 | bookings | see E-BR-05 | integration, concurrency | commits | todo |
+| E-DATA-01 | "unique ID, event code, name, venue, category (e.g., concert, conference, sports, theatre), date and time, ticket price, and number of seats available" | PDF p1 | db/events | all fields stored and returned | schema-constraint tests | migration + tests | todo |
+| E-BR-01 | "No two events may share an event code... must be rejected with a clear error." | PDF p2 | events | create and update both 409 EVENT_CODE_TAKEN; own code on update allowed; race-safe | integration, concurrency | commits | todo |
+| E-BR-02 | "whole number of at least 1 and must not exceed the seats available... seats available must not change." | PDF p2 | bookings | 0, -1, 1.5, "2", null, huge -> 400; > available -> 409; seats unchanged | integration, property | commits | todo |
+| E-BR-03 | "An event whose date and time have already passed cannot be booked." | PDF p2 | bookings | 409 EVENT_STARTED using DB time; seats unchanged | integration | commits | todo |
+| E-BR-04 | "stored with the user, the event, the number of tickets, the total price (ticket price at the time of booking multiplied by the number of tickets), the date and time of booking, and a status (confirmed or cancelled)" | PDF p2 | bookings/db | all stored; later price change leaves total unchanged | integration, property | commits | todo |
+| E-BR-05 | "Only the user who made a booking can cancel it, and only before the event starts... returns its tickets... cannot be cancelled twice." | PDF p2 | bookings | owner only; before start; seats restored once; 2nd cancel 409 | integration, concurrency, property | commits | todo |
+| E-FE-01 | "HTML5, CSS3, Tailwind, and React" SPA | PDF p2 | frontend | builds and runs against API | build gate, E2E | CI log | todo |
+| E-FE-02 | "User registration and login forms." | PDF p2 | frontend/auth | validation, server errors, redirect | RTL, E2E | screenshots | todo |
+| E-FE-03 | "A dashboard or homepage to display all upcoming events." | PDF p2 | frontend/events | list with loading/empty/error | RTL, E2E | screenshots | todo |
+| E-FE-04 | "Functionality to search and filter events." | PDF p2 | frontend/events | all backend filters usable; URL reflects filters | RTL, E2E | screenshots | todo |
+| E-FE-05 | "A "Book" button... choose how many tickets... disabled if the event is sold out or has already started." | PDF p2 | frontend/bookings | quantity 1..available; disabled with reason | RTL, E2E | screenshots | todo |
+| E-FE-06 | "A "My Bookings" page... with a "Cancel" button on bookings that can still be cancelled." | PDF p2 | frontend/bookings | Cancel only when `canCancel` | RTL, E2E | screenshots | todo |
+| E-FE-07 | "(For Admin Users) Forms/UI to add, update, and delete events, and to add seats." | PDF p2 | frontend/admin | all four actions; hidden/blocked for users | RTL, E2E | screenshots | todo |
+| E-FE-08 | "visually appealing, responsive, and provide a great user experience" | PDF p2 | frontend | 390/768/1024/1440 verified, a11y clean | Playwright + axe | screenshots | todo |
+| E-PROC-01 | "Write tests before implementing functionality... clear "Red-Green-Refactor" pattern in your commit history, especially for the backend... high test coverage" | PDF p2 | process | audit script has no unresolved findings | audit-history | audit output | todo |
+| E-PROC-02 | "clean, readable, maintainable code. Follow SOLID... well-documented with meaningful comments and clear naming" | PDF p2 | all code | lint clean; review checklist | lint, review | PR/diff notes | todo |
+| E-PROC-03 | "Commit your changes frequently with clear, descriptive messages that narrate your development journey." | PDF p3 | git | conventional commits, bodies explain | commit-msg hook | git log | todo |
+| E-AI-01 | "For every commit where you used an AI tool... add the AI as a co-author... two empty lines, followed by the co-author trailer." `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>` | PDF p3 | git | every AI-assisted commit has it, exact layout | commit-msg hook, audit | audit output | todo |
+| E-AI-02 | README "must include a detailed section titled "My AI Usage"": tools, how used, reflection | PDF p3 | docs | section present, specific, truthful | review | README | todo |
+| E-AI-03 | "Be prepared to discuss your AI usage in detail during the interview." | PDF p3 | human | - | rehearsal notes | docs/interview-notes.md | todo |
+| E-DEL-01 | "A public Git repository link or Git bundle link" | PDF p3-4 | release | link works or bundle verifies | `git bundle verify` | output | todo |
+| E-DEL-02 | README: explanation, local setup for backend and frontend, screenshots, "My AI Usage" | PDF p3 | docs | clean-clone setup works from README only | fresh-clone run | audit log | todo |
+| E-DEL-03 | "A test report showing the results of your test suite." | PDF p3 | reports | `reports/test-report.md` from real runs | report generator | file | todo |
+| E-DEL-04 | "AI chat history in a prompts/ folder... exactly as your tool exports... Every session... Do not summarise, edit or convert... redact credentials, personal information and local file paths... If a tool cannot export... paste a complete copy... name the tool." | PDF p3-4 | human | every tool/session present, unedited | provenance checklist | prompts/ | todo |
+| E-DEL-05 | "Fresh submission: Start a new repository... first commit must be dated after you received this assessment... not reused" | PDF p4 | git | first commit date > receipt date | audit-history | audit output | todo |
+| E-DEL-06 | "Plagiarism is strictly forbidden... submitting code copied from other repositories" | PDF p4 | human | all code reviewed and understood; no pasted repos | interview readiness | notes | todo |
+
+## B. Necessary technical decisions (not in the PDF)
+| ID | Decision | Where recorded |
+|---|---|---|
+| T-01 | Two independent packages: `backend/`, `frontend/` | ADR-0001 |
+| T-02 | PostgreSQL + Drizzle; migrations versioned | ADR-0001 |
+| T-03 | Bearer JWT (HS256), 1h expiry, stored client-side in memory + sessionStorage | ADR-0002 |
+| T-04 | Role read from DB per request; admins created by seed script only | ADR-0006 |
+| T-05 | Conditional-UPDATE concurrency design | ADR-0003 |
+| T-06 | Money as integer minor units; API uses 2-decimal numbers; currency INR | ADR-0004 |
+| T-07 | Deleting an event that has any booking history is rejected (409) | ADR-0005 |
+| T-08 | Register fields: name, email, password; unknown keys stripped | BR-AUTH |
+| T-09 | All `/api/events*` and `/api/bookings*` require a token (PDF heading "Events (Protected)", "Bookings (Protected)") | BR-ACCESS |
+| T-10 | Category is a closed set: concert, conference, sports, theatre | ADR-0008 |
+| T-11 | Search without `dateFrom` returns upcoming only; with `dateFrom` returns the stated range, including past | ADR-0009 |
+| T-12 | PUT never changes seats; only add-seats and bookings do | BR-EVT |
+| T-13 | Event code normalised to uppercase, pattern `^[A-Z0-9][A-Z0-9_-]{2,31}$` | BR-EVT |
+| T-14 | UUID primary keys; error envelope and codes; pagination envelope | architecture doc |
+| T-15 | Computed DTO fields `status`, `bookable`, `canCancel` from DB time | architecture doc |
+
+## C. Recommended engineering improvements (do not present as required)
+C-01 auth rate limiting; C-02 request IDs + structured logs; C-03 fast-check properties; C-04 StrykerJS on 4 modules; C-05 k6 smoke + contention + one ramp; C-06 axe in Playwright; C-07 EXPLAIN evidence; C-08 GitHub Actions; C-09 ADRs; C-10 security headers (helmet); C-11 graceful shutdown + bounded pool; C-12 body size limit.
+
+## D. Optional enhancements
+D-01 deployment link (brownie points, PDF p4); D-02 idempotency keys (recommended: reject, ADR-0007); D-03 pg_trgm search index (only if EXPLAIN justifies); D-04 screenshot visual-regression baselines (recommended: skip, flaky and adds failure modes); D-05 refresh tokens (reject); D-06 dark mode (skip unless time remains); D-07 spike/soak/recovery k6 profiles (only if time).

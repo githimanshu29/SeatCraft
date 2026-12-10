@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Lightweight pre-commit guard (optional opt-in hook; runs Gitleaks on staged changes if installed).
+# Tests are deliberately NOT run here: a RED commit must be allowed to fail tests.
+# IMPORTANT: The regex check below is ONLY a lightweight fallback guard, NOT comprehensive secret detection.
+# Run `./scripts/scan-secrets.sh --all` (Gitleaks) for full working-tree and git-history secret scanning.
+set -euo pipefail
+
+# 1. AI chat history is evidence: existing files under prompts/ may not be modified or deleted.
+if [[ "${ALLOW_PROMPTS_EDIT:-0}" != "1" ]]; then
+  if git diff --cached --name-status | grep -E '^(M|D|R[0-9]*)[[:space:]]+prompts/' >/dev/null; then
+    echo "pre-commit: files in prompts/ must not be edited, renamed or deleted (add a new file instead)." >&2
+    echo "            Redacting credentials/PII/local paths is allowed: re-run with ALLOW_PROMPTS_EDIT=1." >&2
+    exit 1
+  fi
+fi
+
+# 2. Block obvious env files, private keys, and node_modules.
+staged="$(git diff --cached --name-only --diff-filter=ACM)"
+if grep -E '(^|/)\.env($|\.)|\.pem$|id_rsa|node_modules/' <<<"$staged" | grep -v '\.env\.example$' >/dev/null; then
+  echo "pre-commit: refusing to commit env files, keys or node_modules." >&2
+  exit 1
+fi
+
+# 3. Secret scanning on staged changes (set SKIP_SECRET_SCAN=1 only for a reviewed false positive).
+if [[ "${SKIP_SECRET_SCAN:-0}" != "1" ]]; then
+  repo_root="$(git rev-parse --show-toplevel)"
+  if command -v gitleaks >/dev/null 2>&1 && [[ -x "$repo_root/scripts/scan-secrets.sh" || -f "$repo_root/scripts/scan-secrets.sh" ]]; then
+    bash "$repo_root/scripts/scan-secrets.sh" --staged
+  else
+    echo "pre-commit: gitleaks not on PATH; running lightweight pattern guard only (NOT comprehensive — run ./scripts/scan-secrets.sh --all before pushing)." >&2
+    mapfile -d '' scan_files < <(git diff --cached -z --name-only --diff-filter=ACM | grep -zvE '\.md$|\.env\.example$' || true)
+    if [[ ${#scan_files[@]} -gt 0 ]]; then
+      if git diff --cached -U0 -- "${scan_files[@]}" | grep -E '^\+.*(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(JWT_SECRET|DATABASE_URL)=[^ ]{12,})' >/dev/null; then
+        echo "pre-commit: possible secret matched by lightweight pattern guard (value redacted). Review staged changes; no files were modified." >&2
+        exit 1
+      fi
+    fi
+  fi
+fi
+exit 0
