@@ -17,22 +17,32 @@ export function SignedOutPage() {
 
         <figure
           aria-hidden="true"
-          className="max-w-md rounded-dialog border border-border bg-panel p-5"
+          className="relative max-w-md overflow-hidden rounded-dialog border border-border bg-panel"
         >
-          <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-dashed border-border pb-4">
-            <div className="space-y-3">
-              <div className="h-3.5 w-2/3 rounded-control border border-border/80 bg-surface" />
-              <div className="h-3 w-1/2 rounded-control border border-border/80 bg-surface" />
+          <div className="grid grid-cols-[1fr_7.5rem]">
+            <div className="space-y-4 border-r border-dashed border-border p-5">
+              <div className="flex items-start gap-3">
+                <div className="h-8 w-8 shrink-0 border border-border/80" />
+                <div className="flex-1 space-y-2.5 pt-1.5">
+                  <div className="h-px w-full bg-border" />
+                  <div className="h-px w-3/4 bg-border/80" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pt-1">
+                <div className="h-px bg-border/75" />
+                <div className="h-px bg-border/75" />
+              </div>
             </div>
-            <div className="h-10 w-10 rounded-control border border-border/80 bg-surface" />
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="space-y-2">
-              <div className="h-2.5 w-24 rounded-control border border-border/70 bg-surface" />
-              <div className="h-2.5 w-16 rounded-control border border-border/70 bg-surface" />
+            <div className="flex flex-col justify-between p-4">
+              <div className="ml-auto h-6 w-12 border border-border/80" />
+              <div className="space-y-1.5">
+                <div className="h-px w-full bg-border" />
+                <div className="h-px w-2/3 bg-border/70" />
+              </div>
             </div>
-            <div className="h-6 w-20 rounded-control border border-border/80 bg-surface" />
           </div>
+          <span className="pointer-events-none absolute -top-2 right-[7.5rem] h-4 w-4 translate-x-1/2 rounded-full border border-border bg-surface" />
+          <span className="pointer-events-none absolute -bottom-2 right-[7.5rem] h-4 w-4 translate-x-1/2 rounded-full border border-border bg-surface" />
         </figure>
       </section>
 

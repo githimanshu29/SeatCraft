@@ -17,17 +17,17 @@
 }
 
 [data-theme='dark'] {
-  --surface: oklch(0.185 0.015 245);
-  --panel: oklch(0.225 0.016 245);
-  --border: oklch(0.328 0.02 245);
-  --ink: oklch(0.955 0.006 235);
-  --ink-muted: oklch(0.765 0.018 240);
-  --accent: oklch(0.675 0.125 355);
-  --accent-ink: oklch(0.165 0.015 245);
+  --surface: oklch(0.165 0.004 250);
+  --panel: oklch(0.205 0.004 250);
+  --border: oklch(0.315 0.006 250);
+  --ink: oklch(0.955 0.003 250);
+  --ink-muted: oklch(0.755 0.006 250);
+  --accent: oklch(0.715 0.125 358);
+  --accent-ink: oklch(0.145 0.004 250);
   --brass: oklch(0.785 0.12 80);
   --moss: oklch(0.765 0.105 155);
   --danger: oklch(0.72 0.14 25);
-  --shadow-dialog: 0 22px 48px oklch(0.1 0.01 245 / 0.45);
+  --shadow-dialog: 0 22px 48px oklch(0.08 0.002 250 / 0.55);
   color-scheme: dark;
 }
 

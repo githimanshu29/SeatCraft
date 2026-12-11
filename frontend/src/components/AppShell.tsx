@@ -27,7 +27,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 
 function mobileTabClass({ isActive }: { isActive: boolean }) {
   return [
-    'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control px-2 text-xs font-medium transition-colors duration-150',
+    'flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-control px-1 py-1.5 text-[11px] leading-tight font-medium transition-colors duration-150',
     isActive ? 'text-accent' : 'text-ink-muted hover:text-ink',
   ].join(' ');
 }
