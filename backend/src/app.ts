@@ -6,6 +6,7 @@ import type { AppEnv } from './config/env.js';
 import { createErrorHandler } from './http/middleware/error-handler.js';
 import { getRequestId, requestIdMiddleware } from './http/middleware/request-id.js';
 import { createAuthRouter } from './http/routes/auth.routes.js';
+import { createBookingsRouter } from './http/routes/bookings.routes.js';
 import { createEventsRouter } from './http/routes/events.routes.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 import type { AppLogger } from './shared/logger.js';
@@ -45,6 +46,7 @@ export function createApp(options?: CreateAppOptions): Express {
   options?.registerRoutes?.(app);
 
   app.use('/api/events', createEventsRouter({ pool: options?.pool, env: options?.env }));
+  app.use('/api/bookings', createBookingsRouter({ pool: options?.pool, env: options?.env }));
 
   app.use((_req, res) => {
     res.status(404).json(formatErrorEnvelope('NOT_FOUND', 'Route not found', getRequestId(res)));
