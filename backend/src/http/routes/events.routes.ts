@@ -129,6 +129,8 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
     res.status(200).json(updated);
   });
 
+  router.post('/:id/book', ...userGuards, failClosed);
+
   router.delete('/:id', ...adminGuards, async (req, res) => {
     const id = parseEventId(req.params.id);
     if (!eventsService) {
