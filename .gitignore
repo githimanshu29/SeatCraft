@@ -13,3 +13,20 @@ setup/
 
 explain/
 
+# Third-party AI skills installed locally (not authored by Seatcraft; cited in README "My AI Usage")
+.agents/skills/frontend-design/
+.agents/skills/impeccable/
+.agents/skills/ui-ux-pro-max/
+.agents/skills/vercel-react-best-practices/
+.agents/skills/web-design-guidelines/
+.agents/skills/banner-design/
+.agents/skills/brand/
+.agents/skills/design/
+.agents/skills/design-system/
+.agents/skills/slides/
+.agents/skills/ui-styling/
+.github/agents/
+.github/skills/
+skills-lock.json
+
+

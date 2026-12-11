@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+:root,
+[data-theme='light'] {
+  --surface: oklch(0.953 0.006 230);
+  --panel: oklch(0.988 0.002 220);
+  --border: oklch(0.885 0.012 230);
+  --ink: oklch(0.242 0.025 245);
+  --ink-muted: oklch(0.455 0.024 245);
+  --accent: oklch(0.345 0.115 355);
+  --accent-ink: oklch(0.988 0.002 220);
+  --brass: oklch(0.495 0.105 75);
+  --moss: oklch(0.425 0.085 155);
+  --danger: oklch(0.455 0.145 25);
+  --shadow-dialog: 0 18px 40px oklch(0.242 0.025 245 / 0.14);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --surface: oklch(0.165 0.004 250);
+  --panel: oklch(0.205 0.004 250);
+  --border: oklch(0.315 0.006 250);
+  --ink: oklch(0.955 0.003 250);
+  --ink-muted: oklch(0.755 0.006 250);
+  --accent: oklch(0.715 0.125 358);
+  --accent-ink: oklch(0.145 0.004 250);
+  --brass: oklch(0.785 0.12 80);
+  --moss: oklch(0.765 0.105 155);
+  --danger: oklch(0.72 0.14 25);
+  --shadow-dialog: 0 22px 48px oklch(0.08 0.002 250 / 0.55);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-brass: var(--brass);
+  --color-moss: var(--moss);
+  --color-danger: var(--danger);
+
+  --font-display: 'Big Shoulders Display', sans-serif;
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --radius-control: 4px;
+  --radius-dialog: 10px;
+  --shadow-dialog: var(--shadow-dialog);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes split-flap-roll {
+  from {
+    opacity: 0.45;
+    transform: translateY(-35%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ticket-print-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+.animate-split-flap {
+  animation: split-flap-roll 220ms ease-out both;
+}
+
+.animate-ticket-print {
+  animation: ticket-print-reveal 320ms ease-out both;
+}
+
+.ticket-perforation-mask {
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent 6px, black 6.5px),
+    radial-gradient(circle at 100% 50%, transparent 6px, black 6.5px);
+  mask-composite: intersect;
+}
+
+@media (min-width: 640px) {
+  .ticket-perforation-mask {
+    mask-image:
+      radial-gradient(circle at 0 50%, transparent 8px, black 8.5px),
+      radial-gradient(circle at 100% 50%, transparent 8px, black 8.5px);
+  }
+}
+
+@keyframes ticket-tear {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  40% {
+    opacity: 0.78;
+    transform: translateX(5px) rotate(-0.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-ticket-tear {
+  animation: ticket-tear 260ms ease-out both;
+}
