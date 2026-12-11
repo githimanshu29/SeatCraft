@@ -64,5 +64,13 @@ export function createBookingsService(repo: BookingsRepository) {
         total,
       };
     },
+
+    async cancelBooking(userId: string, bookingId: string): Promise<BookingDto> {
+      const booking = await repo.cancelBooking(userId, bookingId);
+      if (!booking) {
+        throw new AppError(404, 'NOT_FOUND', 'Booking not found');
+      }
+      return toBookingDto(booking);
+    },
   };
 }

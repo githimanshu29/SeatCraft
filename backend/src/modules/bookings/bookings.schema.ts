@@ -11,4 +11,8 @@ export const bookTicketsBodySchema = z.object({
     .min(1, { error: 'tickets must be at least 1' }),
 });
 
+export const bookingIdParamSchema = z.object({
+  id: z.string().uuid({ error: 'Invalid booking ID format' }),
+});
+
 export type BookTicketsBody = z.infer<typeof bookTicketsBodySchema>;

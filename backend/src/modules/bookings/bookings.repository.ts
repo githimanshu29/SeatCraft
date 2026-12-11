@@ -33,6 +33,22 @@ export interface InsertBookingParams {
 
 export interface BookingsRepositoryDeps {
   insertBookingRow?: (client: PoolClient, params: InsertBookingParams) => Promise<BookingRow>;
+  restoreEventSeats?: (
+    client: PoolClient,
+    eventId: string,
+    seatsToRestore: number,
+  ) => Promise<void>;
+}
+
+async function defaultRestoreEventSeats(
+  client: PoolClient,
+  eventId: string,
+  seatsToRestore: number,
+): Promise<void> {
+  await client.query(
+    'UPDATE events SET seats_available = seats_available + $2, updated_at = clock_timestamp() WHERE id = $1',
+    [eventId, seatsToRestore],
+  );
 }
 
 async function defaultInsertBookingRow(
@@ -77,6 +93,7 @@ async function defaultInsertBookingRow(
 /** Creates PostgreSQL-backed transactional operations for bookings. */
 export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDeps) {
   const insertBookingRow = deps?.insertBookingRow ?? defaultInsertBookingRow;
+  const restoreEventSeats = deps?.restoreEventSeats ?? defaultRestoreEventSeats;
 
   return {
     async createBooking(
@@ -216,6 +233,104 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
             eventStarted: Boolean(r.event_started),
           })),
           total: Number(countRes.rows[0]?.total ?? 0),
+        };
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+
+    async cancelBooking(userId: string, bookingId: string): Promise<BookingRow | null> {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const lookup = await client.query<{ event_id: string }>(
+          'SELECT event_id FROM bookings WHERE id = $1',
+          [bookingId],
+        );
+        const eventId = lookup.rows[0]?.event_id;
+        if (!eventId) {
+          await client.query('ROLLBACK');
+          return null;
+        }
+
+        // Canonical lock order: events FIRST, then bookings.
+        const lockedEvent = await client.query<{
+          id: string;
+          name: string;
+          venue: string;
+          starts_at: Date;
+        }>('SELECT id, name, venue, starts_at FROM events WHERE id = $1 FOR UPDATE', [eventId]);
+        const lockedBooking = await client.query<{
+          id: string;
+          user_id: string;
+          status: BookingStatus;
+        }>('SELECT id, user_id, status FROM bookings WHERE id = $1 FOR UPDATE', [bookingId]);
+
+        const eventRow = lockedEvent.rows[0];
+        const bookingRow = lockedBooking.rows[0];
+        if (!eventRow || !bookingRow) {
+          await client.query('ROLLBACK');
+          return null;
+        }
+
+        const updatedRes = await client.query<{
+          id: string;
+          user_id: string;
+          event_id: string;
+          tickets: number;
+          unit_price_minor: number;
+          total_price_minor: string;
+          status: BookingStatus;
+          booked_at: Date;
+          cancelled_at: Date | null;
+        }>(
+          `UPDATE bookings b
+           SET status = 'cancelled', cancelled_at = clock_timestamp()
+           FROM events e
+           WHERE b.id = $1 AND b.user_id = $2 AND b.status = 'confirmed'
+             AND e.id = b.event_id AND e.starts_at > clock_timestamp()
+           RETURNING b.id, b.user_id, b.event_id, b.tickets, b.unit_price_minor, b.total_price_minor, b.status, b.booked_at, b.cancelled_at`,
+          [bookingId, userId],
+        );
+        const updated = updatedRes.rows[0];
+        if (!updated) {
+          await client.query('ROLLBACK');
+          if (bookingRow.user_id !== userId) {
+            throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
+          }
+          if (bookingRow.status === 'cancelled') {
+            throw new AppError(
+              409,
+              'BOOKING_ALREADY_CANCELLED',
+              'Booking has already been cancelled',
+            );
+          }
+          throw new AppError(
+            409,
+            'EVENT_STARTED',
+            'Cannot cancel bookings for an event that has started',
+          );
+        }
+
+        await restoreEventSeats(client, eventRow.id, updated.tickets);
+        await client.query('COMMIT');
+        return {
+          id: updated.id,
+          userId: updated.user_id,
+          eventId: updated.event_id,
+          eventName: eventRow.name,
+          eventVenue: eventRow.venue,
+          eventStartsAt: eventRow.starts_at,
+          tickets: updated.tickets,
+          unitPriceMinor: updated.unit_price_minor,
+          totalPriceMinor: Number(updated.total_price_minor),
+          status: updated.status,
+          bookedAt: updated.booked_at,
+          cancelledAt: updated.cancelled_at,
+          eventStarted: false,
         };
       } catch (err) {
         await client.query('ROLLBACK').catch(() => undefined);
