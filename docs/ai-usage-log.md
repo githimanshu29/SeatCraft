@@ -44,5 +44,21 @@ Append one entry per working session. Be specific and true: include what the AI 
   - `createLogger({ destination })` initially defaulted to `silent` when `NODE_ENV=test`, failing Gap Slice 2 GREEN on first run; fixed so explicit `destination` defaults to `info`.
   - `backend/package.json` and `tests/http/auth-register-validation.test.ts` initially lacked final Prettier formatting in Gap Slice 4 until caught by explicit Prettier verification before commit.
   - `auth.routes.ts` initially used default import `import rateLimit from 'express-rate-limit'`, triggering a deprecation warning in Vitest output until switched to named `import { rateLimit }` before commit.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_01_m0-m2.jsonl` (to export at M2 exit)
-- Commits (SHAs or subjects): `03aa411`/`5555fb5` (`A-01`), `3e1fa05`/`0f7a42d` (`A-02..A-06`), `0f6ee9e`/`672a052` (`A-07..A-09`), `c340f7c`/`67283e5` (`A-10..A-15`), `6cf026d`/`f8ef9b2` (server boot & shutdown), `84ca079`/`351625a` (`headersSent` & safe logging), `f96b317` (SQLSTATE `HARDEN`), `6f4d9fa`/`9078119` (Gap-4 HTTP test split & matrix alignment), `09c4f90`/`c4ef704` (`A-16` `seed:admin`), `c2a2b95`/`b58b55a` (`A-17` rate limit), plus M2 exit ADRs & docs.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_01_m0-m2.jsonl`
+- Commits (SHAs or subjects): `03aa411`/`5555fb5` (`A-01`), `3e1fa05`/`0f7a42d` (`A-02..A-06`), `0f6ee9e`/`672a052` (`A-07..A-09`), `c340f7c`/`67283e5` (`A-10..A-15`), `6cf026d`/`f8ef9b2` (server boot & shutdown), `84ca079`/`351625a` (`headersSent` & safe logging), `f96b317` (SQLSTATE `HARDEN`), `6f4d9fa`/`9078119` (Gap-4 HTTP test split & matrix alignment), `09c4f90`/`c4ef704` (`A-16` `seed:admin`), `c2a2b95`/`b58b55a` (`A-17` rate limit), `8e34778` (M2 exit), `b473b12` (Gitleaks allowlist).
+
+### 2026-12-11 03 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: Milestone 3 (`E-01`..`E-17`, `E-19` + shared-container DB isolation + `getRequestId` refactor)
+- Delegated to the AI:
+  - Implemented Vitest `globalSetup` (`pg-global-setup.ts`) with isolated per-file `CREATE DATABASE` / `DROP DATABASE` lifecycle (`pg-container.ts`), reducing integration suite runtime from ~135s to ~38–60s without sharing mutable state.
+  - Built `shared/money.ts` (`toMinorUnits`/`toMajorPrice` exact decimal parsing + `fast-check` round-trip property), `shared/pagination.ts`, `events.schema.ts`, `events.repository.ts`, `events.service.ts`, and `events.routes.ts` (`POST /`, `PUT /:id`, `POST /:id/add-seats`, `DELETE /:id`, `GET /`).
+  - Wired `test:property` and `test:concurrency` into `package.json` `test:implemented` and `.github/workflows/ci.yml` as their suites were added.
+  - Authored `ADR-0004`, `ADR-0005`, `ADR-0008`, ran full M3 exit verification/audit, and updated progress tracking.
+- Reviewed / changed by me:
+  - Revised and approved optimized execution contract enforcing focused GREEN verification + mandatory CI SHA check + isolated concurrency/property categories.
+  - Approved `refactor(api)` extracting shared `getRequestId` helper across routes and error handler.
+- Wrong or rejected suggestions (with what was wrong):
+  - `prompts/antigravity/2026-12-11_01_m0-m2.jsonl` initially triggered Gitleaks on an abbreviated `JWT_SECRET=replace-with-...` prose example and Git Bash fallback grep; fixed with anchored `^JWT_SECRET=replace-with-$` allowlist and verified zero real leaks via Docker Gitleaks.
+  - Mounting `/api/events` in `app.ts` ahead of `options?.registerRoutes?.(app)` in M3 Slice 3 GREEN shadowed `tests/http/events-validation.test.ts` causing a `501` vs `400` failure until `registerRoutes` mount precedence was moved earlier in `app.ts`.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_02_m3.jsonl` (to export at M3 exit)
+- Commits (SHAs or subjects): `f5fbfd3` (shared Testcontainers DBs), `6790a3d`/`0d3b8c8` (`E-04` money + CI), `3c270f5`/`9c7903e` (`E-01`/`E-05` schema validation), `cd63465`/`b6cd6d2` (`E-02`/`E-03`/`E-08` create), `b676526` (`refactor(api)` `getRequestId`), `a66a534`/`a8406a0` (`E-06`/`E-07` duplicate + 20-way race + CI), `4c6d319`/`9b30c34` (`E-09`..`E-12` `PUT`), `1f49a20`/`14d00b6` (`E-13`..`E-16` `add-seats` + 30-way race), `51d40ff`/`74ea0dd` (`E-17`/`E-19` `DELETE` & upcoming `GET`), plus M3 exit ADRs & docs.
