@@ -47,5 +47,7 @@ export function createBookingsRouter(deps?: BookingsRouterDeps): Router {
     res.status(200).json(result);
   });
 
+  router.post('/:id/cancel', ...userGuards, failClosed);
+
   return router;
 }
