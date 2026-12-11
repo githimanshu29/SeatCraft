@@ -19,6 +19,7 @@ export interface UserWithHash extends PublicUser {
 export interface AuthRepository {
   createUser(input: { name: string; email: string; passwordHash: string }): Promise<PublicUser>;
   findUserByEmail(email: string): Promise<UserWithHash | null>;
+  findUserById(id: string): Promise<PublicUser | null>;
 }
 
 /** Creates PostgreSQL-backed persistence operations for authentication. */
@@ -84,6 +85,30 @@ export function createAuthRepository(pool: Pool): AuthRepository {
         email: found.email,
         role: found.role as 'user' | 'admin',
         passwordHash: found.passwordHash,
+      };
+    },
+
+    async findUserById(id) {
+      const [found] = await db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+        })
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1);
+
+      if (!found) {
+        return null;
+      }
+
+      return {
+        id: found.id,
+        name: found.name,
+        email: found.email,
+        role: found.role as 'user' | 'admin',
       };
     },
   };
