@@ -1,16 +1,23 @@
 import { Pool } from 'pg';
 
-/** Creates a bounded PostgreSQL connection pool. */
+/** Creates a bounded PostgreSQL connection pool with an idle-error listener. */
 export function createDbPool(
   connectionString: string,
   max = 10,
-  _onError?: (err: Error) => void,
+  onError?: (err: Error) => void,
 ): Pool {
-  void _onError;
-  return new Pool({
+  const pool = new Pool({
     connectionString,
     max,
   });
+  pool.on('error', (err) => {
+    if (onError) {
+      onError(err);
+      return;
+    }
+    process.stderr.write(`PostgreSQL pool error: ${err.message}\n`);
+  });
+  return pool;
 }
 
 /** Verifies PostgreSQL connectivity by executing SELECT 1. */

@@ -17,7 +17,7 @@ describe('Server startup cleanup reliability (Section 9)', () => {
 
   it('closes its internally created pg pool when app.listen fails on EADDRINUSE', async () => {
     blocker = net.createServer();
-    await new Promise<void>((resolve) => blocker!.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) => blocker!.listen({ port: 0, exclusive: true }, resolve));
     const addr = blocker.address();
     const busyPort = typeof addr === 'object' && addr !== null ? addr.port : 0;
     expect(busyPort).toBeGreaterThan(0);

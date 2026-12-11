@@ -1,4 +1,4 @@
-import type { Server } from 'node:http';
+import http, { type Server } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Pool } from 'pg';
@@ -27,20 +27,39 @@ function closeHttpServer(server: Server): Promise<void> {
       }
       resolve();
     });
+    server.closeIdleConnections?.();
   });
 }
 
 /** Starts the HTTP server and returns a handle whose close() drains HTTP then closes the pg pool. */
 export async function startServer(deps: StartServerDeps): Promise<ServerHandle> {
-  const pool = deps.pool ?? createDbPool(deps.env.DATABASE_URL, deps.env.PG_POOL_MAX);
   const logger =
     deps.logger ?? createLogger({ level: deps.env.NODE_ENV === 'test' ? 'silent' : 'info' });
+  const ownsPool = !deps.pool;
+  const pool =
+    deps.pool ??
+    createDbPool(deps.env.DATABASE_URL, deps.env.PG_POOL_MAX, (err) => {
+      logger.error({ err }, 'Unexpected PostgreSQL pool error');
+    });
   const app = createApp({ pool, env: deps.env, logger });
 
-  const server = await new Promise<Server>((resolve, reject) => {
-    const srv = app.listen(deps.env.PORT, () => resolve(srv));
-    srv.once('error', reject);
-  });
+  let server: Server;
+  try {
+    server = await new Promise<Server>((resolve, reject) => {
+      const srv = http.createServer(app);
+      srv.once('error', reject);
+      srv.once('listening', () => {
+        srv.off('error', reject);
+        resolve(srv);
+      });
+      srv.listen(deps.env.PORT);
+    });
+  } catch (err) {
+    if (ownsPool) {
+      await closeDbPool(pool);
+    }
+    throw err;
+  }
 
   const addr = server.address();
   const port = typeof addr === 'object' && addr !== null ? addr.port : deps.env.PORT;
