@@ -1,0 +1,1183 @@
+again evaluate it rate it out of 10, list all the evals properly write prompt antigravity if needed to take it on next level
+
+Worked for 4m 56s
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Seatcraft — third engineering evaluation
+I've reviewed the new ZIP file, including its actual TypeScript implementation, SQL migrations, test files, Antigravity transcripts, architecture decisions, progress tracker and GitHub Actions evidence.
+
+I also compared the ZIP against your live GitHub repository.
+
+My verdict: This is meaningful engineering progress. Your backend foundation is becoming credible, but there are some quality gates you should fix before moving deeper into search and bookings.
+
+8.4/10
+Completed engineering foundation
+
+Strong progress
+8.8
+Backend engineering
+
+9.0
+TDD discipline
+
+8.5
+Testing infrastructure
+
+7.5
+Operational readiness
+
+This score evaluates work already delivered, not features still scheduled for later milestones.
+
+One important distinction: I would currently rate the overall assessment completion readiness at approximately 5/10. The search endpoint, booking engine, cancellation, frontend, final README, screenshots and final test report are still outstanding.
+
+You have a strong foundation, not a finished product.
+
+1. Detailed scorecard
+Evaluation category
+
+Score
+
+Assessment
+
+Requirements traceability
+
+9.0
+
+Excellent separation of explicit requirements and design decisions
+
+Architecture
+
+8.7
+
+Good modular monolith and separation of responsibilities
+
+Database schema
+
+9.0
+
+Constraints, foreign keys, indexes and migrations
+
+Authentication
+
+8.5
+
+Argon2id, JWT, DB-authoritative roles
+
+Event management
+
+8.7
+
+CRUD, validation, code normalization, atomic seat additions
+
+API engineering
+
+8.5
+
+Consistent errors, validation, middleware and pagination
+
+TDD methodology
+
+9.2
+
+Visible RED/GREEN and justified refactoring
+
+Adversarial tests
+
+8.7
+
+Meaningful validation and event concurrency scenarios
+
+Test infrastructure
+
+9.0
+
+Shared PostgreSQL container with isolated databases
+
+CI/CD
+
+7.0
+
+Comprehensive workflow, but current CI is failing
+
+Performance engineering
+
+7.5
+
+Good foundations, no actual load-test evidence yet
+
+Security
+
+7.8
+
+Strong authentication foundation, some middleware and dependency gaps
+
+Git governance
+
+8.7
+
+Descriptive commits and AI attribution
+
+AI transparency
+
+8.5
+
+Complete-looking session archive structure and activity log
+
+Documentation
+
+8.2
+
+Good ADRs, but some stale records and missing referenced ADRs
+
+Frontend
+
+Not started
+
+Cannot evaluate implementation quality yet
+
+I would not give the entire project 9.5 or 10 at this stage. The hardest requirements—atomic booking, transactional cancellation, inventory correctness under contention and frontend integration—haven't been implemented.
+
+2. What has improved substantially
+A. Your database architecture is now real engineering work
+Strongest area
+You have three core relational entities:
+
+users, events, bookings.
+
+The database uses actual integrity constraints rather than depending only on application validation.
+
+For example:
+
+CHECK (available_seats >= 0)
+
+Your implementation also includes:
+
+Unique event codes.
+
+Normalized email constraints.
+
+Positive ticket counts.
+
+Valid booking statuses.
+
+Booking total-price consistency.
+
+Foreign keys using ON DELETE RESTRICT.
+
+Indexes for event listing and user booking history.
+
+The two versioned migrations are particularly important because they make database evolution reproducible.
+
+You have also adopted real PostgreSQL integration testing through Testcontainers. This is the right approach for a transactional ticket-booking application.
+
+B. Your event-management implementation has meaningful concurrency protection
+Two particularly useful tests are:
+
+Duplicate event creation
+
+Twenty simultaneous requests attempt to create an event using the same normalized code.
+
+Expected result:
+
+1
+×
+201
+,
+19
+×
+409
+1×201,19×409
+No unexpected 500 responses.
+
+Seat addition
+
+Thirty simultaneous requests add one seat each.
+
+Expected inventory:
+
+10
++
+30
+=
+40
+10+30=40
+This tests whether concurrent updates lose increments.
+
+Your implementation uses row-level locking for seat addition and a database unique constraint for event-code uniqueness.
+
+This is a better foundation than application-level checks followed by non-atomic writes.
+
+C. Your test infrastructure has improved
+The shared Testcontainers architecture is a worthwhile optimization.
+
+It starts one PostgreSQL container per database-backed Vitest invocation and creates an isolated database for each test file.
+
+This reduces repeated container startup without sharing mutable application data between test files.
+
+Your progress document reports:
+
+Test category
+
+Reported passing tests
+
+Unit
+
+46
+
+HTTP
+
+18
+
+PostgreSQL integration
+
+36
+
+Concurrency
+
+2
+
+Property-based
+
+1
+
+These are the counts recorded by the project, not a fresh execution by me. I also parsed your three Antigravity JSONL snapshots: all 2,407 lines across those files were valid JSON.
+
+D. Your development discipline is holding up
+The roadmap now covers:
+
+Foundation.
+
+Authentication.
+
+Event management.
+
+Search.
+
+Bookings.
+
+Cancellation.
+
+Frontend.
+
+Final quality and submission.
+
+It also distinguishes RED/GREEN implementation cycles from HARDEN tests and justified REFACTOR changes.
+
+That is the correct direction for demonstrating software craftsmanship.
+
+3. Issues I found — ranked by severity
+These are the areas I would address before progressing further.
+
+P0 — CI is currently failing
+
+Fix immediately
+I checked the actual latest GitHub Actions runs for both branches.
+
+Feature branch
+
+Failed
+Feature branch CI results
+Main branch
+
+Failed
+Main branch CI results
+Exact failure:
+
+tests/integration/auth-middleware.test.ts
+
+Prettier:
+Code style issues found.
+Process completed with exit code 1.
+The governance and secret-scanning jobs passed, but the backend job stopped at formatting. The subsequent tests therefore did not execute in these latest runs.
+
+This is a straightforward fix, but do not leave a red CI pipeline while moving into another milestone.
+
+P1 — Dependency security audit
+
+Investigate
+The latest npm ci output reports:
+
+11 moderate vulnerabilities
+This does not establish that all 11 affect production dependencies. You need the detailed npm audit report to determine:
+
+Direct versus transitive dependency.
+
+Production versus development dependency.
+
+Affected package and vulnerable version.
+
+Available patched version.
+
+Breaking changes from proposed upgrades.
+
+Do not run npm audit fix --force blindly.
+
+P1 — CORS configuration is not wired
+
+Before frontend integration
+Your environment schema already parses CORS_ORIGINS, and cors is installed.
+
+However, the Express application does not currently apply the CORS middleware.
+
+This means the planned separately hosted React frontend will not automatically be able to make browser requests to your API.
+
+Implement an explicit origin allowlist, handle preflight requests and reject unapproved origins. Do not use unrestricted * access.
+
+Also apply the already-installed Helmet middleware with appropriate API security headers.
+
+P1 — Production rate-limit configuration
+
+Security hardening
+Your environment parser allows:
+
+AUTH_RATE_LIMIT_MAX=0
+That is useful for tests, but it also allows rate limiting to be disabled in production.
+
+Keep the test override but enforce a non-zero production limit.
+
+Consider documenting the default in-memory rate limiter's limitation when running multiple server instances.
+
+P1 — Sensitive request logging
+
+Security hardening
+Your error handler logs the complete request headers.
+
+The logger redacts authorization and passwords, but it does not explicitly redact cookies.
+
+Change the logging strategy to record only necessary request metadata: method, path, request ID and safe diagnostic information.
+
+Do not log complete request headers or unnecessary query-string information.
+
+P2 — Test script consistency
+
+Clean up
+Your test:implemented command includes actual suites, which is good.
+
+But test:all also references tests/security/, which is currently absent from the archive.
+
+Since --passWithNoTests has been removed, that command can fail.
+
+Either implement the actual security suite or make the command accurately reflect the suites that exist. Do not create an empty placeholder test suite just to get a green result.
+
+P2 — ADR and AI documentation inconsistencies
+
+Documentation
+I found references to ADR-0003 and ADR-0007, but those documents aren't present in docs/adr/.
+
+Their associated decisions appear in other documentation, but the cross-references should be reconciled.
+
+I also found two stale AI usage entries:
+
+[HUMAN TO CONFIRM: add any manual adjustments you made during M0/M1.]
+
+M3 transcript labelled (to export at M3 exit), even though the corresponding JSONL file is included.
+
+Fix what can be verified. Do not invent your personal contributions.
+
+4. Backend code review: what deserves attention next
+I would not rewrite the architecture. The existing separation between routers, services, repositories and schemas is appropriate for this application.
+
+There are, however, some decisions worth carrying into the next milestones.
+
+Area
+
+My evaluation
+
+Next improvement
+
+Auth
+
+Good
+
+More security hardening and tests
+
+Event creation
+
+Good
+
+Preserve DB uniqueness as authority
+
+Event updates
+
+Good
+
+Add relevant concurrency regression cases
+
+Seat additions
+
+Good
+
+Keep lock and capacity invariants
+
+Event deletion
+
+Intentionally incomplete
+
+Implement EVENT_HAS_BOOKINGS in M5
+
+Event listing
+
+Good foundation
+
+Add search in M4
+
+Money handling
+
+Good
+
+Preserve exact minor-unit calculations
+
+Server startup
+
+Implemented
+
+Consider readiness and pool error handling
+
+Database migrations
+
+Implemented
+
+Validate production migration packaging
+
+Three specific details
+1. Keep the lock-order decision.
+
+Your architecture specifies:
+
+events row
+→
+bookings row
+events row→bookings row
+This is important for avoiding inconsistent lock acquisition across booking, cancellation and deletion operations.
+
+Once bookings arrive, make this a permanent repository-level convention.
+
+2. Preserve the PostgreSQL timing distinction.
+
+Your event operations use clock_timestamp() for time-dependent values, while read-only list operations intentionally use transaction-stable now().
+
+That distinction has been documented. Maintain it.
+
+For booking and cancellation, use a fresh database-time check after the required locks are acquired.
+
+3. Review readiness separately from liveness.
+
+Currently, /health returns HTTP 200 without checking PostgreSQL.
+
+That's acceptable as a basic liveness endpoint, but when you deploy the application, consider a separate readiness endpoint that verifies the database is available.
+
+Do not make liveness depend on the database, because that can cause unnecessary restart loops during database outages.
+
+5. Important assessment status
+Your current progress document says that Milestone 3 is complete and Milestone 4, Search, has started.
+
+That sequence is reasonable.
+
+Current application implementation
+Authentication backend
+
+Completed milestone
+Registration, login, Argon2id, JWT, role checks and rate limiting.
+
+Event management backend
+
+Completed milestone
+Creation, updates, deletion, listing, validation, code uniqueness and add-seats.
+
+Event search
+
+In progress
+GET /api/events/search is still not implemented.
+
+Booking engine
+
+Upcoming M5
+Atomic inventory reservation, pricing snapshots, concurrency and transaction rollback.
+
+Cancellation
+
+Upcoming M6
+Ownership, cancellation state transitions and exactly-once inventory restoration.
+
+Frontend
+
+Upcoming M7
+React application, design system and complete user/admin journeys.
+
+This is an intentional backend-first strategy. It is acceptable, provided you don't leave the frontend until the last few hours of the assessment.
+
+6. GitHub branch situation
+One more important detail: your latest main branch contains the Milestone 3 release merge, while feature is three commits behind it.
+
+This is not a broken history. It means you completed the release on main, but your development branch hasn't yet fast-forwarded to that release.
+
+Before starting M4:
+
+git status
+git checkout feature
+git merge --ff-only main
+
+Only proceed if your working tree is clean and the merge is a valid fast-forward.
+
+Do not force-push, rebase or rewrite your TDD history.
+
+Your latest release is available here:
+
+Milestone 3 release commit
+7. The Antigravity prompt: next-level quality audit
+I would give Antigravity the following prompt now.
+
+It addresses actual defects from this review, preserves your architecture, and prepares the project for Milestone 4 without asking Hydrogen to rewrite everything.
+
+SEATCRAFT — M3 QUALITY GATE AND M4 READINESS
+You are continuing development of Seatcraft, the Incubyte Event Ticket Booking System assessment.
+
+The current repository has completed Milestone 3 (Event Management). Milestone 4 (Event Search) is next.
+
+Your task is to audit the current implementation, resolve outstanding quality-gate failures, strengthen the security and operational baseline, and prepare a controlled handoff into Milestone 4.
+
+You are working on an existing project with an established architecture, Git history, test infrastructure and development contract.
+
+DO NOT regenerate the project.
+
+DO NOT rewrite working modules unnecessarily.
+
+DO NOT produce hundreds of lines of code in one operation.
+
+DO NOT skip TDD.
+
+DO NOT alter historical commits or manufacture test evidence.
+
+1. INITIAL REPOSITORY INSPECTION
+Before editing:
+
+Inspect Git status.
+
+Identify the active branch.
+
+Check local changes.
+
+Inspect the latest main and feature branch commits.
+
+Read AGENTS.md and the relevant skills.
+
+Read docs/PROGRESS.md.
+
+Read the requirements matrix.
+
+Inspect the latest GitHub Actions failures.
+
+Review backend/package.json and CI workflow.
+
+The latest release merged Milestone 3 into main. The feature branch may need to be fast-forwarded from main.
+
+If the working tree is clean and feature is behind main, propose a safe fast-forward synchronization.
+
+Never force-push, reset or rewrite existing TDD history.
+
+Report your findings briefly before proceeding.
+
+2. PRIORITY ZERO — RESTORE GREEN CI
+The latest GitHub Actions run failed during formatting.
+
+Exact failing file:
+
+backend/tests/integration/auth-middleware.test.ts
+
+The failure was:
+
+Prettier: Code style issues found.
+
+Correct this file with a focused formatting change.
+
+Do not reformat unrelated files.
+
+Run:
+
+Format check.
+
+Lint.
+
+Typecheck.
+
+Backend unit tests.
+
+HTTP tests.
+
+PostgreSQL integration tests.
+
+Concurrency tests.
+
+Property tests.
+
+Production build.
+
+Verify actual results.
+
+Check GitHub Actions against the exact pushed HEAD SHA before considering CI restored.
+
+Do not claim a green pipeline based on a previous commit.
+
+3. DEPENDENCY SECURITY AUDIT
+The latest npm installation reported 11 moderate severity vulnerabilities.
+
+Investigate them properly.
+
+Run npm audit and inspect the JSON results.
+
+Classify findings by:
+
+Direct dependency.
+
+Transitive dependency.
+
+Production dependency.
+
+Development-only dependency.
+
+Vulnerable version.
+
+Available fix.
+
+Breaking-change risk.
+
+Prioritize production dependencies and vulnerabilities with meaningful runtime exposure.
+
+Do not run npm audit fix --force.
+
+Do not blindly upgrade the entire dependency tree.
+
+Prefer compatible security patches and preserve the lockfile.
+
+For unresolved findings, explain their actual impact and propose mitigation.
+
+Provide an accurate report. Do not claim zero vulnerabilities without evidence.
+
+4. SECURITY MIDDLEWARE — CORS AND HELMET
+Inspect backend/src/app.ts.
+
+The project already has:
+
+cors installed.
+
+helmet installed.
+
+CORS_ORIGINS parsed by the environment schema.
+
+However, the current Express application does not apply these middleware packages.
+
+This must be corrected before frontend integration.
+
+CORS requirements
+Implement an explicit configurable origin allowlist.
+
+Test:
+
+Allowed frontend origin.
+
+Disallowed origin.
+
+OPTIONS preflight.
+
+Allowed methods.
+
+Allowed headers.
+
+Request without an Origin header.
+
+Invalid origin configuration.
+
+Never configure unrestricted wildcard access in production.
+
+CORS is a browser-access policy, not an authentication or authorization substitute.
+
+Preserve Bearer authentication requirements on protected routes.
+
+Helmet requirements
+Apply suitable Helmet security headers.
+
+Test relevant response headers where meaningful.
+
+Avoid indiscriminate security settings that break expected API behavior.
+
+Do not add unnecessary cross-origin restrictions without understanding their effect on frontend assets.
+
+Use TDD for the behavioral middleware changes.
+
+5. PRODUCTION CONFIGURATION SAFETY
+Review backend/src/config/env.ts and authentication rate limiting.
+
+AUTH_RATE_LIMIT_MAX may currently be zero.
+
+Preserve the ability to disable rate limiting in test environments.
+
+However, production configuration must not silently disable the authentication rate limit.
+
+Add an appropriate production validation rule.
+
+Test:
+
+Default configuration.
+
+Valid production limit.
+
+Production limit set to zero.
+
+Test environment override.
+
+Invalid negative values.
+
+Upper limits.
+
+Do not break existing rate-limit tests.
+
+Also inspect the rate limiter's in-memory store assumptions.
+
+Document that it is appropriate for the present single-instance architecture, but does not provide shared counters across multiple application instances.
+
+Do not introduce Redis merely to address a hypothetical deployment architecture.
+
+6. SAFE STRUCTURED LOGGING
+Inspect:
+
+backend/src/http/middleware/error-handler.ts
+
+backend/src/shared/logger.ts
+
+Currently the error handler logs request headers.
+
+This can expose information that should not be retained in logs, particularly cookies and other potentially sensitive values.
+
+Prefer an allowlisted structured logging payload containing:
+
+request ID.
+
+HTTP method.
+
+safe route path.
+
+error information.
+
+relevant diagnostic context.
+
+Avoid logging complete request headers or full query strings.
+
+Ensure cookies, authorization tokens, passwords and other credentials cannot appear in logs.
+
+Preserve internal stack information for server-side debugging while continuing to return generic 500 responses to clients.
+
+Add tests proving that sensitive values are not exposed in log output.
+
+7. REQUEST ID HARDENING
+Review the incoming x-request-id handling.
+
+Check whether arbitrary incoming values should be propagated.
+
+Establish a defensible allowed-character policy and maximum length.
+
+Invalid values should result in a newly generated UUID.
+
+Add tests for:
+
+Valid request ID.
+
+Empty value.
+
+Excessive length.
+
+Control characters.
+
+Malformed input.
+
+Response header consistency.
+
+Do not overengineer correlation IDs.
+
+8. TEST RUNNER AND QUALITY GATE CONSISTENCY
+Inspect backend/package.json.
+
+Current useful scripts include:
+
+test:unit
+
+test:http
+
+test:integration
+
+test:concurrency
+
+test:property
+
+test:implemented
+
+test:all
+
+Verify that each script actually maps to an existing test suite.
+
+The current repository does not have a dedicated tests/security directory.
+
+Do not make an empty test suite appear successful.
+
+Make test:all semantically accurate.
+
+Ensure all implemented suites run in the final milestone gate.
+
+The existing shared Testcontainers setup should be preserved:
+
+One shared PostgreSQL container per database-backed Vitest invocation.
+
+Separate databases per test file.
+
+No shared mutable test state.
+
+Proper cleanup.
+
+Do not regress this optimization.
+
+Keep focused GREEN testing separate from full milestone verification.
+
+Do not add mutation testing or load testing to every GREEN cycle.
+
+9. DATABASE AND SERVER RELIABILITY REVIEW
+Perform a focused inspection of:
+
+src/server.ts
+
+src/db/client.ts
+
+src/db/migrate.ts
+
+src/db/schema.ts
+
+Check:
+
+Startup failure cleanup.
+
+Database pool error events.
+
+Graceful shutdown.
+
+Existing connections during shutdown.
+
+Migration asset availability.
+
+Working-directory assumptions.
+
+Environment configuration.
+
+Readiness versus liveness.
+
+Identify genuine problems, not theoretical abstractions.
+
+Do not automatically add complex shutdown orchestration.
+
+Propose a targeted fix and supporting tests where necessary.
+
+10. DOCUMENTATION CONSISTENCY
+Inspect:
+
+docs/00-requirements-matrix.md
+
+docs/PROGRESS.md
+
+docs/ai-usage-log.md
+
+docs/adr/
+
+docs/03-tdd-roadmap.md
+
+docs/04-adversarial-matrix.md
+
+There are references to ADR-0003 and ADR-0007 that do not have corresponding files in the current package.
+
+Reconcile those references.
+
+If the architectural decisions already exist elsewhere, create concise ADR documents from the established decisions.
+
+Do not invent decisions.
+
+If a reference is outdated, update it consistently.
+
+The AI usage log contains unresolved placeholders and a stale M3 transcript export note.
+
+Update only what is supported by the actual repository and session exports.
+
+Do not invent human contributions or remove the record of mistakes.
+
+Preserve original files inside prompts/ without modifying their contents.
+
+Do not create a final README or screenshots containing claims about unfinished functionality.
+
+11. MILESTONE 4 — SEARCH PREPARATION
+After the preceding quality-gate issues are addressed, prepare Milestone 4.
+
+Do not implement all search functionality in one operation.
+
+First inspect:
+
+docs/02-business-rules.md.
+
+docs/03-tdd-roadmap.md.
+
+docs/04-adversarial-matrix.md.
+
+the events schema.
+
+existing repository queries.
+
+ADR-0008.
+
+the planned ADR-0009.
+
+Search must satisfy the assessment's exact requirements:
+
+GET /api/events/search
+
+Supported filters:
+
+Name.
+
+Venue.
+
+Category.
+
+Date range.
+
+Price range.
+
+Preserve the documented additional behavior:
+
+Case-insensitive text matching.
+
+Correct wildcard escaping.
+
+Validated date ranges.
+
+Validated price ranges.
+
+Upcoming-only default behavior when dateFrom is absent.
+
+Pagination.
+
+Stable result ordering.
+
+Correct combined filters.
+
+Test all filters individually and in combination.
+
+Do not add pg_trgm or specialized search infrastructure before producing query-plan evidence that justifies it.
+
+Prepare the first independent RED slice and its acceptance criteria.
+
+Do not start that slice until the quality-gate report is complete and I approve the handoff.
+
+12. TDD AND COMMIT GOVERNANCE
+Keep the existing engineering discipline.
+
+For behavioral changes:
+
+RED:
+
+Write test first.
+
+Run the test.
+
+Demonstrate actual failure.
+
+GREEN:
+
+Implement the minimum necessary behavior.
+
+Run the new tests.
+
+Run affected-module tests.
+
+Run typecheck and lint.
+
+REFACTOR:
+
+Only when justified.
+
+Preserve behavior.
+
+Verify regression tests.
+
+For formatting-only, documentation-only and other nonbehavioral changes, do not manufacture RED/GREEN history.
+
+For each meaningful change, provide:
+
+Requirement ID.
+
+TDD stage.
+
+Relevant files.
+
+Exact commit message.
+
+Actual test result.
+
+AI co-author trailer.
+
+Ready-to-use commit command.
+
+Use the existing commit helper and governance rules.
+
+Do not create commits or push without my approval.
+
+Do not artificially increase commit count.
+
+13. WORKING STYLE
+Keep tasks small.
+
+I do not want large autonomous implementation operations that change numerous unrelated modules.
+
+You may execute a bounded security or design refinement across several connected files when the scope is justified.
+
+Do not repeatedly explain architecture already documented.
+
+Report actual evidence.
+
+Distinguish:
+
+Passed.
+
+Failed.
+
+Not run.
+
+Not applicable.
+
+Do not claim production readiness.
+
+14. STOP CONDITIONS
+Your first immediate task is repository inspection and restoration of the existing quality gates.
+
+Then work through the approved corrections incrementally.
+
+Do not:
+
+Implement booking.
+
+Implement cancellation.
+
+Build the frontend.
+
+Add Redis.
+
+Introduce microservices.
+
+Rewrite migrations.
+
+Upgrade dependencies blindly.
+
+Rewrite Git history.
+
+Fabricate test results.
+
+After completing the quality-gate corrections, deliver:
+
+Findings report.
+
+Changed file manifest.
+
+Dependency audit report.
+
+Test execution report.
+
+GitHub Actions result for exact HEAD SHA.
+
+Updated documentation status.
+
+M4 Search readiness assessment.
+
+Exact proposed first M4 RED commit message.
+
+Then stop for my review.
+
+The goal is to make the existing Seatcraft foundation consistently green, secure and ready for the next milestone without compromising its engineering history.
+
+8. My recommended execution order
+Do not attempt every improvement simultaneously.
+
+Next engineering priorities
+Restore green CI
+
+Format the failing test, run the relevant checks, and verify the current HEAD.
+
+Immediate
+Investigate dependency vulnerabilities
+
+Obtain the actual audit report and make safe, targeted updates.
+
+Wire CORS and Helmet
+
+This is important before connecting the separate frontend.
+
+Harden logging and production configuration
+
+Remove unnecessary header logging and prevent accidental production rate-limit disablement.
+
+Reconcile documentation
+
+Complete ADR references and clear up stale AI usage records.
+
+Start Milestone 4
+
+Begin the search endpoint with focused RED/GREEN cycles.
+
+Next feature milestone
+9. What I would prioritize after this
+The next major milestones should remain:
+
+M4: Search and query performance.
+
+M5: Booking transactions, atomic inventory reservation, historical prices and concurrency.
+
+M6: Cancellation, exactly-once inventory restoration and booking history.
+
+M7: Frontend design and complete customer/admin workflows.
+
+M8: Extended security, mutation, load, reliability and final submission verification.
+
+Do not let the UI polish consume the time needed for the backend booking and cancellation logic.
+
+Final assessment
+Seatcraft is developing into a defensible backend engineering project. The strongest evidence is now your actual PostgreSQL schema, integration testing, concurrency tests, meaningful Git history and recorded CI workflow.
+
+But there is a difference between a well-engineered foundation and a strong final assessment.
+
+Your recruiter ultimately needs to see that:
+
+A booking cannot oversell.
+
+A failed booking cannot corrupt inventory.
+
+A cancellation cannot restore inventory twice.
+
+One user's booking cannot be accessed or cancelled by another.
+
+Search works correctly with combined filters.
+
+The frontend communicates actual API state and behaves properly on mobile.
+
+The repository history proves tests preceded implementations.
+
+Those are the things that will distinguish the finished Seatcraft project.
+
+My recommendation: Fix the red CI first, address the security gaps, and then move straight into M4. Stop expanding the framework unless actual implementation exposes a new need.
+
