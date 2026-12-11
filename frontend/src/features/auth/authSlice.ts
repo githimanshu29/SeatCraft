@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { UserDto } from '../../lib/types';
-import type { StoredSession } from './tokenStorage';
+import { loadSession, type StoredSession } from './tokenStorage';
 
 export interface AuthState {
   token: string | null;
@@ -8,20 +8,34 @@ export interface AuthState {
   sessionExpired: boolean;
 }
 
+const stored = loadSession();
+
 const initialState: AuthState = {
-  token: null,
-  user: null,
+  token: stored?.token ?? null,
+  user: stored?.user ?? null,
   sessionExpired: false,
 };
 
-/** Compile-only auth slice stub replaced during P2 GREEN. */
+/** Pure auth session state slice holding JWT token, user profile, and expiry flag. */
 export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials(_state, _action: PayloadAction<StoredSession>) {},
-    markSessionExpired(_state) {},
-    signOut(_state) {},
+    setCredentials(state, action: PayloadAction<StoredSession>) {
+      state.token = action.payload.token;
+      state.user = action.payload.user;
+      state.sessionExpired = false;
+    },
+    markSessionExpired(state) {
+      state.token = null;
+      state.user = null;
+      state.sessionExpired = true;
+    },
+    signOut(state) {
+      state.token = null;
+      state.user = null;
+      state.sessionExpired = false;
+    },
   },
 });
 

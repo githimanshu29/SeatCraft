@@ -1,17 +1,50 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
+import { markSessionExpired, type AuthState } from '../features/auth/authSlice';
 
 const apiBaseUrl =
   typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
     ? `${window.location.origin}/api`
     : 'http://localhost:5173/api';
 
-/** Compile-only RTK Query API stub replaced during P2 GREEN. */
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: apiBaseUrl,
+  prepareHeaders: (headers, { getState }) => {
+    const token = (getState() as { auth?: AuthState }).auth?.token;
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  },
+  fetchFn: (...args) => globalThis.fetch(...args),
+});
+
+const baseQueryWithSessionHandling: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  const result = await rawBaseQuery(args, api, extraOptions);
+  const url = typeof args === 'string' ? args : args.url;
+  if (
+    result.error?.status === 401 &&
+    !url.startsWith('/auth/login') &&
+    !url.startsWith('/auth/register')
+  ) {
+    api.dispatch(markSessionExpired());
+  }
+  return result;
+};
+
+/** Central Seatcraft RTK Query client handling Bearer injection and 401 expiry recovery. */
 export const seatcraftApi = createApi({
   reducerPath: 'seatcraftApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: apiBaseUrl,
-    fetchFn: (...args) => globalThis.fetch(...args),
-  }),
+  baseQuery: baseQueryWithSessionHandling,
   tagTypes: ['Event', 'Booking'],
   endpoints: () => ({}),
 });
