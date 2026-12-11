@@ -5,6 +5,7 @@ export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] a
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
 export const MAX_SEATS_AVAILABLE = 1_000_000;
+export const MAX_ADD_SEATS = 100_000;
 
 function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
@@ -83,9 +84,18 @@ export const updateEventBodySchema = updatableEventFieldsSchema
     error: 'At least one updatable field is required',
   });
 
+export const addSeatsBodySchema = z.object({
+  seats: z
+    .number({ error: 'seats must be a whole number' })
+    .int({ error: 'seats must be a whole number' })
+    .min(1, { error: 'seats must be at least 1' })
+    .max(MAX_ADD_SEATS, { error: `seats must be at most ${MAX_ADD_SEATS}` }),
+});
+
 export const eventIdParamSchema = z.object({
   id: z.string().uuid({ error: 'Invalid event ID format' }),
 });
 
 export type CreateEventBody = z.infer<typeof createEventBodySchema>;
 export type UpdateEventBody = z.infer<typeof updateEventBodySchema>;
+export type AddSeatsBody = z.infer<typeof addSeatsBodySchema>;

@@ -1,10 +1,10 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, lte, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 import { isUniqueViolation } from '../../db/postgres-errors.js';
 import { events } from '../../db/schema.js';
 import { AppError } from '../../shared/errors.js';
-import type { EventCategory } from './events.schema.js';
+import { MAX_SEATS_AVAILABLE, type EventCategory } from './events.schema.js';
 
 export interface EventRow {
   id: string;
@@ -107,6 +107,53 @@ export function createEventsRepository(pool: Pool) {
           throw new AppError(409, 'EVENT_CODE_TAKEN', 'Event code is already in use');
         }
         throw err;
+      }
+    },
+
+    async addSeats(id: string, seatsToAdd: number): Promise<EventRow | null> {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const locked = await client.query<{ id: string }>(
+          'SELECT id FROM events WHERE id = $1 FOR UPDATE',
+          [id],
+        );
+        if (locked.rowCount === 0) {
+          await client.query('ROLLBACK');
+          return null;
+        }
+
+        const txDb = drizzle(client);
+        const [updated] = await txDb
+          .update(events)
+          .set({
+            seatsAvailable: sql`${events.seatsAvailable} + ${seatsToAdd}`,
+            updatedAt: sql`clock_timestamp()`,
+          })
+          .where(
+            and(
+              eq(events.id, id),
+              lte(sql`${events.seatsAvailable} + ${seatsToAdd}`, MAX_SEATS_AVAILABLE),
+            ),
+          )
+          .returning(eventSelectColumns);
+
+        if (!updated) {
+          await client.query('ROLLBACK');
+          throw new AppError(
+            409,
+            'SEAT_LIMIT_EXCEEDED',
+            `Adding seats would exceed the limit of ${MAX_SEATS_AVAILABLE}`,
+          );
+        }
+
+        await client.query('COMMIT');
+        return mapEventRow(updated);
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw err;
+      } finally {
+        client.release();
       }
     },
   };

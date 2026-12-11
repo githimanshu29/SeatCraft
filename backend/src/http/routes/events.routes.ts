@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
 import { createEventsRepository } from '../../modules/events/events.repository.js';
 import {
+  addSeatsBodySchema,
   createEventBodySchema,
   eventIdParamSchema,
   updateEventBodySchema,
@@ -73,6 +74,28 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
     }
 
     const updated = await eventsService.updateEvent(paramParsed.data.id, bodyParsed.data);
+    res.status(200).json(updated);
+  });
+
+  router.post('/:id/add-seats', ...adminGuards, async (req, res) => {
+    const paramParsed = eventIdParamSchema.safeParse({ id: req.params.id });
+    if (!paramParsed.success) {
+      throw AppError.fromZod(paramParsed.error);
+    }
+
+    const bodyParsed = addSeatsBodySchema.safeParse(req.body ?? {});
+    if (!bodyParsed.success) {
+      throw AppError.fromZod(bodyParsed.error);
+    }
+
+    if (!eventsService) {
+      res
+        .status(501)
+        .json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', getRequestId(res)));
+      return;
+    }
+
+    const updated = await eventsService.addSeats(paramParsed.data.id, bodyParsed.data);
     res.status(200).json(updated);
   });
 

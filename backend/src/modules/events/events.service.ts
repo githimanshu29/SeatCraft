@@ -1,7 +1,12 @@
 import { AppError } from '../../shared/errors.js';
 import { toMajorPrice, toMinorUnits } from '../../shared/money.js';
 import type { EventRow, EventsRepository, UpdateEventRecord } from './events.repository.js';
-import type { CreateEventBody, EventCategory, UpdateEventBody } from './events.schema.js';
+import type {
+  AddSeatsBody,
+  CreateEventBody,
+  EventCategory,
+  UpdateEventBody,
+} from './events.schema.js';
 
 export interface EventDto {
   id: string;
@@ -82,6 +87,15 @@ export function createEventsService(repo: EventsRepository) {
       }
 
       const updated = await repo.updateEvent(id, fields);
+      if (!updated) {
+        throw new AppError(404, 'NOT_FOUND', 'Event not found');
+      }
+
+      return toEventDto(updated);
+    },
+
+    async addSeats(id: string, input: AddSeatsBody): Promise<EventDto> {
+      const updated = await repo.addSeats(id, input.seats);
       if (!updated) {
         throw new AppError(404, 'NOT_FOUND', 'Event not found');
       }
