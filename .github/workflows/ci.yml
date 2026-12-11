@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [feature, main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend lint, typecheck, tests & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Integration tests (Testcontainers PostgreSQL)
+        run: npm run test:integration
+
+      - name: Build
+        run: npm run build
+
+  governance-audit:
+    name: History & secret scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run commit history audit
+        run: node scripts/audit-history.mjs
+
+      - name: Scan working tree and git history with Gitleaks (redacted)
+        run: docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest git /repo --config /repo/.gitleaks.toml --redact --no-banner
