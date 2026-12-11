@@ -1,7 +1,7 @@
 # Progress
 
 Current milestone: 4 (Discovery - search)
-Current slice: S-01
+Current slice: S-01 (M4-2 SQL search filters; M4-1 query validation + M3 Quality Gate hardening complete)
 Last milestone tag: m3
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)

@@ -21,7 +21,7 @@ We need a stateless authentication mechanism that protects all event and booking
 2. **Strict verification**: `verifyAccessToken()` pins `{ algorithms: ['HS256'] }`, rejecting `alg: none`, `HS512`, wrong secrets, tampered signatures, missing/non-UUID `sub`, and expired tokens with `401 UNAUTHENTICATED`.
 3. **Timing-safe login**: Unknown emails verify against a lazily cached dummy Argon2id hash matching our cost parameters (`getDummyPasswordHash()`) and return the exact same `401 INVALID_CREDENTIALS` envelope as wrong passwords.
 4. **Client storage (Milestone 7)**: Store the bearer token in Redux memory + `sessionStorage`; treat any `401` response as session termination requiring re-login.
-5. **Rate limiting (`C-01`)**: Protect `/api/auth/*` with `express-rate-limit` (`AUTH_RATE_LIMIT_MAX` requests per 60-second window, default `10`; `0` disables in non-rate-limit tests), returning `429 RATE_LIMITED`.
+5. **Rate limiting (`C-01`)**: Protect `/api/auth/*` with `express-rate-limit` (`AUTH_RATE_LIMIT_MAX` requests per 60-second window, default `10`, bounded `<= 1000`; `>= 1` mandatory in `NODE_ENV=production`, `0` allowed in test/dev to avoid blocking concurrency specs), returning `429 RATE_LIMITED`. Uses `express-rate-limit`'s default in-memory store, which fits Seatcraft's single-instance modular monolith intentionally; scaling to multiple horizontal backend replicas would require swapping in a shared external store (without introducing Redis today).
 
 ## 5. Consequences
 - **Positive**: Stateless bearer tokens keep horizontal scaling trivial while per-request DB user lookup guarantees immediate enforcement of deleted accounts and role changes; dummy-hash verification eliminates user-enumeration timing leaks.
@@ -30,3 +30,7 @@ We need a stateless authentication mechanism that protects all event and booking
 ## 6. Rejected alternatives
 - **Cookie + refresh-token rotation**: unnecessary statefulness for a 1-hour kata API.
 - **Embedding `role` in JWT claims as authoritative**: creates stale authorization windows if an admin downgrades/removes an account.
+
+## 7. Validation strategy
+- JWT claim checks (`sub`, `HS256`, `exp`), timing-safe dummy Argon2id check, expired/`alg:none`/`HS512`/tampered/deleted-user `401` rejections verified in `auth-login.test.ts` and `auth-middleware.test.ts`.
+- Production `AUTH_RATE_LIMIT_MAX >= 1` & `<= 1000` guards verified in `tests/unit/env.test.ts`; 11th-request `429 RATE_LIMITED` verified in `tests/http/auth-rate-limit.test.ts`.
