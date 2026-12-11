@@ -1,24 +1,52 @@
-export interface AppEnv {
-  PORT: number;
-  NODE_ENV: 'development' | 'test' | 'production';
-  DATABASE_URL: string;
-  PG_POOL_MAX: number;
-  JWT_SECRET: string;
-  JWT_EXPIRES_IN: string;
-  CORS_ORIGINS: string[];
-  AUTH_RATE_LIMIT_MAX: number;
-}
+import { z } from 'zod';
 
-/** Compile-only stub for environment parsing before F-05 GREEN Zod validation. */
+const postgresUrlSchema = z.string().refine(
+  (value) => {
+    try {
+      const parsed = new URL(value);
+      return (
+        (parsed.protocol === 'postgres:' || parsed.protocol === 'postgresql:') &&
+        parsed.hostname.length > 0
+      );
+    } catch {
+      return false;
+    }
+  },
+  { error: 'Must be a valid postgres:// or postgresql:// URL' },
+);
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: postgresUrlSchema,
+  PG_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  JWT_SECRET: z.string().refine((value) => Buffer.byteLength(value, 'utf8') >= 32, {
+    error: 'JWT_SECRET must be at least 32 bytes',
+  }),
+  JWT_EXPIRES_IN: z.string().trim().min(1).default('1h'),
+  CORS_ORIGINS: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0),
+    ),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(0).default(10),
+});
+
+export type AppEnv = z.infer<typeof envSchema>;
+
+/** Validates and parses runtime environment variables at startup; throws on invalid config. */
 export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
-  return {
-    PORT: Number(raw.PORT ?? 4000),
-    NODE_ENV: 'test',
-    DATABASE_URL: raw.DATABASE_URL ?? '',
-    PG_POOL_MAX: Number(raw.PG_POOL_MAX ?? 10),
-    JWT_SECRET: raw.JWT_SECRET ?? '',
-    JWT_EXPIRES_IN: raw.JWT_EXPIRES_IN ?? '1h',
-    CORS_ORIGINS: (raw.CORS_ORIGINS ?? '').split(',').filter(Boolean),
-    AUTH_RATE_LIMIT_MAX: Number(raw.AUTH_RATE_LIMIT_MAX ?? 10),
-  };
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid environment configuration: ${details}`);
+  }
+  return result.data;
 }
