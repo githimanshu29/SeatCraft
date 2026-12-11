@@ -1,0 +1,154 @@
+{
+    "metrics": {
+        "http_req_blocked": {
+            "avg": 0.03972398685939556,
+            "min": 0.0042,
+            "med": 0.0084,
+            "max": 18.779781,
+            "p(90)": 0.0112,
+            "p(95)": 0.01428599999999999
+        },
+        "http_req_connecting": {
+            "avg": 0.018216553219448095,
+            "min": 0,
+            "med": 0,
+            "max": 11.989554,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_waiting": {
+            "avg": 15.802985338699056,
+            "min": 1.395788,
+            "med": 15.4476245,
+            "max": 194.796051,
+            "p(90)": 24.999345500000004,
+            "p(95)": 32.101883949999994
+        },
+        "vus": {
+            "value": 5,
+            "min": 5,
+            "max": 5
+        },
+        "vus_max": {
+            "max": 5,
+            "value": 5,
+            "min": 5
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 3044,
+            "thresholds": {
+                "rate==0": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 3044,
+            "rate": 303.1442607919498
+        },
+        "checks": {
+            "passes": 3044,
+            "fails": 0,
+            "value": 1
+        },
+        "data_received": {
+            "count": 6703649,
+            "rate": 667599.4483290715
+        },
+        "http_req_receiving": {
+            "avg": 0.28551842772667535,
+            "min": 0.058004,
+            "med": 0.188112,
+            "max": 24.431741,
+            "p(90)": 0.4713600000000002,
+            "p(95)": 0.7624779999999995
+        },
+        "data_sent": {
+            "count": 823402,
+            "rate": 82000.52254422243
+        },
+        "http_req_sending": {
+            "avg": 0.039373205978975034,
+            "min": 0.011201,
+            "med": 0.023502,
+            "max": 2.105932,
+            "p(90)": 0.072804,
+            "p(95)": 0.08736099999999997
+        },
+        "iterations": {
+            "count": 761,
+            "rate": 75.78606519798745
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 195.042067,
+            "p(90)": 25.4535057,
+            "p(95)": 32.7039427,
+            "avg": 16.127876972404717,
+            "min": 1.577199,
+            "med": 15.746241999999999
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_duration": {
+            "avg": 16.127876972404717,
+            "min": 1.577199,
+            "med": 15.746241999999999,
+            "max": 195.042067,
+            "p(90)": 25.4535057,
+            "p(95)": 32.7039427,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 65.81333087647829,
+            "min": 40.646964,
+            "med": 55.742606,
+            "max": 313.832439,
+            "p(90)": 98.605902,
+            "p(95)": 121.79246
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "health 200": {
+                "path": "::health 200",
+                "id": "8e4f90a842a57472549a6b2cf699032d",
+                "passes": 761,
+                "fails": 0,
+                "name": "health 200"
+            },
+            "events 200": {
+                "path": "::events 200",
+                "id": "76bdd0589e3db2f73358e667a40fa019",
+                "passes": 761,
+                "fails": 0,
+                "name": "events 200"
+            },
+            "search 200": {
+                "name": "search 200",
+                "path": "::search 200",
+                "id": "f1430541508c538fdf29bbd85cfe5de5",
+                "passes": 761,
+                "fails": 0
+            },
+            "bookings 200": {
+                "name": "bookings 200",
+                "path": "::bookings 200",
+                "id": "ffc52e51a9d864d239ca3c687df1b540",
+                "passes": 761,
+                "fails": 0
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
