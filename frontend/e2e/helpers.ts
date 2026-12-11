@@ -111,6 +111,43 @@ export function backdateEventByCode(code: string): void {
   );
 }
 
+export function cleanupEventByCode(code: string): void {
+  if (!/^[A-Z0-9_-]+$/.test(code)) {
+    throw new Error(`Invalid test event code for cleanup: ${code}`);
+  }
+  const container = process.env.PG_CONTAINER ?? 'seatcraft-postgres';
+  const user = process.env.POSTGRES_USER ?? 'seatcraft';
+  const db = process.env.POSTGRES_DB ?? 'seatcraft';
+  execFileSync(
+    'docker',
+    [
+      'exec',
+      container,
+      'psql',
+      '-U',
+      user,
+      '-d',
+      db,
+      '-c',
+      `DELETE FROM bookings WHERE event_id IN (SELECT id FROM events WHERE code = '${code}'); DELETE FROM events WHERE code = '${code}';`,
+    ],
+    { stdio: 'pipe' },
+  );
+}
+
+export async function registerUserViaUi(
+  page: Page,
+  user: { name: string; email: string; password: string },
+): Promise<void> {
+  await page.goto('/login');
+  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByLabel('Name').fill(user.name);
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password').fill(user.password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('heading', { name: 'Upcoming events' }).waitFor();
+}
+
 export function trackPageErrors(page: Page, allowStatuses: number[] = []): () => string[] {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
