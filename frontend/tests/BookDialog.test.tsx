@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
@@ -125,7 +125,8 @@ describe('BookEventDialog and printed TicketStub', () => {
 
     await waitFor(() => expect(screen.getByLabelText('3 seats left')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /book 3 tickets/i }));
-    expect(await screen.findByText(/already started/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /already started/i })).toBeDisabled();
+    const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/already started/i);
+    expect(within(dialog).getByRole('button', { name: /already started/i })).toBeDisabled();
   });
 });

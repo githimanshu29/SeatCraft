@@ -78,3 +78,42 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes split-flap-roll {
+  from {
+    opacity: 0.45;
+    transform: translateY(-35%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ticket-print-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+.animate-split-flap {
+  animation: split-flap-roll 220ms ease-out both;
+}
+
+.animate-ticket-print {
+  animation: ticket-print-reveal 320ms ease-out both;
+}
+
+.ticket-perforation-mask {
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent 8px, black 8.5px),
+    radial-gradient(circle at 100% 50%, transparent 8px, black 8.5px);
+  mask-composite: intersect;
+}

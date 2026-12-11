@@ -6,16 +6,16 @@ export interface BookTicketsInput {
   tickets: number;
 }
 
-/** Compile-only bookings RTK Query stub replaced during P8 GREEN. */
+/** Bookings RTK Query endpoints triggering event seat refreshes after mutations. */
 export const bookingsApi = seatcraftApi.injectEndpoints({
   endpoints: (build) => ({
     bookTickets: build.mutation<BookingDto, BookTicketsInput>({
-      queryFn: () => ({
-        error: {
-          status: 501,
-          data: { error: { code: 'NOT_IMPLEMENTED', message: 'Not implemented' } },
-        },
+      query: ({ eventId, tickets }) => ({
+        url: `/events/${eventId}/book`,
+        method: 'POST',
+        body: { tickets },
       }),
+      invalidatesTags: ['Event', 'Booking'],
     }),
   }),
 });

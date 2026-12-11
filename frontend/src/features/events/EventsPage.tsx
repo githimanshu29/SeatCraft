@@ -3,6 +3,7 @@ import { useInRouterContext, useSearchParams } from 'react-router';
 import { mapApiError } from '../../lib/apiErrors';
 import { formatEventParts, formatInr, formatSeatsState } from '../../lib/format';
 import type { EventDto } from '../../lib/types';
+import { BookEventDialog } from '../bookings/BookEventDialog';
 import {
   buildEventsQueryArgs,
   EMPTY_FILTERS,
@@ -62,6 +63,7 @@ interface ProgrammeContentProps {
 function EventsProgrammeContent({ committed, onCommit }: ProgrammeContentProps) {
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState<EventFilterState>(committed);
+  const [bookingEvent, setBookingEvent] = useState<EventDto | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -215,6 +217,7 @@ function EventsProgrammeContent({ committed, onCommit }: ProgrammeContentProps) 
                     {ev.bookable ? (
                       <button
                         type="button"
+                        onClick={() => setBookingEvent(ev)}
                         className="w-full rounded-control bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition-transform duration-150 active:scale-[0.98] sm:w-auto"
                       >
                         Book
@@ -248,6 +251,13 @@ function EventsProgrammeContent({ committed, onCommit }: ProgrammeContentProps) 
           </button>
         </div>
       ) : null}
+
+      <BookEventDialog
+        event={
+          bookingEvent ? (events.find((ev) => ev.id === bookingEvent.id) ?? bookingEvent) : null
+        }
+        onClose={() => setBookingEvent(null)}
+      />
     </section>
   );
 }
