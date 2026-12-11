@@ -1,7 +1,7 @@
 import { AppError } from '../../shared/errors.js';
 import { toMajorPrice, toMinorUnits } from '../../shared/money.js';
-import type { EventRow, EventsRepository } from './events.repository.js';
-import type { CreateEventBody, EventCategory } from './events.schema.js';
+import type { EventRow, EventsRepository, UpdateEventRecord } from './events.repository.js';
+import type { CreateEventBody, EventCategory, UpdateEventBody } from './events.schema.js';
 
 export interface EventDto {
   id: string;
@@ -38,17 +38,22 @@ export function toEventDto(row: EventRow): EventDto {
   };
 }
 
+async function parseFutureStartsAt(repo: EventsRepository, isoStartsAt: string): Promise<Date> {
+  const startsAt = new Date(isoStartsAt);
+  const dbNow = await repo.getDbNow();
+  if (startsAt.getTime() <= dbNow.getTime()) {
+    throw AppError.validation('Request validation failed', [
+      { field: 'startsAt', message: 'startsAt must be in the future' },
+    ]);
+  }
+  return startsAt;
+}
+
 /** Orchestrates event use cases without HTTP dependencies. */
 export function createEventsService(repo: EventsRepository) {
   return {
     async createEvent(input: CreateEventBody): Promise<EventDto> {
-      const startsAt = new Date(input.startsAt);
-      const dbNow = await repo.getDbNow();
-      if (startsAt.getTime() <= dbNow.getTime()) {
-        throw AppError.validation('Request validation failed', [
-          { field: 'startsAt', message: 'startsAt must be in the future' },
-        ]);
-      }
+      const startsAt = await parseFutureStartsAt(repo, input.startsAt);
 
       const row = await repo.createEvent({
         code: input.code,
@@ -61,6 +66,27 @@ export function createEventsService(repo: EventsRepository) {
       });
 
       return toEventDto(row);
+    },
+
+    async updateEvent(id: string, input: UpdateEventBody): Promise<EventDto> {
+      const fields: UpdateEventRecord = {};
+      if (input.code !== undefined) fields.code = input.code;
+      if (input.name !== undefined) fields.name = input.name;
+      if (input.venue !== undefined) fields.venue = input.venue;
+      if (input.category !== undefined) fields.category = input.category;
+      if (input.startsAt !== undefined) {
+        fields.startsAt = await parseFutureStartsAt(repo, input.startsAt);
+      }
+      if (input.ticketPrice !== undefined) {
+        fields.ticketPriceMinor = toMinorUnits(input.ticketPrice);
+      }
+
+      const updated = await repo.updateEvent(id, fields);
+      if (!updated) {
+        throw new AppError(404, 'NOT_FOUND', 'Event not found');
+      }
+
+      return toEventDto(updated);
     },
   };
 }

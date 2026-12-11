@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 import { isUniqueViolation } from '../../db/postgres-errors.js';
@@ -28,6 +28,38 @@ export interface CreateEventRecord {
   seatsAvailable: number;
 }
 
+export type UpdateEventRecord = Partial<Omit<CreateEventRecord, 'seatsAvailable'>>;
+
+const eventSelectColumns = {
+  id: events.id,
+  code: events.code,
+  name: events.name,
+  venue: events.venue,
+  category: events.category,
+  startsAt: events.startsAt,
+  ticketPriceMinor: events.ticketPriceMinor,
+  seatsAvailable: events.seatsAvailable,
+  started: sql<boolean>`${events.startsAt} <= clock_timestamp()`,
+};
+
+function mapEventRow(row: {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: Date;
+  ticketPriceMinor: number;
+  seatsAvailable: number;
+  started: boolean;
+}): EventRow {
+  return {
+    ...row,
+    category: row.category as EventCategory,
+    started: Boolean(row.started),
+  };
+}
+
 /** Creates PostgreSQL-backed persistence operations for events. */
 export function createEventsRepository(pool: Pool) {
   const db = drizzle(pool);
@@ -43,30 +75,33 @@ export function createEventsRepository(pool: Pool) {
 
     async createEvent(record: CreateEventRecord): Promise<EventRow> {
       try {
-        const [created] = await db
-          .insert(events)
-          .values(record)
-          .returning({
-            id: events.id,
-            code: events.code,
-            name: events.name,
-            venue: events.venue,
-            category: events.category,
-            startsAt: events.startsAt,
-            ticketPriceMinor: events.ticketPriceMinor,
-            seatsAvailable: events.seatsAvailable,
-            started: sql<boolean>`${events.startsAt} <= clock_timestamp()`,
-          });
+        const [created] = await db.insert(events).values(record).returning(eventSelectColumns);
 
         if (!created) {
           throw new Error('Event insert returned no row');
         }
 
-        return {
-          ...created,
-          category: created.category as EventCategory,
-          started: Boolean(created.started),
-        };
+        return mapEventRow(created);
+      } catch (err) {
+        if (isUniqueViolation(err)) {
+          throw new AppError(409, 'EVENT_CODE_TAKEN', 'Event code is already in use');
+        }
+        throw err;
+      }
+    },
+
+    async updateEvent(id: string, fields: UpdateEventRecord): Promise<EventRow | null> {
+      try {
+        const [updated] = await db
+          .update(events)
+          .set({
+            ...fields,
+            updatedAt: sql`clock_timestamp()`,
+          })
+          .where(eq(events.id, id))
+          .returning(eventSelectColumns);
+
+        return updated ? mapEventRow(updated) : null;
       } catch (err) {
         if (isUniqueViolation(err)) {
           throw new AppError(409, 'EVENT_CODE_TAKEN', 'Event code is already in use');

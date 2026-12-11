@@ -38,7 +38,7 @@ export const eventCodeSchema = z
     }),
   );
 
-export const createEventBodySchema = z.object({
+const updatableEventFieldsSchema = z.object({
   code: eventCodeSchema,
   name: cleanLabelSchema('name'),
   venue: cleanLabelSchema('venue'),
@@ -65,6 +65,9 @@ export const createEventBodySchema = z.object({
         });
       }
     }),
+});
+
+export const createEventBodySchema = updatableEventFieldsSchema.extend({
   seatsAvailable: z
     .number({ error: 'seatsAvailable must be a whole number' })
     .int({ error: 'seatsAvailable must be a whole number' })
@@ -74,4 +77,15 @@ export const createEventBodySchema = z.object({
     }),
 });
 
+export const updateEventBodySchema = updatableEventFieldsSchema
+  .partial()
+  .refine((value) => Object.values(value).some((field) => field !== undefined), {
+    error: 'At least one updatable field is required',
+  });
+
+export const eventIdParamSchema = z.object({
+  id: z.string().uuid({ error: 'Invalid event ID format' }),
+});
+
 export type CreateEventBody = z.infer<typeof createEventBodySchema>;
+export type UpdateEventBody = z.infer<typeof updateEventBodySchema>;
