@@ -1,9 +1,16 @@
 import { Router } from 'express';
+import type { Pool } from 'pg';
+import type { AppEnv } from '../../config/env.js';
 import { registerBodySchema } from '../../modules/auth/auth.schema.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 
+export interface AuthRouterDeps {
+  pool?: Pool;
+  env?: AppEnv;
+}
+
 /** Creates the /api/auth router. */
-export function createAuthRouter(): Router {
+export function createAuthRouter(_deps?: AuthRouterDeps): Router {
   const router = Router();
 
   router.post('/register', (req, res) => {

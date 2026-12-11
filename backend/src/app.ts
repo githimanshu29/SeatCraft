@@ -1,10 +1,14 @@
 import express, { type Express } from 'express';
+import type { Pool } from 'pg';
+import type { AppEnv } from './config/env.js';
 import { errorHandler } from './http/middleware/error-handler.js';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
 import { createAuthRouter } from './http/routes/auth.routes.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 
 export interface CreateAppOptions {
+  pool?: Pool;
+  env?: AppEnv;
   registerRoutes?: (app: Express) => void;
 }
 
@@ -19,7 +23,7 @@ export function createApp(options?: CreateAppOptions): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  app.use('/api/auth', createAuthRouter());
+  app.use('/api/auth', createAuthRouter({ pool: options?.pool, env: options?.env }));
 
   options?.registerRoutes?.(app);
 
