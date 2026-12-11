@@ -93,4 +93,90 @@ describe('POST /api/bookings/:id/cancel — auth, lookup & seat restore (C-01, C
     expect(bkg.rows[0]?.status).toBe('cancelled');
     expect(bkg.rows[0]?.cancelled_at).toBeInstanceOf(Date);
   });
+
+  it('rejects non-owner cancel with 403 FORBIDDEN without mutating booking or seats (C-02, CN-02)', async () => {
+    const other = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Other', email: 'other@example.com', password: 'password123' });
+
+    const res = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('authorization', `Bearer ${other.body.token as string}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('FORBIDDEN');
+
+    const bkg = await pool.query<{ status: string }>('SELECT status FROM bookings WHERE id = $1', [
+      bookingId,
+    ]);
+    expect(bkg.rows[0]?.status).toBe('confirmed');
+
+    const evt = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(evt.rows[0]?.seats_available).toBe(6);
+  });
+
+  it('rejects duplicate cancel with 409, allows re-booking freed seats, and shows canCancel=false in /me (C-04, C-08)', async () => {
+    expect(
+      (
+        await request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('authorization', `Bearer ${ownerToken}`)
+      ).status,
+    ).toBe(200);
+
+    const secondCancel = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('authorization', `Bearer ${ownerToken}`);
+    expect(secondCancel.status).toBe(409);
+    expect(secondCancel.body.error.code).toBe('BOOKING_ALREADY_CANCELLED');
+
+    const evt = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(evt.rows[0]?.seats_available).toBe(10);
+
+    const rebook = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${ownerToken}`)
+      .send({ tickets: 10 });
+    expect(rebook.status).toBe(201);
+
+    const me = await request(app)
+      .get('/api/bookings/me')
+      .set('authorization', `Bearer ${ownerToken}`);
+    expect(me.status).toBe(200);
+    const oldBooking = (
+      me.body.data as Array<{ id: string; status: string; canCancel: boolean }>
+    ).find((b) => b.id === bookingId);
+    expect(oldBooking).toMatchObject({ status: 'cancelled', canCancel: false });
+  });
+
+  it('rejects cancellation after event starts with 409 EVENT_STARTED leaving status confirmed (C-05, CN-05)', async () => {
+    await pool.query(
+      "UPDATE events SET starts_at = clock_timestamp() - interval '1 second' WHERE id = $1",
+      [eventId],
+    );
+
+    const res = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('EVENT_STARTED');
+
+    const bkg = await pool.query<{ status: string; cancelled_at: Date | null }>(
+      'SELECT status, cancelled_at FROM bookings WHERE id = $1',
+      [bookingId],
+    );
+    expect(bkg.rows[0]).toEqual({ status: 'confirmed', cancelled_at: null });
+
+    const evt = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(evt.rows[0]?.seats_available).toBe(6);
+  });
 });
