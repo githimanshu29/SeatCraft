@@ -117,3 +117,22 @@
     radial-gradient(circle at 100% 50%, transparent 8px, black 8.5px);
   mask-composite: intersect;
 }
+
+@keyframes ticket-tear {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  40% {
+    opacity: 0.72;
+    transform: translateX(5px) rotate(-0.6deg);
+  }
+  100% {
+    opacity: 0.65;
+    transform: translateX(0);
+  }
+}
+
+.animate-ticket-tear {
+  animation: ticket-tear 260ms ease-out both;
+}

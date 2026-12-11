@@ -7,8 +7,10 @@ export interface TicketStubProps {
   booking: BookingDto;
   category?: EventCategory;
   animatePrint?: boolean;
+  animateTear?: boolean;
   showBookingsLink?: boolean;
   onClose?: () => void;
+  onCancelClick?: () => void;
 }
 
 function buildBarcodeBars(id: string): number[] {
@@ -25,8 +27,10 @@ export function TicketStub({
   booking,
   category,
   animatePrint = false,
+  animateTear = false,
   showBookingsLink = false,
   onClose,
+  onCancelClick,
 }: TicketStubProps) {
   const ticketRef = booking.id.slice(0, 8).toUpperCase();
   const parts = formatEventParts(booking.eventStartsAt);
@@ -35,9 +39,11 @@ export function TicketStub({
 
   return (
     <article
+      data-tearing={animateTear ? 'true' : undefined}
       className={[
         'ticket-perforation-mask rounded-dialog border border-border bg-panel text-ink',
         animatePrint ? 'animate-ticket-print' : '',
+        animateTear ? 'animate-ticket-tear' : '',
         cancelled ? 'opacity-65' : '',
       ]
         .filter(Boolean)
@@ -121,6 +127,16 @@ export function TicketStub({
             >
               View in My bookings
             </Link>
+          ) : null}
+
+          {!cancelled && booking.canCancel && onCancelClick ? (
+            <button
+              type="button"
+              onClick={onCancelClick}
+              className="w-full rounded-control border border-danger/40 bg-panel px-3 py-1.5 text-xs font-medium text-danger hover:border-danger"
+            >
+              Cancel booking
+            </button>
           ) : null}
         </div>
       </div>
