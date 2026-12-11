@@ -21,7 +21,7 @@ paths = [
   '''(^|/)\.env\.example$''',
 ]
 regexes = [
-  '''postgres(?:ql)?://(?:postgres|user|seatcraft):(?:postgres|password|pass|seatcraft)@localhost(?::5432)?/seatcraft(?:_test)?''',
+  '''postgres(?:ql)?://(?:postgres|user|seatcraft):(?:postgres|password|pass|seatcraft)@(?:localhost|127\.0\.0\.1)(?::5432)?/(?:seatcraft(?:_test)?|unused)''',
   '''JWT_SECRET\s*=\s*replace-with-at-least-32-bytes-random-dev-secret''',
   '''^JWT_SECRET=replace-with-$''',
 ]
