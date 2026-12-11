@@ -2,8 +2,12 @@ import express, { type Express } from 'express';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 
+export interface CreateAppOptions {
+  registerRoutes?: (app: Express) => void;
+}
+
 /** Creates the Express application instance without binding a network port. */
-export function createApp(): Express {
+export function createApp(options?: CreateAppOptions): Express {
   const app = express();
 
   app.use(requestIdMiddleware);
@@ -11,6 +15,8 @@ export function createApp(): Express {
   app.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  options?.registerRoutes?.(app);
 
   app.use((_req, res) => {
     const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
