@@ -33,5 +33,10 @@ export function createAuthRouter(deps?: AuthRouterDeps): Router {
     res.status(201).json(result);
   });
 
+  router.post('/login', (_req, res) => {
+    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+    res.status(501).json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', requestId));
+  });
+
   return router;
 }

@@ -9,3 +9,8 @@ export async function hashPassword(plainText: string): Promise<string> {
     parallelism: 1,
   });
 }
+
+/** Compile-only stub for verifying an Argon2id password hash (A-07 RED). */
+export async function verifyPassword(_hash: string, _plainText: string): Promise<boolean> {
+  return false;
+}
