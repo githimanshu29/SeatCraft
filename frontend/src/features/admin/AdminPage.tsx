@@ -13,6 +13,7 @@ import {
   type CreateEventFormValues,
 } from './adminEventSchemas';
 import { AddSeatsDialog } from './AddSeatsDialog';
+import { DeleteEventDialog } from './DeleteEventDialog';
 import { EditEventDialog } from './EditEventDialog';
 import { EventFormFields } from './EventFormFields';
 
@@ -42,6 +43,7 @@ export function AdminPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<EventDto | null>(null);
   const [addingSeatsFor, setAddingSeatsFor] = useState<EventDto | null>(null);
+  const [deleting, setDeleting] = useState<EventDto | null>(null);
   const [createBanner, setCreateBanner] = useState<{
     message: string;
     requestId: string | null;
@@ -206,6 +208,13 @@ export function AdminPage() {
                               >
                                 Edit
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleting(ev)}
+                                className="rounded-control border border-danger/40 bg-panel px-3 py-1 text-xs font-medium text-danger hover:border-danger"
+                              >
+                                Delete
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -232,7 +241,7 @@ export function AdminPage() {
                           </h2>
                           <p className="text-xs text-ink-muted">{ev.venue}</p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex flex-wrap shrink-0 items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setAddingSeatsFor(ev)}
@@ -246,6 +255,13 @@ export function AdminPage() {
                             className="min-h-[44px] rounded-control border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink"
                           >
                             Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleting(ev)}
+                            className="min-h-[44px] rounded-control border border-danger/40 bg-panel px-3 py-1.5 text-xs font-medium text-danger"
+                          >
+                            Delete
                           </button>
                         </div>
                       </div>
@@ -313,6 +329,7 @@ export function AdminPage() {
 
       <EditEventDialog event={editing} onClose={() => setEditing(null)} />
       <AddSeatsDialog event={addingSeatsFor} onClose={() => setAddingSeatsFor(null)} />
+      <DeleteEventDialog event={deleting} onClose={() => setDeleting(null)} />
     </section>
   );
 }

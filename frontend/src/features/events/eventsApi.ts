@@ -94,6 +94,10 @@ export const eventsApi = seatcraftApi.injectEndpoints({
       }),
       invalidatesTags: ['Event'],
     }),
+    deleteEvent: build.mutation<void, { id: string }>({
+      query: ({ id }) => ({ url: `/events/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Event'],
+    }),
   }),
 });
 
@@ -102,4 +106,5 @@ export const {
   useCreateEventMutation,
   useUpdateEventMutation,
   useAddSeatsMutation,
+  useDeleteEventMutation,
 } = eventsApi;
