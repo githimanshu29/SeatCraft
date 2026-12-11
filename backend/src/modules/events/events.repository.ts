@@ -1,0 +1,71 @@
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import type { Pool } from 'pg';
+import { events } from '../../db/schema.js';
+import type { EventCategory } from './events.schema.js';
+
+export interface EventRow {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: Date;
+  ticketPriceMinor: number;
+  seatsAvailable: number;
+  started: boolean;
+}
+
+export interface CreateEventRecord {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: Date;
+  ticketPriceMinor: number;
+  seatsAvailable: number;
+}
+
+/** Creates PostgreSQL-backed persistence operations for events. */
+export function createEventsRepository(pool: Pool) {
+  const db = drizzle(pool);
+
+  return {
+    async getDbNow(): Promise<Date> {
+      const { rows } = await pool.query<{ db_now: Date }>('SELECT clock_timestamp() AS db_now');
+      if (!rows[0]?.db_now) {
+        throw new Error('Failed to read database timestamp');
+      }
+      return rows[0].db_now;
+    },
+
+    async createEvent(record: CreateEventRecord): Promise<EventRow> {
+      const [created] = await db
+        .insert(events)
+        .values(record)
+        .returning({
+          id: events.id,
+          code: events.code,
+          name: events.name,
+          venue: events.venue,
+          category: events.category,
+          startsAt: events.startsAt,
+          ticketPriceMinor: events.ticketPriceMinor,
+          seatsAvailable: events.seatsAvailable,
+          started: sql<boolean>`${events.startsAt} <= clock_timestamp()`,
+        });
+
+      if (!created) {
+        throw new Error('Event insert returned no row');
+      }
+
+      return {
+        ...created,
+        category: created.category as EventCategory,
+        started: Boolean(created.started),
+      };
+    },
+  };
+}
+
+export type EventsRepository = ReturnType<typeof createEventsRepository>;

@@ -4,6 +4,7 @@ import type { AppEnv } from './config/env.js';
 import { createErrorHandler } from './http/middleware/error-handler.js';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
 import { createAuthRouter } from './http/routes/auth.routes.js';
+import { createEventsRouter } from './http/routes/events.routes.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 import type { AppLogger } from './shared/logger.js';
 
@@ -28,6 +29,8 @@ export function createApp(options?: CreateAppOptions): Express {
   app.use('/api/auth', createAuthRouter({ pool: options?.pool, env: options?.env }));
 
   options?.registerRoutes?.(app);
+
+  app.use('/api/events', createEventsRouter({ pool: options?.pool, env: options?.env }));
 
   app.use((_req, res) => {
     const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
