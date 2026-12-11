@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
+import { isUniqueViolation } from '../../db/postgres-errors.js';
 import { events } from '../../db/schema.js';
+import { AppError } from '../../shared/errors.js';
 import type { EventCategory } from './events.schema.js';
 
 export interface EventRow {
@@ -40,30 +42,37 @@ export function createEventsRepository(pool: Pool) {
     },
 
     async createEvent(record: CreateEventRecord): Promise<EventRow> {
-      const [created] = await db
-        .insert(events)
-        .values(record)
-        .returning({
-          id: events.id,
-          code: events.code,
-          name: events.name,
-          venue: events.venue,
-          category: events.category,
-          startsAt: events.startsAt,
-          ticketPriceMinor: events.ticketPriceMinor,
-          seatsAvailable: events.seatsAvailable,
-          started: sql<boolean>`${events.startsAt} <= clock_timestamp()`,
-        });
+      try {
+        const [created] = await db
+          .insert(events)
+          .values(record)
+          .returning({
+            id: events.id,
+            code: events.code,
+            name: events.name,
+            venue: events.venue,
+            category: events.category,
+            startsAt: events.startsAt,
+            ticketPriceMinor: events.ticketPriceMinor,
+            seatsAvailable: events.seatsAvailable,
+            started: sql<boolean>`${events.startsAt} <= clock_timestamp()`,
+          });
 
-      if (!created) {
-        throw new Error('Event insert returned no row');
+        if (!created) {
+          throw new Error('Event insert returned no row');
+        }
+
+        return {
+          ...created,
+          category: created.category as EventCategory,
+          started: Boolean(created.started),
+        };
+      } catch (err) {
+        if (isUniqueViolation(err)) {
+          throw new AppError(409, 'EVENT_CODE_TAKEN', 'Event code is already in use');
+        }
+        throw err;
       }
-
-      return {
-        ...created,
-        category: created.category as EventCategory,
-        started: Boolean(created.started),
-      };
     },
   };
 }
