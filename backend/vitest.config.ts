@@ -10,6 +10,30 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['src/server.ts', 'src/scripts/**'],
       reporter: ['text', 'json-summary', 'html'],
+      thresholds: {
+        statements: 85,
+        branches: 85,
+        functions: 80,
+        lines: 88,
+        'src/modules/**/*.service.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        'src/modules/**/*.schema.ts': {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        'src/modules/**/*.repository.ts': {
+          statements: 85,
+          branches: 75,
+          functions: 70,
+          lines: 85,
+        },
+      },
     },
   },
 });
