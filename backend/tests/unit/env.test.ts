@@ -43,4 +43,29 @@ describe('parseEnv', () => {
       expect(() => parseEnv({ ...validBaseEnv, CORS_ORIGINS: badOrigin })).toThrow();
     },
   );
+
+  it('validates AUTH_RATE_LIMIT_MAX defaults, bounds, test override, and forbids 0 in production', () => {
+    const defaulted = parseEnv({ ...validBaseEnv, AUTH_RATE_LIMIT_MAX: undefined });
+    expect(defaulted.AUTH_RATE_LIMIT_MAX).toBe(10);
+
+    const validProd = parseEnv({
+      ...validBaseEnv,
+      NODE_ENV: 'production',
+      AUTH_RATE_LIMIT_MAX: '1000',
+    });
+    expect(validProd.AUTH_RATE_LIMIT_MAX).toBe(1000);
+
+    const testOverride = parseEnv({
+      ...validBaseEnv,
+      NODE_ENV: 'test',
+      AUTH_RATE_LIMIT_MAX: '0',
+    });
+    expect(testOverride.AUTH_RATE_LIMIT_MAX).toBe(0);
+
+    expect(() =>
+      parseEnv({ ...validBaseEnv, NODE_ENV: 'production', AUTH_RATE_LIMIT_MAX: '0' }),
+    ).toThrow(/AUTH_RATE_LIMIT_MAX/i);
+    expect(() => parseEnv({ ...validBaseEnv, AUTH_RATE_LIMIT_MAX: '-1' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, AUTH_RATE_LIMIT_MAX: '1001' })).toThrow();
+  });
 });
