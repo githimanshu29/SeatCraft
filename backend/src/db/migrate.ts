@@ -1,6 +1,19 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { Pool } from 'pg';
 
-/** Compile-only stub for running SQL migrations against PostgreSQL (F-07a RED). */
-export async function runMigrations(_pool: Pool): Promise<void> {
-  // No-op stub until F-07a GREEN generates the initial Drizzle migration.
+function resolveMigrationsFolder(): string {
+  const local = path.resolve(import.meta.dirname, 'migrations');
+  if (fs.existsSync(local)) {
+    return local;
+  }
+  return path.resolve(process.cwd(), 'src', 'db', 'migrations');
+}
+
+/** Applies versioned Drizzle SQL migrations idempotently to the target PostgreSQL pool. */
+export async function runMigrations(pool: Pool): Promise<void> {
+  const db = drizzle(pool);
+  await migrate(db, { migrationsFolder: resolveMigrationsFolder() });
 }
