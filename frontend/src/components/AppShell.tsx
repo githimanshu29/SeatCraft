@@ -6,6 +6,7 @@ import { seatcraftApi } from '../app/api';
 import type { RootState } from '../app/store';
 import { signOut } from '../features/auth/authSlice';
 import { getCurrentTheme, toggleTheme, type ThemeName } from '../lib/theme';
+import { GlobalStatusLayer } from './GlobalStatusLayer';
 import {
   AccountIcon,
   AdminNavIcon,
@@ -57,6 +58,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-surface text-ink">
+      <GlobalStatusLayer />
       <header className="border-b border-border bg-panel">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">

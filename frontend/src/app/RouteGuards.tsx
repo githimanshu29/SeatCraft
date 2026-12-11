@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, Navigate } from 'react-router';
+import { GlobalStatusLayer } from '../components/GlobalStatusLayer';
 import { SignedOutPage } from '../features/auth/SignedOutPage';
 import type { RootState } from './store';
 
@@ -49,7 +50,12 @@ export function PublicOnlyLogin() {
   if (token && user) {
     return <Navigate to="/" replace />;
   }
-  return <SignedOutPage />;
+  return (
+    <>
+      <GlobalStatusLayer />
+      <SignedOutPage />
+    </>
+  );
 }
 
 /** Guards admin-only views behind an explicit role check and Back to Events link. */
@@ -102,18 +108,58 @@ export function BookingsRoute() {
 /** Catch-all 404 screen written in Seatcraft voice. */
 export function NotFoundView() {
   return (
-    <section aria-labelledby="not-found-heading" className="mx-auto max-w-xl space-y-3 px-4 py-14">
-      <h1 id="not-found-heading" className="font-display text-4xl font-bold text-ink">
-        Page not found
-      </h1>
-      <p className="text-sm text-ink-muted">The page you asked for is not on the schedule.</p>
-      <Link
-        to="/"
-        viewTransition
-        className="inline-block rounded-control bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
-      >
-        Back to Events
-      </Link>
-    </section>
+    <div className="min-h-screen bg-surface text-ink">
+      <GlobalStatusLayer />
+      <main className="mx-auto max-w-xl px-4 py-14">
+        <section aria-labelledby="not-found-heading" className="space-y-3">
+          <h1 id="not-found-heading" className="font-display text-4xl font-bold text-ink">
+            Page not found
+          </h1>
+          <p className="text-sm text-ink-muted">The page you asked for is not on the schedule.</p>
+          <Link
+            to="/"
+            viewTransition
+            className="inline-block rounded-control bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
+          >
+            Back to Events
+          </Link>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+/** Route-level error boundary keeping unexpected render crashes inside Box Office chrome. */
+export function RouteErrorBoundary() {
+  return (
+    <div className="min-h-screen bg-surface text-ink">
+      <GlobalStatusLayer />
+      <main className="mx-auto max-w-xl px-4 py-14">
+        <section aria-labelledby="route-error-heading" className="space-y-4">
+          <h1 id="route-error-heading" className="font-display text-4xl font-bold text-ink">
+            Something went wrong
+          </h1>
+          <p className="text-sm text-ink-muted">
+            An unexpected view error occurred. Return to Events or reload the page.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/"
+              viewTransition
+              className="inline-block rounded-control bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
+            >
+              Back to Events
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-control border border-border bg-panel px-4 py-2 text-sm font-medium text-ink hover:border-ink-muted"
+            >
+              Reload page
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   NotFoundView,
   PublicOnlyLogin,
   RequireAuth,
+  RouteErrorBoundary,
 } from './RouteGuards';
 
 /** Route definitions shared between browser router and memory test routers. */
@@ -14,13 +15,19 @@ export function createAppRoutes(): RouteObject[] {
     {
       path: '/login',
       Component: PublicOnlyLogin,
+      ErrorBoundary: RouteErrorBoundary,
     },
     {
       path: '/',
       Component: RequireAuth,
+      ErrorBoundary: RouteErrorBoundary,
       children: [
         {
           index: true,
+          Component: EventsRoute,
+        },
+        {
+          path: 'events',
           Component: EventsRoute,
         },
         {
@@ -36,6 +43,7 @@ export function createAppRoutes(): RouteObject[] {
     {
       path: '*',
       Component: NotFoundView,
+      ErrorBoundary: RouteErrorBoundary,
     },
   ];
 }

@@ -134,6 +134,9 @@ export function AdminPage() {
               className="space-y-2 rounded-control border border-danger/40 bg-panel p-4 text-sm text-ink"
             >
               <p>{listError.message}</p>
+              {listError.requestId ? (
+                <p className="font-mono text-xs text-ink-muted">Ref {listError.requestId}</p>
+              ) : null}
               <button
                 type="button"
                 onClick={() => void refetch()}
@@ -171,22 +174,26 @@ export function AdminPage() {
                       const seats = formatSeatsState(ev);
                       return (
                         <tr key={ev.id} className="hover:bg-surface/50">
-                          <td className="px-4 py-3 font-mono text-xs text-ink">{ev.code}</td>
+                          <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-ink">
+                            {ev.code}
+                          </td>
                           <td className="px-4 py-3">
                             <p className="font-display text-lg leading-tight font-bold text-ink">
                               {ev.name}
                             </p>
                             <p className="text-xs text-ink-muted">{ev.venue}</p>
                           </td>
-                          <td className="px-4 py-3 capitalize text-ink-muted">{ev.category}</td>
-                          <td className="px-4 py-3 text-xs text-ink-muted">
+                          <td className="px-4 py-3 whitespace-nowrap capitalize text-ink-muted">
+                            {ev.category}
+                          </td>
+                          <td className="px-4 py-3 text-xs whitespace-nowrap text-ink-muted">
                             {parts.dayNumber} {parts.monthHeading} · {parts.timeLabel}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-ink">
+                          <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums text-ink">
                             {formatInr(ev.ticketPrice)}
                           </td>
                           <td
-                            className={`px-4 py-3 text-right tabular-nums ${
+                            className={`px-4 py-3 text-right whitespace-nowrap tabular-nums ${
                               seats.tone === 'brass' ? 'font-medium text-brass' : 'text-ink-muted'
                             }`}
                           >
@@ -197,21 +204,21 @@ export function AdminPage() {
                               <button
                                 type="button"
                                 onClick={() => setAddingSeatsFor(ev)}
-                                className="rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
+                                className="whitespace-nowrap rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
                               >
                                 Add seats
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditing(ev)}
-                                className="rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
+                                className="whitespace-nowrap rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setDeleting(ev)}
-                                className="rounded-control border border-danger/40 bg-panel px-3 py-1 text-xs font-medium text-danger hover:border-danger"
+                                className="whitespace-nowrap rounded-control border border-danger/40 bg-panel px-3 py-1 text-xs font-medium text-danger hover:border-danger"
                               >
                                 Delete
                               </button>
@@ -233,7 +240,7 @@ export function AdminPage() {
                       key={ev.id}
                       className="space-y-2 rounded-dialog border border-border bg-panel p-4"
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-3">
                         <div className="min-w-0">
                           <span className="font-mono text-xs text-ink-muted">{ev.code}</span>
                           <h2 className="font-display text-xl leading-tight font-bold text-ink">
@@ -241,7 +248,7 @@ export function AdminPage() {
                           </h2>
                           <p className="text-xs text-ink-muted">{ev.venue}</p>
                         </div>
-                        <div className="flex flex-wrap shrink-0 items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setAddingSeatsFor(ev)}

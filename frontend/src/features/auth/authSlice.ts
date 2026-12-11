@@ -36,8 +36,12 @@ export const authSlice = createSlice({
       state.user = null;
       state.sessionExpired = false;
     },
+    acknowledgeSessionExpired(state) {
+      state.sessionExpired = false;
+    },
   },
 });
 
-export const { setCredentials, markSessionExpired, signOut } = authSlice.actions;
+export const { setCredentials, markSessionExpired, signOut, acknowledgeSessionExpired } =
+  authSlice.actions;
 export default authSlice.reducer;
