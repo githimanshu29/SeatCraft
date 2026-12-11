@@ -15,6 +15,24 @@ export const postgresUrlSchema = z.string().refine(
   { error: 'Must be a valid postgres:// or postgresql:// URL' },
 );
 
+function isValidHttpOrigin(entry: string): boolean {
+  if (entry === '*') {
+    return false;
+  }
+  try {
+    const parsed = new URL(entry);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      parsed.origin === entry &&
+      parsed.pathname === '/' &&
+      parsed.search === '' &&
+      parsed.hash === ''
+    );
+  } catch {
+    return false;
+  }
+}
+
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -33,7 +51,11 @@ const envSchema = z.object({
         .split(',')
         .map((origin) => origin.trim())
         .filter((origin) => origin.length > 0),
-    ),
+    )
+    .refine((origins) => origins.every(isValidHttpOrigin), {
+      error:
+        'CORS_ORIGINS must be comma-separated http:// or https:// origins without paths or wildcards',
+    }),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(0).default(10),
 });
 

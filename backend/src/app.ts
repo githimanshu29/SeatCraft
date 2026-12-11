@@ -1,4 +1,6 @@
+import cors from 'cors';
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import type { Pool } from 'pg';
 import type { AppEnv } from './config/env.js';
 import { createErrorHandler } from './http/middleware/error-handler.js';
@@ -20,6 +22,18 @@ export function createApp(options?: CreateAppOptions): Express {
   const app = express();
 
   app.use(requestIdMiddleware);
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
+  app.use(
+    cors({
+      origin: options?.env?.CORS_ORIGINS ?? [],
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Authorization', 'Content-Type', 'x-request-id'],
+    }),
+  );
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/health', (_req, res) => {
