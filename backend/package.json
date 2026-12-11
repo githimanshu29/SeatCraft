@@ -19,7 +19,7 @@
     "test:security": "vitest run tests/security --fileParallelism=false",
     "test:concurrency": "vitest run tests/concurrency --fileParallelism=false",
     "test:property": "vitest run tests/property --fileParallelism=false",
-    "test:implemented": "npm run test:unit && npm run test:http && npm run test:integration",
+    "test:implemented": "npm run test:unit && npm run test:http && npm run test:integration && npm run test:property",
     "test:all": "npm run test:unit && npm run test:http && npm run test:integration && npm run test:security && npm run test:concurrency && npm run test:property",
     "coverage": "vitest run --coverage --fileParallelism=false",
     "db:generate": "drizzle-kit generate",
