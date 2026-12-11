@@ -96,6 +96,21 @@ export const eventIdParamSchema = z.object({
   id: z.string().uuid({ error: 'Invalid event ID format' }),
 });
 
+export interface SearchEventsQuery {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  minPrice?: number;
+  maxPrice?: number;
+  dateFrom?: string;
+  dateTo?: string;
+  page: number;
+  pageSize: number;
+}
+
+/** Compile-only stub for M4 Slice 1 RED. */
+export const searchEventsQuerySchema = z.unknown() as unknown as z.ZodType<SearchEventsQuery>;
+
 export type CreateEventBody = z.infer<typeof createEventBodySchema>;
 export type UpdateEventBody = z.infer<typeof updateEventBodySchema>;
 export type AddSeatsBody = z.infer<typeof addSeatsBodySchema>;
