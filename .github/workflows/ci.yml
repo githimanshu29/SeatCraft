@@ -46,6 +46,12 @@ jobs:
       - name: Integration tests (Testcontainers PostgreSQL)
         run: npm run test:integration
 
+      - name: Concurrency tests (Testcontainers PostgreSQL)
+        run: npm run test:concurrency
+
+      - name: Property tests (fast-check)
+        run: npm run test:property
+
       - name: Build
         run: npm run build
 
