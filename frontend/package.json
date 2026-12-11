@@ -23,12 +23,15 @@
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/schibsted-grotesk": "^5.3.1",
     "@hookform/resolvers": "^7.0.13",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-dropdown-menu": "^2.2.4",
     "@radix-ui/react-tabs": "^1.2.4",
     "@reduxjs/toolkit": "^2.16.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-redux": "^9.3.1",
+    "react-router": "^8.5.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
