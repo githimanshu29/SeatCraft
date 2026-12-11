@@ -25,6 +25,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-dropdown-menu": "^2.2.4",
+    "@radix-ui/react-switch": "^1.4.4",
     "@radix-ui/react-tabs": "^1.2.4",
     "@reduxjs/toolkit": "^2.16.0",
     "react": "^19.3.1",
