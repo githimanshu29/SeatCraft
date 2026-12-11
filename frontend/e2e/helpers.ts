@@ -43,7 +43,17 @@ export function getAdminCredentials(): { email: string; password: string } {
 
 export const API_URL = process.env.E2E_API_URL ?? 'http://localhost:4000';
 
-export async function loginAsAdminApi(): Promise<string> {
+let cachedAdminAuth: {
+  token: string;
+  user: { id: string; name: string; email: string; role: 'admin' };
+} | null = null;
+let cachedMemberAuth: {
+  token: string;
+  user: { id: string; name: string; email: string; role: 'user' };
+} | null = null;
+
+export async function getAdminSessionViaApi() {
+  if (cachedAdminAuth) return cachedAdminAuth;
   const { email, password } = getAdminCredentials();
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method: 'POST',
@@ -53,8 +63,49 @@ export async function loginAsAdminApi(): Promise<string> {
   if (!res.ok) {
     throw new Error(`Admin E2E login failed (${res.status}): ${await res.text()}`);
   }
-  const body = (await res.json()) as { token: string };
-  return body.token;
+  cachedAdminAuth = (await res.json()) as {
+    token: string;
+    user: { id: string; name: string; email: string; role: 'admin' };
+  };
+  return cachedAdminAuth;
+}
+
+export async function loginAsAdminApi(): Promise<string> {
+  return (await getAdminSessionViaApi()).token;
+}
+
+export async function getMemberSessionViaApi() {
+  if (cachedMemberAuth) return cachedMemberAuth;
+  const stamp = Date.now();
+  const res = await fetch(`${API_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Seatcraft E2E User',
+      email: `e2e.shared.${stamp}@seatcraft.local`,
+      password: 'UserPass123!',
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Member E2E register failed (${res.status}): ${await res.text()}`);
+  }
+  cachedMemberAuth = (await res.json()) as {
+    token: string;
+    user: { id: string; name: string; email: string; role: 'user' };
+  };
+  return cachedMemberAuth;
+}
+
+export async function injectSessionInBrowser(
+  page: Page,
+  session: {
+    token: string;
+    user: { id: string; name: string; email: string; role: 'user' | 'admin' };
+  },
+): Promise<void> {
+  await page.addInitScript((s) => {
+    window.sessionStorage.setItem('seatcraft-session', JSON.stringify(s));
+  }, session);
 }
 
 export async function createEventViaApi(

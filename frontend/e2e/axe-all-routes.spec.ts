@@ -1,12 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { getAdminCredentials, trackPageErrors } from './helpers';
+import { getAdminSessionViaApi, injectSessionInBrowser, trackPageErrors } from './helpers';
 
 test('axe accessibility sweep passes with zero violations across every live route in light and dark themes', async ({
   page,
 }) => {
   const getErrors = trackPageErrors(page);
-  const { email, password } = getAdminCredentials();
+  const adminSession = await getAdminSessionViaApi();
 
   const scan = async (label: string) => {
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
@@ -18,9 +18,8 @@ test('axe accessibility sweep passes with zero violations across every live rout
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await scan('/login light');
 
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await injectSessionInBrowser(page, adminSession);
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
   await scan('/ light');
 

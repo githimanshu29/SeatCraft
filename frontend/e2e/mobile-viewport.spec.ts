@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 import {
   cleanupEventByCode,
   createEventViaApi,
+  getMemberSessionViaApi,
+  injectSessionInBrowser,
   loginAsAdminApi,
-  registerUserViaUi,
   trackPageErrors,
 } from './helpers';
 
@@ -17,6 +18,7 @@ test('mobile viewport flow uses bottom tab bar, collapsed Filters toggle, bottom
   const code = `E2E-MOB-${stamp}`;
   const eventName = `Mobile Matinee ${stamp}`;
   const adminToken = await loginAsAdminApi();
+  const memberSession = await getMemberSessionViaApi();
 
   await createEventViaApi(adminToken, {
     code,
@@ -37,11 +39,9 @@ test('mobile viewport flow uses bottom tab bar, collapsed Filters toggle, bottom
   };
 
   try {
-    await registerUserViaUi(page, {
-      name: 'Tara Kapoor',
-      email: `e2e.mob.${stamp}@seatcraft.local`,
-      password: 'UserPass123!',
-    });
+    await injectSessionInBrowser(page, memberSession);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
     await assertNoOverflow();
 
     await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeHidden();

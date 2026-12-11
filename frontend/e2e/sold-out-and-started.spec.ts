@@ -3,8 +3,9 @@ import {
   backdateEventByCode,
   cleanupEventByCode,
   createEventViaApi,
+  getMemberSessionViaApi,
+  injectSessionInBrowser,
   loginAsAdminApi,
-  registerUserViaUi,
   trackPageErrors,
 } from './helpers';
 
@@ -18,6 +19,7 @@ test('sold-out and started events show disabled buttons with explicit reasons ag
   const soldName = `Full House Jazz ${stamp}`;
   const startedName = `Curtain Fallen ${stamp}`;
   const adminToken = await loginAsAdminApi();
+  const memberSession = await getMemberSessionViaApi();
 
   await createEventViaApi(adminToken, {
     code: soldCode,
@@ -41,11 +43,9 @@ test('sold-out and started events show disabled buttons with explicit reasons ag
   backdateEventByCode(startedCode);
 
   try {
-    await registerUserViaUi(page, {
-      name: 'Meera Joshi',
-      email: `e2e.stat.${stamp}@seatcraft.local`,
-      password: 'UserPass123!',
-    });
+    await injectSessionInBrowser(page, memberSession);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
 
     await page.getByLabel('Event name').fill(soldName);
     const soldRow = page.locator('article', { hasText: soldName });
