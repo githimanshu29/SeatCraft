@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
 import { createBookingsRepository } from '../../modules/bookings/bookings.repository.js';
+import { bookingIdParamSchema } from '../../modules/bookings/bookings.schema.js';
 import { createBookingsService } from '../../modules/bookings/bookings.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 import { paginationQuerySchema } from '../../shared/pagination.js';
@@ -45,6 +46,21 @@ export function createBookingsRouter(deps?: BookingsRouterDeps): Router {
 
     const result = await bookingsService.listUserBookings(res.locals.user.id, queryParsed.data);
     res.status(200).json(result);
+  });
+
+  router.post('/:id/cancel', ...userGuards, async (req, res) => {
+    const paramParsed = bookingIdParamSchema.safeParse({ id: req.params.id });
+    if (!paramParsed.success) {
+      throw AppError.fromZod(paramParsed.error);
+    }
+
+    if (!bookingsService || !res.locals.user) {
+      failClosed(req, res, () => undefined);
+      return;
+    }
+
+    const cancelled = await bookingsService.cancelBooking(res.locals.user.id, paramParsed.data.id);
+    res.status(200).json(cancelled);
   });
 
   return router;

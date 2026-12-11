@@ -107,4 +107,91 @@ describe('Booking atomicity rollback (B-08) & lock-wait start-time cutoff (B-15,
     const bookings = await pool.query('SELECT id FROM bookings WHERE event_id = $1', [eventId]);
     expect(bookings.rowCount).toBe(0);
   });
+
+  it('rolls back cancellation status flip when seat restoration throws inside transaction (C-07, I3)', async () => {
+    const evt = await pool.query<{ id: string }>(
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price_minor, seats_available)
+       VALUES ('SC-RB-CN', 'Cancel Rollback', 'Hall', 'concert', '2027-10-01T18:00:00Z', 50000, 10)
+       RETURNING id`,
+    );
+    const eventId = evt.rows[0]!.id;
+
+    const repo = createBookingsRepository(pool);
+    const created = await repo.createBooking(userId, eventId, 3);
+    expect(created).not.toBeNull();
+
+    const faultRepo = createBookingsRepository(pool, {
+      restoreEventSeats: async () => {
+        throw new Error('Injected cancel restore fault');
+      },
+    });
+
+    await expect(faultRepo.cancelBooking(userId, created!.id)).rejects.toThrow(
+      'Injected cancel restore fault',
+    );
+
+    const bkg = await pool.query<{ status: string; cancelled_at: Date | null }>(
+      'SELECT status, cancelled_at FROM bookings WHERE id = $1',
+      [created!.id],
+    );
+    expect(bkg.rows[0]).toEqual({ status: 'confirmed', cancelled_at: null });
+
+    const seats = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(seats.rows[0]?.seats_available).toBe(7);
+  });
+
+  it('rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10)', async () => {
+    const evt = await pool.query<{ id: string }>(
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price_minor, seats_available)
+       VALUES ('SC-LW-CN', 'Cancel Lock Wait', 'Hall', 'concert', clock_timestamp() + interval '600 milliseconds', 50000, 3)
+       RETURNING id`,
+    );
+    const eventId = evt.rows[0]!.id;
+
+    const bkg = await pool.query<{ id: string }>(
+      `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status)
+       VALUES ($1, $2, 2, 50000, 100000, 'confirmed')
+       RETURNING id`,
+      [userId, eventId],
+    );
+    const bookingId = bkg.rows[0]!.id;
+
+    const holder = await pool.connect();
+    let res: request.Response;
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT id FROM events WHERE id = $1 FOR UPDATE', [eventId]);
+
+      const cancelPromise = request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('authorization', `Bearer ${userToken}`);
+
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      await holder.query('COMMIT');
+      res = await cancelPromise;
+    } catch (err) {
+      await holder.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      holder.release();
+    }
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('EVENT_STARTED');
+
+    const row = await pool.query<{ status: string; cancelled_at: Date | null }>(
+      'SELECT status, cancelled_at FROM bookings WHERE id = $1',
+      [bookingId],
+    );
+    expect(row.rows[0]).toEqual({ status: 'confirmed', cancelled_at: null });
+
+    const seats = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(seats.rows[0]?.seats_available).toBe(3);
+  });
 });

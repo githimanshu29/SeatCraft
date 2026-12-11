@@ -8,9 +8,12 @@ import { createEventsRepository } from '../../src/modules/events/events.reposito
 import { AppError } from '../../src/shared/errors.js';
 import { startPostgresContainer, type StartedTestPostgres } from '../helpers/pg-container.js';
 
-type Op = { type: 'book'; tickets: number } | { type: 'add'; seats: number };
+type Op =
+  | { type: 'book'; tickets: number }
+  | { type: 'add'; seats: number }
+  | { type: 'cancel'; indexHint: number };
 
-describe('Booking & seat conservation property (B-11, I1, I2, I3, I4)', () => {
+describe('Booking & cancellation conservation property (B-11, C-09, CN-07, I1..I5)', () => {
   let pg: StartedTestPostgres;
   let pool: Pool;
   let userId: string;
@@ -34,13 +37,17 @@ describe('Booking & seat conservation property (B-11, I1, I2, I3, I4)', () => {
     userId = u.rows[0]!.id;
   });
 
-  it('maintains I1-I4 invariants across arbitrary seeded book/add-seats sequences in PostgreSQL', async () => {
+  it('maintains I1-I5 invariants across arbitrary book/cancel/add-seats sequences in PostgreSQL', async () => {
     const eventsRepo = createEventsRepository(pool);
     const bookingsRepo = createBookingsRepository(pool);
 
     const opArb: fc.Arbitrary<Op> = fc.oneof(
       fc.record({ type: fc.constant('book' as const), tickets: fc.integer({ min: 1, max: 12 }) }),
       fc.record({ type: fc.constant('add' as const), seats: fc.integer({ min: 1, max: 10 }) }),
+      fc.record({
+        type: fc.constant('cancel' as const),
+        indexHint: fc.integer({ min: 0, max: 20 }),
+      }),
     );
 
     let seq = 0;
@@ -48,7 +55,7 @@ describe('Booking & seat conservation property (B-11, I1, I2, I3, I4)', () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: 20 }),
-        fc.array(opArb, { minLength: 4, maxLength: 8 }),
+        fc.array(opArb, { minLength: 6, maxLength: 10 }),
         async (initialSeats, ops) => {
           seq += 1;
           const evt = await eventsRepo.createEvent({
@@ -63,21 +70,37 @@ describe('Booking & seat conservation property (B-11, I1, I2, I3, I4)', () => {
 
           let addedTotal = 0;
           let expectedSeats = initialSeats;
+          const knownBookings: Array<{ id: string; tickets: number; cancelled: boolean }> = [];
 
           for (const op of ops) {
             if (op.type === 'add') {
               await eventsRepo.addSeats(evt.id, op.seats);
               addedTotal += op.seats;
               expectedSeats += op.seats;
-            } else if (op.tickets <= expectedSeats) {
-              const row = await bookingsRepo.createBooking(userId, evt.id, op.tickets);
-              expect(row).not.toBeNull();
-              expect(row!.totalPriceMinor).toBe(row!.unitPriceMinor * op.tickets);
-              expectedSeats -= op.tickets;
-            } else {
-              await expect(bookingsRepo.createBooking(userId, evt.id, op.tickets)).rejects.toThrow(
-                AppError,
-              );
+            } else if (op.type === 'book') {
+              if (op.tickets <= expectedSeats) {
+                const row = await bookingsRepo.createBooking(userId, evt.id, op.tickets);
+                expect(row).not.toBeNull();
+                expect(row!.totalPriceMinor).toBe(row!.unitPriceMinor * op.tickets);
+                knownBookings.push({ id: row!.id, tickets: op.tickets, cancelled: false });
+                expectedSeats -= op.tickets;
+              } else {
+                await expect(
+                  bookingsRepo.createBooking(userId, evt.id, op.tickets),
+                ).rejects.toThrow(AppError);
+              }
+            } else if (knownBookings.length > 0) {
+              const target = knownBookings[op.indexHint % knownBookings.length]!;
+              if (!target.cancelled) {
+                const cancelled = await bookingsRepo.cancelBooking(userId, target.id);
+                expect(cancelled?.status).toBe('cancelled');
+                target.cancelled = true;
+                expectedSeats += target.tickets;
+              } else {
+                await expect(bookingsRepo.cancelBooking(userId, target.id)).rejects.toThrow(
+                  AppError,
+                );
+              }
             }
 
             const dbState = await pool.query<{ seats_available: number; confirmed: string }>(

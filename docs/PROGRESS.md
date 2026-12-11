@@ -1,8 +1,8 @@
 # Progress
 
-Current milestone: 6 (Cancellation engine)
-Current slice: C-01 (`POST /api/bookings/:id/cancel` transition & seat restore)
-Last milestone tag: m5
+Current milestone: 7 (Frontend)
+Current slice: M7.0 (`frontend/` scaffold, design tokens & Vite/Vitest setup)
+Last milestone tag: m6
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -24,5 +24,8 @@ Last milestone tag: m5
 
 ## Milestone 5 - Booking engine (`m5`)
 - [x] `B-01`..`B-15` & `E-18` complete (`POST /api/events/:id/book` safe-int validation, `FOR UPDATE` + post-lock `clock_timestamp()`, price snapshot, `insertBookingRow` rollback, `50x`/`30x`/`add-seats` contention races, `BK-15` lock-wait cutoff, seeded `I1`–`I4` `fast-check` conservation, `409 EVENT_HAS_BOOKINGS` on `DELETE /api/events/:id`, and O(1) `JOIN` `GET /api/bookings/me`).
+
+## Milestone 6 - Cancellation engine (`m6`)
+- [x] `C-01`..`C-10` & `EV-13` complete (`POST /api/bookings/:id/cancel` canonical `events -> bookings` `FOR UPDATE` locks, guarded `status = 'confirmed'` transition, post-lock `clock_timestamp()` cutoff, `403`/`409` diagnosis, `restoreEventSeats` rollback, `20x` cancel race, `CN-09` contention, `CN-10` lock-wait cutoff, `EV-13` delete-vs-book race, and `I1`–`I5` `fast-check` conservation).
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)
