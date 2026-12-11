@@ -100,4 +100,87 @@ describe('GET /api/events/search — SQL filters, escaping, time rule & paginati
     expect(paged.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-UP-1', 'EVT-UP-2']);
     expect(paged.body).toMatchObject({ page: 1, pageSize: 2, total: 3 });
   });
+
+  it('handles minPrice/maxPrice/equal bounds, inclusive dateTo offsets & upcoming fallback (S-05, S-06)', async () => {
+    const minOnly = await request(app)
+      .get('/api/events/search?minPrice=1500')
+      .set('authorization', `Bearer ${userToken}`);
+    expect(minOnly.status).toBe(200);
+    expect(minOnly.body.data.map((e: { code: string }) => e.code)).toEqual([
+      'EVT-UP-1',
+      'EVT-UP-2',
+    ]);
+
+    const maxOnly = await request(app)
+      .get('/api/events/search?maxPrice=800')
+      .set('authorization', `Bearer ${userToken}`);
+    expect(maxOnly.status).toBe(200);
+    expect(maxOnly.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-UP-3']);
+
+    const equalPrice = await request(app)
+      .get('/api/events/search?minPrice=1500&maxPrice=1500')
+      .set('authorization', `Bearer ${userToken}`);
+    expect(equalPrice.status).toBe(200);
+    expect(equalPrice.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-UP-1']);
+
+    const tzDateTo = await request(app)
+      .get('/api/events/search')
+      .query({ dateTo: '2027-07-01T15:30:00+05:30' })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(tzDateTo.status).toBe(200);
+    expect(tzDateTo.body.data.map((e: { code: string }) => e.code)).toEqual([
+      'EVT-UP-1',
+      'EVT-UP-2',
+    ]);
+
+    const exactPast = await request(app)
+      .get('/api/events/search')
+      .query({ dateFrom: '2020-01-10T18:00:00Z', dateTo: '2020-01-10T18:00:00Z' })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(exactPast.status).toBe(200);
+    expect(exactPast.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-PAST']);
+  });
+
+  it('handles unicode matching, ignores whitespace filters, rejects >100 chars and combines all 7 filters (S-08, S-10)', async () => {
+    await pool.query(
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price_minor, seats_available)
+       VALUES ('EVT-UNI', 'Café Orléans Live', 'Théâtre du Châtelet', 'theatre', '2027-09-10T18:00:00Z', 120000, 15)`,
+    );
+
+    const unicode = await request(app)
+      .get('/api/events/search')
+      .query({ name: 'CAFÉ' })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(unicode.status).toBe(200);
+    expect(unicode.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-UNI']);
+
+    const blankIgnored = await request(app)
+      .get('/api/events/search')
+      .query({ name: '   ', venue: '  ' })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(blankIgnored.status).toBe(200);
+    expect(blankIgnored.body.total).toBe(4);
+
+    const tooLong = await request(app)
+      .get('/api/events/search')
+      .query({ name: 'x'.repeat(101) })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error.code).toBe('VALIDATION_ERROR');
+
+    const allSeven = await request(app)
+      .get('/api/events/search')
+      .query({
+        name: 'orléans',
+        venue: 'théâtre',
+        category: 'theatre',
+        minPrice: '1200',
+        maxPrice: '1200',
+        dateFrom: '2027-09-01T00:00:00Z',
+        dateTo: '2027-09-30T23:59:59Z',
+      })
+      .set('authorization', `Bearer ${userToken}`);
+    expect(allSeven.status).toBe(200);
+    expect(allSeven.body.data.map((e: { code: string }) => e.code)).toEqual(['EVT-UNI']);
+  });
 });
