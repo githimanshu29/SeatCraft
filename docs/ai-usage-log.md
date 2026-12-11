@@ -91,5 +91,19 @@ Append one entry per working session. Be specific and true: include what the AI 
   - `bookings-create.test.ts` initially asserted `total_price_minor: 149997` (number) on a raw `pool.query` read of a `bigint` column returning `"149997"`; corrected with human approval.
   - `bookings-atomicity-lockwait.test.ts` initially initialized `let bookingPromise = null`, triggering ESLint `no-useless-assignment`; refactored to `const bookingPromise` inside the `try` lock scope before `HARDEN` commit.
   - Initial `B-13` RED `bookings-me.test.ts` monkey-patched `pool.connect = async () => ...`, breaking `node-postgres`'s internal callback-based `pool.connect(cb)` and hanging `pool.query` until switched cleanly to `vi.spyOn(Client.prototype, 'query')`.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_04_m5.jsonl` (to export at M5 exit)
-- Commits (SHAs or subjects): `96c4fdb`/`8c8f9cf` (`B-01`), `ed3a232`/`e5c967b` (`B-02`/`B-03`), `689e47f` (`B-04`..`B-08`/`B-14`/`B-15` `HARDEN`), `94809f9` (`B-09`..`B-11` `HARDEN`), `217bcae`/`fc1955a` (`B-12`/`E-18`), `2dd5e87`/`f7bbf98` (`B-13`), plus M5 exit docs.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_04_m5.jsonl`
+- Commits (SHAs or subjects): `96c4fdb`/`8c8f9cf` (`B-01`), `ed3a232`/`e5c967b` (`B-02`/`B-03`), `689e47f` (`B-04`..`B-08`/`B-14`/`B-15` `HARDEN`), `94809f9` (`B-09`..`B-11` `HARDEN`), `217bcae`/`fc1955a` (`B-12`/`E-18`), `2dd5e87`/`f7bbf98` (`B-13`), `e07d261` (`test:http` sequential), `7621cab` (M5 exit), `b9a9ffd` (`prompts` export).
+
+### 2026-12-11 06 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: Milestone 6 Cancellation Engine (`C-01`..`C-10` + `EV-13`)
+- Delegated to the AI:
+  - Added `bookingIdParamSchema`, `cancelBooking` in canonical `events -> bookings` `FOR UPDATE` order with guarded `status = 'confirmed'` transition, post-lock `clock_timestamp()` cutoff, `403`/`409` diagnosis, and `restoreEventSeats` atomic increment wired to `POST /api/bookings/:id/cancel` (`C-01`, `C-03`).
+  - Added `HARDEN` integration tests (`C-02`, `C-04`, `C-05`, `C-07` fault-injection rollback, `C-08` re-booking & `/bookings/me` `canCancel: false`, `C-10`/`CN-10` lock-wait across `starts_at`), concurrency races (`C-06` `20x` parallel cancels, `CN-09` cancel+book storm, `EV-13` delete-vs-book race), and `I1`–`I5` `fast-check` property sequences (`C-09`).
+  - Generated study guides `explain/milestone-5-bookings.md` and `explain/milestone-6-cancellation.md`, updated matrix/`PROGRESS.md` (`m6` -> `M7.0`), and ran Milestone 6 Exit full checks.
+- Reviewed / changed by me:
+  - Directed AI to automatically generate `explain/` study guides before every milestone exit from Milestone 5 onward.
+  - Reviewed all RED -> GREEN / HARDEN diffs and approved progression across slices.
+- Wrong or rejected suggestions (with what was wrong):
+  - None rejected in Milestone 6; all `C-01`..`C-10` assertions and `npm run test:concurrency` / `test:property` checks passed cleanly on the first verification pass per slice.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_05_m6.jsonl` (to export at M6 exit)
+- Commits (SHAs or subjects): `7102dca`/`d25daa3` (`C-01`/`C-03`), `2f7b0b9` (`C-02`/`C-04`/`C-05`/`C-07`/`C-08`/`C-10` `HARDEN`), `ab96b37` (`C-06`/`C-09`/`EV-13` `HARDEN`), plus M6 exit docs.
