@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
+import { createAuthRepository } from '../../modules/auth/auth.repository.js';
 import { registerBodySchema } from '../../modules/auth/auth.schema.js';
+import { createAuthService } from '../../modules/auth/auth.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 
 export interface AuthRouterDeps {
@@ -10,17 +12,25 @@ export interface AuthRouterDeps {
 }
 
 /** Creates the /api/auth router. */
-export function createAuthRouter(_deps?: AuthRouterDeps): Router {
+export function createAuthRouter(deps?: AuthRouterDeps): Router {
   const router = Router();
+  const authService =
+    deps?.pool && deps?.env ? createAuthService(createAuthRepository(deps.pool), deps.env) : null;
 
-  router.post('/register', (req, res) => {
+  router.post('/register', async (req, res) => {
     const parsed = registerBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       throw AppError.fromZod(parsed.error);
     }
 
-    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
-    res.status(501).json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', requestId));
+    if (!authService) {
+      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+      res.status(501).json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', requestId));
+      return;
+    }
+
+    const result = await authService.register(parsed.data);
+    res.status(201).json(result);
   });
 
   return router;
