@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
+import type { AppLogger } from '../../shared/logger.js';
 
 interface BodyParserError {
   type?: string;
@@ -34,3 +35,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
   res.status(500).json(formatErrorEnvelope('INTERNAL', 'Internal server error', requestId));
 };
+
+/** Factory returning the central error handler wired with an optional logger (Gap Slice 2 RED). */
+export function createErrorHandler(_logger?: AppLogger): ErrorRequestHandler {
+  return errorHandler;
+}

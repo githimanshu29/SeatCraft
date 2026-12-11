@@ -1,14 +1,16 @@
 import express, { type Express } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from './config/env.js';
-import { errorHandler } from './http/middleware/error-handler.js';
+import { createErrorHandler } from './http/middleware/error-handler.js';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
 import { createAuthRouter } from './http/routes/auth.routes.js';
 import { formatErrorEnvelope } from './shared/errors.js';
+import type { AppLogger } from './shared/logger.js';
 
 export interface CreateAppOptions {
   pool?: Pool;
   env?: AppEnv;
+  logger?: AppLogger;
   registerRoutes?: (app: Express) => void;
 }
 
@@ -32,7 +34,7 @@ export function createApp(options?: CreateAppOptions): Express {
     res.status(404).json(formatErrorEnvelope('NOT_FOUND', 'Route not found', requestId));
   });
 
-  app.use(errorHandler);
+  app.use(createErrorHandler(options?.logger));
 
   return app;
 }
