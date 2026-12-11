@@ -1,7 +1,12 @@
 import { Pool } from 'pg';
 
 /** Creates a bounded PostgreSQL connection pool. */
-export function createDbPool(connectionString: string, max = 10): Pool {
+export function createDbPool(
+  connectionString: string,
+  max = 10,
+  _onError?: (err: Error) => void,
+): Pool {
+  void _onError;
   return new Pool({
     connectionString,
     max,

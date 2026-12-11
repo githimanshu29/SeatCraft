@@ -4,8 +4,9 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { Pool } from 'pg';
 
-function resolveMigrationsFolder(): string {
-  const local = path.resolve(import.meta.dirname, 'migrations');
+/** Resolves the Drizzle migrations directory. */
+export function resolveMigrationsFolder(baseDir: string = import.meta.dirname): string {
+  const local = path.resolve(baseDir, 'migrations');
   if (fs.existsSync(local)) {
     return local;
   }
