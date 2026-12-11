@@ -75,5 +75,21 @@ Append one entry per working session. Be specific and true: include what the AI 
   - `.gitleaks.toml` initially missed `127.0.0.1/.../unused` in `048eb63` tests, triggering 2 Gitleaks history findings until narrowed to loopback hosts `(?:localhost|127\.0\.0\.1)` (`a64df9a`).
   - First draft of `M4-2 RED` (`events-search.test.ts`) asserted `pageSize: 20` instead of `DEFAULT_PAGE_SIZE = 12` (`docs/01-architecture.md` & `shared/pagination.ts`), failing GREEN until flagged to the human and corrected with approval.
   - Initial `search-filters.property.test.ts` described subset monotonicity before checking `narrowed.total <= res.total`; added explicit subset assertions before finalizing `M4-3`.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_03_m4.jsonl` (to export at M4 exit)
-- Commits (SHAs or subjects): `ba67461`/`6967451` (`M4-1`), `259ab17` (Prettier fix), `c9b5129` (`Repo_Evaluation_by_chatgpt.txt`), `410d7fe`/`1ee90a2` (`CORS`+`Helmet`), `9178ee5`/`443e269` (prod `AUTH_RATE_LIMIT_MAX`), `568afbc`/`fca63dd` (logging/`request-id`), `048eb63`/`6b2754b` (pool/migrations/server), `a64df9a` (`Gitleaks`/`package.json`), `c405bcf` (ADRs/docs), `abad0f9`/`2d3deaa` (`M4-2`), `1bf886f` (`M4-3`), plus M4 exit docs (`ADR-0009`, query plans, matrix, `PROGRESS.md`).
+- Export file in prompts/: `prompts/antigravity/2026-12-11_03_m4.jsonl`
+- Commits (SHAs or subjects): `ba67461`/`6967451` (`M4-1`), `259ab17` (Prettier fix), `c9b5129` (`Repo_Evaluation_by_chatgpt.txt`), `410d7fe`/`1ee90a2` (`CORS`+`Helmet`), `9178ee5`/`443e269` (prod `AUTH_RATE_LIMIT_MAX`), `568afbc`/`fca63dd` (logging/`request-id`), `048eb63`/`6b2754b` (pool/migrations/server), `a64df9a` (`Gitleaks`/`package.json`), `c405bcf` (ADRs/docs), `abad0f9`/`2d3deaa` (`M4-2`), `1bf886f` (`M4-3`), `ffbf87c` (M4 exit), `b5c99a4` (`prompts` export).
+
+### 2026-12-11 05 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: Milestone 5 Booking Engine (`B-01`..`B-15` + `E-18`)
+- Delegated to the AI:
+  - Implemented `bookTicketsBodySchema` (`B-01`), transactional `createBookingsRepository` + `createBookingsService` + `totalMinorToMajor` (`shared/money.ts`) + `POST /api/events/:id/book` (`FOR UPDATE` + post-lock `clock_timestamp()` + guarded seat decrement + price snapshot), fault-injection rollback (`B-08`), `FOR UPDATE` lock-wait across `starts_at` (`B-15`), `50x`/`30x`/`add-seats` contention races (`B-09`, `B-10`, `EV-11`), seeded `fast-check` `I1`–`I4` conservation (`B-11`), `409 EVENT_HAS_BOOKINGS` on `DELETE /api/events/:id` (`B-12`/`E-18`), and O(1) `INNER JOIN` `GET /api/bookings/me` (`B-13`).
+  - Updated requirements matrix statuses, `PROGRESS.md` (`m5` -> `C-01`), and ran Milestone 5 Exit full verification.
+- Reviewed / changed by me:
+  - Approved updating `bookings-create.test.ts` raw `pg` `bigint` assertion to `'149997'` after `B-03` GREEN surfaced `node-postgres` string return format for `INT8`.
+  - Created `explain/milestone-3-events.md` and `explain/milestone-4-search.md` study guides, reviewed diffs, and committed each slice in RED -> GREEN / HARDEN order.
+- Wrong or rejected suggestions (with what was wrong):
+  - Initial `B-01` RED tests wrote raw `1e309` and `9007199254740993` literals triggering ESLint `no-loss-of-precision`; replaced with `Infinity` and `Number.MAX_SAFE_INTEGER + 1` before commit.
+  - `bookings-create.test.ts` initially asserted `total_price_minor: 149997` (number) on a raw `pool.query` read of a `bigint` column returning `"149997"`; corrected with human approval.
+  - `bookings-atomicity-lockwait.test.ts` initially initialized `let bookingPromise = null`, triggering ESLint `no-useless-assignment`; refactored to `const bookingPromise` inside the `try` lock scope before `HARDEN` commit.
+  - Initial `B-13` RED `bookings-me.test.ts` monkey-patched `pool.connect = async () => ...`, breaking `node-postgres`'s internal callback-based `pool.connect(cb)` and hanging `pool.query` until switched cleanly to `vi.spyOn(Client.prototype, 'query')`.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_04_m5.jsonl` (to export at M5 exit)
+- Commits (SHAs or subjects): `96c4fdb`/`8c8f9cf` (`B-01`), `ed3a232`/`e5c967b` (`B-02`/`B-03`), `689e47f` (`B-04`..`B-08`/`B-14`/`B-15` `HARDEN`), `94809f9` (`B-09`..`B-11` `HARDEN`), `217bcae`/`fc1955a` (`B-12`/`E-18`), `2dd5e87`/`f7bbf98` (`B-13`), plus M5 exit docs.

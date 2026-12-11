@@ -1,8 +1,8 @@
 # Progress
 
-Current milestone: 5 (Booking engine)
-Current slice: B-01 (`POST /api/events/:id/book` validation)
-Last milestone tag: m4
+Current milestone: 6 (Cancellation engine)
+Current slice: C-01 (`POST /api/bookings/:id/cancel` transition & seat restore)
+Last milestone tag: m5
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -21,5 +21,8 @@ Last milestone tag: m4
 
 ## Milestone 4 - Discovery - search (`m4`)
 - [x] `S-01`..`S-12` complete (`GET /api/events/search` query validation, escaped `ILIKE`, category/price/date `AND` filters, `ADR-0009` default upcoming vs explicit `dateFrom` historical visibility, `fast-check` filter properties, and `EXPLAIN (ANALYZE, BUFFERS)` query plans recorded in `reports/query-plans/m4-events-search.md`).
+
+## Milestone 5 - Booking engine (`m5`)
+- [x] `B-01`..`B-15` & `E-18` complete (`POST /api/events/:id/book` safe-int validation, `FOR UPDATE` + post-lock `clock_timestamp()`, price snapshot, `insertBookingRow` rollback, `50x`/`30x`/`add-seats` contention races, `BK-15` lock-wait cutoff, seeded `I1`–`I4` `fast-check` conservation, `409 EVENT_HAS_BOOKINGS` on `DELETE /api/events/:id`, and O(1) `JOIN` `GET /api/bookings/me`).
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)
