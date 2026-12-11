@@ -127,8 +127,8 @@ function buildLanes(seed: number): PlatePrimitive[] {
       attrs: {
         d: `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`,
         stroke: i === count - 1 ? ACCENT : INK,
-        'stroke-opacity': i === count - 1 ? 1 : 0.75,
-        'stroke-width': i === count - 1 ? 2.2 : 1.4,
+        'stroke-opacity': i === count - 1 ? 1 : 0.85,
+        'stroke-width': i === count - 1 ? 3 : 2,
         transform: rot ? `rotate(${rot} 44 44)` : 'none',
       },
     });
@@ -141,8 +141,8 @@ function buildLanes(seed: number): PlatePrimitive[] {
       x2: 74,
       y2: 76,
       stroke: ACCENT,
-      'stroke-width': 1.2,
-      'stroke-dasharray': '3 3',
+      'stroke-width': 1.8,
+      'stroke-dasharray': '4 3',
     },
   });
   return items;
@@ -154,7 +154,7 @@ function buildProscenium(seed: number): PlatePrimitive[] {
   const items: PlatePrimitive[] = [
     {
       tag: 'path',
-      attrs: { d: 'M 14 76 L 14 28 Q 44 8 74 28 L 74 76', stroke: INK, 'stroke-width': 1.8 },
+      attrs: { d: 'M 14 76 L 14 28 Q 44 8 74 28 L 74 76', stroke: INK, 'stroke-width': 2.8 },
     },
     {
       tag: 'line',
@@ -164,8 +164,8 @@ function buildProscenium(seed: number): PlatePrimitive[] {
         x2: 78,
         y2: 76,
         stroke: INK,
-        'stroke-opacity': 0.35,
-        'stroke-width': 1.4,
+        'stroke-opacity': 0.5,
+        'stroke-width': 2,
       },
     },
   ];
@@ -176,7 +176,7 @@ function buildProscenium(seed: number): PlatePrimitive[] {
       attrs: {
         d: `M ${dx} 22 Q ${dx + 4} 48 ${dx - 3 + spread * 0.15} 75`,
         stroke: ACCENT,
-        'stroke-width': 1.5,
+        'stroke-width': 2.2,
       },
     });
     items.push({
@@ -184,7 +184,7 @@ function buildProscenium(seed: number): PlatePrimitive[] {
       attrs: {
         d: `M ${88 - dx} 22 Q ${88 - dx - 4} 48 ${88 - dx + 3 - spread * 0.15} 75`,
         stroke: ACCENT,
-        'stroke-width': 1.5,
+        'stroke-width': 2.2,
       },
     });
   }
