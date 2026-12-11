@@ -129,7 +129,7 @@ function buildLanes(seed: number): PlatePrimitive[] {
         stroke: i === count - 1 ? ACCENT : INK,
         'stroke-opacity': i === count - 1 ? 1 : 0.85,
         'stroke-width': i === count - 1 ? 3 : 2,
-        transform: rot ? `rotate(${rot} 44 44)` : 'none',
+        ...(rot ? { transform: `rotate(${rot} 44 44)` } : {}),
       },
     });
   }

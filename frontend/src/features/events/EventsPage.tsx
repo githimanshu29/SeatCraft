@@ -102,7 +102,7 @@ export function EventsPage() {
 
       {groups.map((group) => (
         <section key={group.key} aria-label={group.heading} className="space-y-1">
-          <h2 className="sticky top-0 z-10 border-b border-border bg-surface/95 py-2 text-sm font-semibold text-ink">
+          <h2 className="sticky top-0 z-10 border-b border-border bg-surface py-2 text-sm font-semibold text-ink">
             {group.heading}
           </h2>
           <div className="divide-y divide-border border-b border-border">
