@@ -5,6 +5,7 @@ import type { Pool } from 'pg';
 import { createApp } from './app.js';
 import { type AppEnv, parseEnv } from './config/env.js';
 import { closeDbPool, createDbPool } from './db/client.js';
+import { createLogger, type AppLogger } from './shared/logger.js';
 
 export interface ServerHandle {
   port: number;
@@ -14,6 +15,7 @@ export interface ServerHandle {
 export interface StartServerDeps {
   env: AppEnv;
   pool?: Pool;
+  logger?: AppLogger;
 }
 
 function closeHttpServer(server: Server): Promise<void> {
@@ -31,7 +33,9 @@ function closeHttpServer(server: Server): Promise<void> {
 /** Starts the HTTP server and returns a handle whose close() drains HTTP then closes the pg pool. */
 export async function startServer(deps: StartServerDeps): Promise<ServerHandle> {
   const pool = deps.pool ?? createDbPool(deps.env.DATABASE_URL, deps.env.PG_POOL_MAX);
-  const app = createApp({ pool, env: deps.env });
+  const logger =
+    deps.logger ?? createLogger({ level: deps.env.NODE_ENV === 'test' ? 'silent' : 'info' });
+  const app = createApp({ pool, env: deps.env, logger });
 
   const server = await new Promise<Server>((resolve, reject) => {
     const srv = app.listen(deps.env.PORT, () => resolve(srv));
