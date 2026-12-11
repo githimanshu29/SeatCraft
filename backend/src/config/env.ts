@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const postgresUrlSchema = z.string().refine(
+export const postgresUrlSchema = z.string().refine(
   (value) => {
     try {
       const parsed = new URL(value);
