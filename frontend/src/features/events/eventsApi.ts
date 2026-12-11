@@ -32,6 +32,18 @@ function isSearchQuery(args?: EventsSearchQueryArgs): boolean {
   );
 }
 
+export interface CreateEventPayload {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventDto['category'];
+  startsAt: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventPayload = Partial<Omit<CreateEventPayload, 'seatsAvailable'>>;
+
 /** Upcoming list and filtered search RTK Query endpoint with per-filter pagination merging. */
 export const eventsApi = seatcraftApi.injectEndpoints({
   endpoints: (build) => ({
@@ -66,7 +78,16 @@ export const eventsApi = seatcraftApi.injectEndpoints({
         (currentArg?.page ?? 1) !== (previousArg?.page ?? 1),
       providesTags: ['Event'],
     }),
+    createEvent: build.mutation<EventDto, CreateEventPayload>({
+      query: (body) => ({ url: '/events', method: 'POST', body }),
+      invalidatesTags: ['Event'],
+    }),
+    updateEvent: build.mutation<EventDto, { id: string; body: UpdateEventPayload }>({
+      query: ({ id, body }) => ({ url: `/events/${id}`, method: 'PUT', body }),
+      invalidatesTags: ['Event'],
+    }),
   }),
 });
 
-export const { useGetUpcomingEventsQuery } = eventsApi;
+export const { useGetUpcomingEventsQuery, useCreateEventMutation, useUpdateEventMutation } =
+  eventsApi;
