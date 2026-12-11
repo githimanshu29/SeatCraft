@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 import { isUniqueViolation } from '../../db/postgres-errors.js';
@@ -11,8 +12,13 @@ export interface PublicUser {
   role: 'user' | 'admin';
 }
 
+export interface UserWithHash extends PublicUser {
+  passwordHash: string;
+}
+
 export interface AuthRepository {
   createUser(input: { name: string; email: string; passwordHash: string }): Promise<PublicUser>;
+  findUserByEmail(email: string): Promise<UserWithHash | null>;
 }
 
 /** Creates PostgreSQL-backed persistence operations for authentication. */
@@ -53,6 +59,32 @@ export function createAuthRepository(pool: Pool): AuthRepository {
         }
         throw err;
       }
+    },
+
+    async findUserByEmail(email) {
+      const [found] = await db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+          passwordHash: users.passwordHash,
+        })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
+
+      if (!found) {
+        return null;
+      }
+
+      return {
+        id: found.id,
+        name: found.name,
+        email: found.email,
+        role: found.role as 'user' | 'admin',
+        passwordHash: found.passwordHash,
+      };
     },
   };
 }
