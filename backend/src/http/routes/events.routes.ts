@@ -6,6 +6,7 @@ import {
   addSeatsBodySchema,
   createEventBodySchema,
   eventIdParamSchema,
+  searchEventsQuerySchema,
   updateEventBodySchema,
 } from '../../modules/events/events.schema.js';
 import { createEventsService } from '../../modules/events/events.service.js';
@@ -64,6 +65,15 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
 
     const result = await eventsService.listUpcomingEvents(queryParsed.data);
     res.status(200).json(result);
+  });
+
+  router.get('/search', ...userGuards, (req, res) => {
+    const queryParsed = searchEventsQuerySchema.safeParse(req.query);
+    if (!queryParsed.success) {
+      throw AppError.fromZod(queryParsed.error);
+    }
+
+    failClosed(req, res, () => undefined);
   });
 
   router.post('/', ...adminGuards, async (req, res) => {
