@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      - name: HTTP contract tests (Supertest)
+        run: npm run test:http
+
       - name: Integration tests (Testcontainers PostgreSQL)
         run: npm run test:integration
 

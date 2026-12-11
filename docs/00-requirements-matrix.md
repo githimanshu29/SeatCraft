@@ -8,11 +8,11 @@ Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). *
 
 | ID | Exact source requirement (quoted or tight excerpt) | Src | Responsibility | Acceptance criteria | Required tests | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| E-TECH-01 | "Node.js/TypeScript (with Express/NestJS)" | PDF p1 | backend | Express + TS builds, runs | typecheck gate, boot smoke | `637b2b3`, `408eae6` (CI + build pass) | done |
-| E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | `7c5ae4b`/`09ad817`, `c57e4a9`/`af843f0`, `9a2eff0`/`e41bcea` | done |
-| E-AUTH-01 | "Users must be able to register" `POST /api/auth/register` | PDF p1 | auth | 201 with user (no hash), role=user; duplicate email 409 | unit, integration, security | RED/GREEN commits | todo |
-| E-AUTH-02 | "...and log in" `POST /api/auth/login` | PDF p1 | auth | 200 + token on valid creds; generic 401 otherwise | integration, security | commits | todo |
-| E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | commits | todo |
+| E-TECH-01 | "Node.js/TypeScript (with Express/NestJS)" | PDF p1 | backend | Express + TS builds, runs | typecheck gate, boot smoke | `637b2b3`, `6cf026d`/`f8ef9b2` (real TCP `/health` + shutdown), `408eae6` | done |
+| E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | `7c5ae4b`/`09ad817`, `c57e4a9`/`af843f0`, `9a2eff0`/`e41bcea`, `f96b317` (SQLSTATEs) | done |
+| E-AUTH-01 | "Users must be able to register" `POST /api/auth/register` | PDF p1 | auth | 201 with user (no hash), role=user; duplicate email 409 | unit, integration, security | `03aa411`/`5555fb5`, `3e1fa05`/`0f7a42d` (security suite in M8) | green |
+| E-AUTH-02 | "...and log in" `POST /api/auth/login` | PDF p1 | auth | 200 + token on valid creds; generic 401 otherwise | integration, security | `0f6ee9e`/`672a052`, `c2a2b95`/`b58b55a` (`AUTH_RATE_LIMIT_MAX`), `ADR-0002` (security suite in M8) | green |
+| E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | `c340f7c`/`67283e5`, `09c4f90`/`c4ef704` (`seed:admin`), `ADR-0002`, `ADR-0006` (event/booking routes M3-M6, security suite M8) | green |
 | E-EVT-01 | `POST /api/events`: "Add a new event (Admin only)" | PDF p1 | events | admin 201; user 403; no token 401; validation | integration, security | commits | todo |
 | E-EVT-02 | `GET /api/events`: "View a list of all upcoming events" | PDF p1 | events | only starts_at > now(); ordered by start; paginated | integration | commits | todo |
 | E-EVT-03 | `GET /api/events/search`: "by name, venue, category, date range, or price range" | PDF p1 | events | each filter and combinations; invalid ranges 400 | integration, property (filters) | commits | todo |
