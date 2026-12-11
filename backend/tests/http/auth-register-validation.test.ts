@@ -8,11 +8,20 @@ describe('POST /api/auth/register — input validation (A-01)', () => {
   it.each([
     ['empty body', {}],
     ['blank name', { name: '   ', email: 'ada@example.com', password: 'password123' }],
-    ['name over 80 chars', { name: 'a'.repeat(81), email: 'ada@example.com', password: 'password123' }],
+    [
+      'name over 80 chars',
+      { name: 'a'.repeat(81), email: 'ada@example.com', password: 'password123' },
+    ],
     ['malformed email', { name: 'Ada', email: 'not-an-email', password: 'password123' }],
-    ['email over 254 chars', { name: 'Ada', email: `${'a'.repeat(245)}@example.com`, password: 'password123' }],
+    [
+      'email over 254 chars',
+      { name: 'Ada', email: `${'a'.repeat(245)}@example.com`, password: 'password123' },
+    ],
     ['password under 8 chars', { name: 'Ada', email: 'ada@example.com', password: '1234567' }],
-    ['password over 128 chars', { name: 'Ada', email: 'ada@example.com', password: 'a'.repeat(129) }],
+    [
+      'password over 128 chars',
+      { name: 'Ada', email: 'ada@example.com', password: 'a'.repeat(129) },
+    ],
     ['non-string password', { name: 'Ada', email: 'ada@example.com', password: 12345678 }],
   ])('rejects %s with 400 VALIDATION_ERROR and field details', async (_label, body) => {
     const res = await request(app).post('/api/auth/register').send(body);

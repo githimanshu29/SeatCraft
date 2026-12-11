@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -13,12 +13,14 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "test:unit": "vitest run tests/unit --passWithNoTests",
-    "test:integration": "vitest run tests/integration --fileParallelism=false --passWithNoTests",
-    "test:security": "vitest run tests/security --fileParallelism=false --passWithNoTests",
-    "test:concurrency": "vitest run tests/concurrency --fileParallelism=false --passWithNoTests",
-    "test:property": "vitest run tests/property --fileParallelism=false --passWithNoTests",
-    "test:all": "npm run test:unit && npm run test:integration && npm run test:security && npm run test:concurrency && npm run test:property",
+    "test:unit": "vitest run tests/unit",
+    "test:http": "vitest run tests/http",
+    "test:integration": "vitest run tests/integration --fileParallelism=false",
+    "test:security": "vitest run tests/security --fileParallelism=false",
+    "test:concurrency": "vitest run tests/concurrency --fileParallelism=false",
+    "test:property": "vitest run tests/property --fileParallelism=false",
+    "test:implemented": "npm run test:unit && npm run test:http && npm run test:integration",
+    "test:all": "npm run test:unit && npm run test:http && npm run test:integration && npm run test:security && npm run test:concurrency && npm run test:property",
     "coverage": "vitest run --coverage --fileParallelism=false",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
