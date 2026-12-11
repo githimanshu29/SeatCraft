@@ -94,7 +94,7 @@ describe('POST /api/events/:id/book — auth, lookup & transactional create (B-0
 
     const bkg = await pool.query<{
       unit_price_minor: number;
-      total_price_minor: number;
+      total_price_minor: string;
       user_id: string;
     }>('SELECT user_id, unit_price_minor, total_price_minor FROM bookings WHERE id = $1', [
       res.body.id,
@@ -102,7 +102,7 @@ describe('POST /api/events/:id/book — auth, lookup & transactional create (B-0
     expect(bkg.rows[0]).toMatchObject({
       user_id: userId,
       unit_price_minor: 49999,
-      total_price_minor: 149997,
+      total_price_minor: '149997',
     });
   });
 });
