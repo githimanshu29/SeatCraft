@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, lte, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, lte, sql, type SQL } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 import { isUniqueViolation } from '../../db/postgres-errors.js';
@@ -30,6 +30,63 @@ export interface CreateEventRecord {
 }
 
 export type UpdateEventRecord = Partial<Omit<CreateEventRecord, 'seatsAvailable'>>;
+
+export interface SearchEventsFilter extends PaginationQuery {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  minPriceMinor?: number;
+  maxPriceMinor?: number;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
+async function runPaginatedEventQuery(
+  pool: Pool,
+  whereClause: SQL | undefined,
+  { page, pageSize }: PaginationQuery,
+): Promise<{ rows: EventRow[]; total: number }> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN READ ONLY');
+    const txDb = drizzle(client);
+
+    const [countRow] = await txDb.select({ total: count() }).from(events).where(whereClause);
+
+    const rows = await txDb
+      .select({
+        id: events.id,
+        code: events.code,
+        name: events.name,
+        venue: events.venue,
+        category: events.category,
+        startsAt: events.startsAt,
+        ticketPriceMinor: events.ticketPriceMinor,
+        seatsAvailable: events.seatsAvailable,
+        started: sql<boolean>`${events.startsAt} <= now()`,
+      })
+      .from(events)
+      .where(whereClause)
+      .orderBy(asc(events.startsAt), asc(events.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    await client.query('COMMIT');
+    return {
+      rows: rows.map(mapEventRow),
+      total: Number(countRow?.total ?? 0),
+    };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
 
 const eventSelectColumns = {
   id: events.id,
@@ -182,47 +239,44 @@ export function createEventsRepository(pool: Pool) {
       }
     },
 
-    async listUpcomingEvents({
-      page,
-      pageSize,
-    }: PaginationQuery): Promise<{ rows: EventRow[]; total: number }> {
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN READ ONLY');
-        const txDb = drizzle(client);
-        const upcomingFilter = gt(events.startsAt, sql`now()`);
+    async listUpcomingEvents(
+      pagination: PaginationQuery,
+    ): Promise<{ rows: EventRow[]; total: number }> {
+      return runPaginatedEventQuery(pool, gt(events.startsAt, sql`now()`), pagination);
+    },
 
-        const [countRow] = await txDb.select({ total: count() }).from(events).where(upcomingFilter);
+    async searchEvents(filter: SearchEventsFilter): Promise<{ rows: EventRow[]; total: number }> {
+      const conditions: SQL[] = [
+        filter.dateFrom !== undefined
+          ? gte(events.startsAt, filter.dateFrom)
+          : gt(events.startsAt, sql`now()`),
+      ];
 
-        const rows = await txDb
-          .select({
-            id: events.id,
-            code: events.code,
-            name: events.name,
-            venue: events.venue,
-            category: events.category,
-            startsAt: events.startsAt,
-            ticketPriceMinor: events.ticketPriceMinor,
-            seatsAvailable: events.seatsAvailable,
-            started: sql<boolean>`${events.startsAt} <= now()`,
-          })
-          .from(events)
-          .where(upcomingFilter)
-          .orderBy(asc(events.startsAt), asc(events.id))
-          .limit(pageSize)
-          .offset((page - 1) * pageSize);
-
-        await client.query('COMMIT');
-        return {
-          rows: rows.map(mapEventRow),
-          total: Number(countRow?.total ?? 0),
-        };
-      } catch (err) {
-        await client.query('ROLLBACK').catch(() => undefined);
-        throw err;
-      } finally {
-        client.release();
+      if (filter.name !== undefined) {
+        const pattern = `%${escapeLikePattern(filter.name)}%`;
+        conditions.push(sql`${events.name} ILIKE ${pattern} ESCAPE '\\'`);
       }
+      if (filter.venue !== undefined) {
+        const pattern = `%${escapeLikePattern(filter.venue)}%`;
+        conditions.push(sql`${events.venue} ILIKE ${pattern} ESCAPE '\\'`);
+      }
+      if (filter.category !== undefined) {
+        conditions.push(eq(events.category, filter.category));
+      }
+      if (filter.minPriceMinor !== undefined) {
+        conditions.push(gte(events.ticketPriceMinor, filter.minPriceMinor));
+      }
+      if (filter.maxPriceMinor !== undefined) {
+        conditions.push(lte(events.ticketPriceMinor, filter.maxPriceMinor));
+      }
+      if (filter.dateTo !== undefined) {
+        conditions.push(lte(events.startsAt, filter.dateTo));
+      }
+
+      return runPaginatedEventQuery(pool, and(...conditions), {
+        page: filter.page,
+        pageSize: filter.pageSize,
+      });
     },
   };
 }

@@ -67,13 +67,19 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
     res.status(200).json(result);
   });
 
-  router.get('/search', ...userGuards, (req, res) => {
+  router.get('/search', ...userGuards, async (req, res) => {
     const queryParsed = searchEventsQuerySchema.safeParse(req.query);
     if (!queryParsed.success) {
       throw AppError.fromZod(queryParsed.error);
     }
 
-    failClosed(req, res, () => undefined);
+    if (!eventsService) {
+      failClosed(req, res, () => undefined);
+      return;
+    }
+
+    const result = await eventsService.searchEvents(queryParsed.data);
+    res.status(200).json(result);
   });
 
   router.post('/', ...adminGuards, async (req, res) => {
