@@ -120,4 +120,20 @@ describe('POST /api/events — authz, persistence & startsAt (E-02, E-03, E-08)'
     expect(freeSoldOut.body.bookable).toBe(false);
     expect(freeSoldOut.body.ticketPrice).toBe(0);
   });
+
+  it('rejects duplicate and case-variant event code with 409 EVENT_CODE_TAKEN (E-06)', async () => {
+    const first = await request(app)
+      .post('/api/events')
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({ ...validBody, code: 'SC-100' });
+    expect(first.status).toBe(201);
+
+    const dup = await request(app)
+      .post('/api/events')
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({ ...validBody, code: 'sc-100', name: 'Another Event' });
+    expect(dup.status).toBe(409);
+    expect(dup.body.error.code).toBe('EVENT_CODE_TAKEN');
+    expect(dup.body.error.requestId).toBe(dup.headers['x-request-id']);
+  });
 });
