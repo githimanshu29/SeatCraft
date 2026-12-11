@@ -1,5 +1,6 @@
 import { AppError } from '../../shared/errors.js';
 import { toMajorPrice, toMinorUnits } from '../../shared/money.js';
+import type { PaginatedResponse, PaginationQuery } from '../../shared/pagination.js';
 import type { EventRow, EventsRepository, UpdateEventRecord } from './events.repository.js';
 import type {
   AddSeatsBody,
@@ -101,6 +102,23 @@ export function createEventsService(repo: EventsRepository) {
       }
 
       return toEventDto(updated);
+    },
+
+    async deleteEvent(id: string): Promise<void> {
+      const deleted = await repo.deleteEvent(id);
+      if (!deleted) {
+        throw new AppError(404, 'NOT_FOUND', 'Event not found');
+      }
+    },
+
+    async listUpcomingEvents(query: PaginationQuery): Promise<PaginatedResponse<EventDto>> {
+      const { rows, total } = await repo.listUpcomingEvents(query);
+      return {
+        data: rows.map(toEventDto),
+        page: query.page,
+        pageSize: query.pageSize,
+        total,
+      };
     },
   };
 }
