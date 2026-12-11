@@ -65,10 +65,15 @@ describe('Auth & role middleware (A-10..A-15)', () => {
     const uid = body.user.id as string;
 
     const expired = jwt.sign({}, secret, { algorithm: 'HS256', subject: uid, expiresIn: -10 });
-    const wrongSecret = jwt.sign({}, 'other-secret-that-is-also-32-bytes-long', { algorithm: 'HS256', subject: uid });
+    const wrongSecret = jwt.sign({}, 'other-secret-that-is-also-32-bytes-long', {
+      algorithm: 'HS256',
+      subject: uid,
+    });
     const hs512 = jwt.sign({}, secret, { algorithm: 'HS512', subject: uid });
     const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
-    const payload = Buffer.from(JSON.stringify({ sub: uid, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+    const payload = Buffer.from(
+      JSON.stringify({ sub: uid, exp: Math.floor(Date.now() / 1000) + 3600 }),
+    ).toString('base64url');
     const algNone = `${header}.${payload}.`;
     const tampered = `${(body.token as string).slice(0, -4)}xxxx`;
 
@@ -85,7 +90,9 @@ describe('Auth & role middleware (A-10..A-15)', () => {
       .send({ name: 'Ghost', email: 'ghost@example.com', password: 'password123' });
     await pool.query('DELETE FROM users WHERE id = $1', [body.user.id]);
 
-    const res = await request(app).get('/test/protected').set('authorization', `Bearer ${body.token}`);
+    const res = await request(app)
+      .get('/test/protected')
+      .set('authorization', `Bearer ${body.token}`);
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
   });
@@ -94,14 +101,21 @@ describe('Auth & role middleware (A-10..A-15)', () => {
     const { body } = await request(app)
       .post('/api/auth/register')
       .send({ name: 'User', email: 'u@example.com', password: 'password123' });
-    const forgedAdminToken = jwt.sign({ role: 'admin' }, secret, { algorithm: 'HS256', subject: body.user.id });
+    const forgedAdminToken = jwt.sign({ role: 'admin' }, secret, {
+      algorithm: 'HS256',
+      subject: body.user.id,
+    });
 
-    const forbidden = await request(app).get('/test/admin').set('authorization', `Bearer ${forgedAdminToken}`);
+    const forbidden = await request(app)
+      .get('/test/admin')
+      .set('authorization', `Bearer ${forgedAdminToken}`);
     expect(forbidden.status).toBe(403);
     expect(forbidden.body.error.code).toBe('FORBIDDEN');
 
     await pool.query(`UPDATE users SET role = 'admin' WHERE id = $1`, [body.user.id]);
-    const allowed = await request(app).get('/test/admin').set('authorization', `Bearer ${body.token}`);
+    const allowed = await request(app)
+      .get('/test/admin')
+      .set('authorization', `Bearer ${body.token}`);
     expect(allowed.status).toBe(200);
     expect(allowed.body).toEqual({ ok: true });
   });
