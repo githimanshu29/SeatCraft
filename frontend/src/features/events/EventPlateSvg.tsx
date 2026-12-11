@@ -28,7 +28,7 @@ function renderPrimitive(item: PlatePrimitive, idx: number) {
   return <path key={idx} {...props} />;
 }
 
-/** Renders the deterministic decorative SVG plate for an event card/row/dialog without raw HTML injection. */
+/** Renders the deterministic decorative SVG plate without raw HTML injection or Windows casing collision. */
 export function EventPlate({ code, category, className }: EventPlateProps) {
   const spec = useMemo(() => generateEventPlate(code, category), [code, category]);
   return (

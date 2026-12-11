@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -75,6 +75,7 @@ describe('EventsPage programme', () => {
 
     const { user } = renderEvents();
     expect(screen.getByLabelText(/loading events/i)).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     resolveP1(
       jsonRes({
