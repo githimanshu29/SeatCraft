@@ -228,6 +228,15 @@ export function createEventsRepository(pool: Pool) {
           return false;
         }
 
+        const hasBookings = await client.query<{ has_bookings: boolean }>(
+          'SELECT EXISTS (SELECT 1 FROM bookings WHERE event_id = $1) AS has_bookings',
+          [id],
+        );
+        if (hasBookings.rows[0]?.has_bookings) {
+          await client.query('ROLLBACK');
+          throw new AppError(409, 'EVENT_HAS_BOOKINGS', 'Cannot delete an event with bookings');
+        }
+
         await client.query('DELETE FROM events WHERE id = $1', [id]);
         await client.query('COMMIT');
         return true;
