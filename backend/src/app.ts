@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { errorHandler } from './http/middleware/error-handler.js';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 
@@ -22,6 +23,8 @@ export function createApp(options?: CreateAppOptions): Express {
     const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
     res.status(404).json(formatErrorEnvelope('NOT_FOUND', 'Route not found', requestId));
   });
+
+  app.use(errorHandler);
 
   return app;
 }
