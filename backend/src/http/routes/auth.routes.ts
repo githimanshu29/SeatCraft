@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
 import { createAuthRepository } from '../../modules/auth/auth.repository.js';
@@ -11,9 +12,37 @@ export interface AuthRouterDeps {
   env?: AppEnv;
 }
 
+function getRequestId(res: Response): string {
+  return typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+}
+
 /** Creates the /api/auth router. */
 export function createAuthRouter(deps?: AuthRouterDeps): Router {
   const router = Router();
+  const rateLimitMax = deps?.env?.AUTH_RATE_LIMIT_MAX ?? 0;
+
+  if (rateLimitMax > 0) {
+    router.use(
+      rateLimit({
+        windowMs: 60_000,
+        limit: rateLimitMax,
+        standardHeaders: 'draft-8',
+        legacyHeaders: false,
+        handler: (_req, res) => {
+          res
+            .status(429)
+            .json(
+              formatErrorEnvelope(
+                'RATE_LIMITED',
+                'Too many authentication requests. Please try again later.',
+                getRequestId(res),
+              ),
+            );
+        },
+      }),
+    );
+  }
+
   const authService =
     deps?.pool && deps?.env ? createAuthService(createAuthRepository(deps.pool), deps.env) : null;
 
@@ -24,8 +53,9 @@ export function createAuthRouter(deps?: AuthRouterDeps): Router {
     }
 
     if (!authService) {
-      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
-      res.status(501).json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', requestId));
+      res
+        .status(501)
+        .json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', getRequestId(res)));
       return;
     }
 
@@ -40,8 +70,9 @@ export function createAuthRouter(deps?: AuthRouterDeps): Router {
     }
 
     if (!authService) {
-      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
-      res.status(501).json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', requestId));
+      res
+        .status(501)
+        .json(formatErrorEnvelope('NOT_IMPLEMENTED', 'Not implemented', getRequestId(res)));
       return;
     }
 
