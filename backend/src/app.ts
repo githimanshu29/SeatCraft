@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import { errorHandler } from './http/middleware/error-handler.js';
 import { requestIdMiddleware } from './http/middleware/request-id.js';
+import { createAuthRouter } from './http/routes/auth.routes.js';
 import { formatErrorEnvelope } from './shared/errors.js';
 
 export interface CreateAppOptions {
@@ -16,6 +17,8 @@ export function createApp(options?: CreateAppOptions): Express {
   app.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/auth', createAuthRouter());
 
   options?.registerRoutes?.(app);
 
