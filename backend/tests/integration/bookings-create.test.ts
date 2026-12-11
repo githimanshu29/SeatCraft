@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { closeDbPool, createDbPool } from '../../src/db/client.js';
 import { runMigrations } from '../../src/db/migrate.js';
+import { seedAdmin } from '../../src/scripts/seed-admin.js';
 import { startPostgresContainer, type StartedTestPostgres } from '../helpers/pg-container.js';
 import { createTestEnv } from '../helpers/test-env.js';
 
@@ -104,5 +105,88 @@ describe('POST /api/events/:id/book — auth, lookup & transactional create (B-0
       unit_price_minor: 49999,
       total_price_minor: '149997',
     });
+  });
+
+  it('rejects > available with 409 and allows booking exact remaining seats to 0 (B-04, B-05)', async () => {
+    const over = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 11 });
+    expect(over.status).toBe(409);
+    expect(over.body.error.code).toBe('INSUFFICIENT_SEATS');
+
+    const exact = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 10 });
+    expect(exact.status).toBe(201);
+
+    const afterZero = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 });
+    expect(afterZero.status).toBe(409);
+    expect(afterZero.body.error.code).toBe('INSUFFICIENT_SEATS');
+
+    const evt = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [eventId],
+    );
+    expect(evt.rows[0]?.seats_available).toBe(0);
+  });
+
+  it('rejects started event with 409 EVENT_STARTED even if seats are 0 (B-06)', async () => {
+    const past = await pool.query<{ id: string }>(
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price_minor, seats_available)
+       VALUES ('SC-PAST-BKG', 'Past Concert', 'Old Hall', 'concert', '2020-01-01T18:00:00Z', 50000, 0)
+       RETURNING id`,
+    );
+
+    const res = await request(app)
+      .post(`/api/events/${past.rows[0]!.id}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('EVENT_STARTED');
+  });
+
+  it('preserves historical booking price snapshot after event price update and lets admin book (B-07, B-14)', async () => {
+    const first = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+    expect(first.status).toBe(201);
+
+    await seedAdmin({
+      pool,
+      env: {
+        ADMIN_NAME: 'Admin',
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: 'admin-password-123',
+      },
+    });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'admin@example.com', password: 'admin-password-123' });
+    const adminToken = login.body.token as string;
+
+    const updated = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({ ticketPrice: 750 });
+    expect(updated.status).toBe(200);
+
+    const second = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({ tickets: 2 });
+    expect(second.status).toBe(201);
+    expect(second.body).toMatchObject({ unitPrice: 750, totalPrice: 1500 });
+
+    const firstRow = await pool.query<{ unit_price_minor: number; total_price_minor: string }>(
+      'SELECT unit_price_minor, total_price_minor FROM bookings WHERE id = $1',
+      [first.body.id],
+    );
+    expect(firstRow.rows[0]).toEqual({ unit_price_minor: 49999, total_price_minor: '99998' });
   });
 });
