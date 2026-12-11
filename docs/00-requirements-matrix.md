@@ -8,8 +8,8 @@ Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). *
 
 | ID | Exact source requirement (quoted or tight excerpt) | Src | Responsibility | Acceptance criteria | Required tests | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| E-TECH-01 | "Node.js/TypeScript (with Express/NestJS)" | PDF p1 | backend | Express + TS builds, runs | typecheck gate, boot smoke | CI log | todo |
-| E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | test report | todo |
+| E-TECH-01 | "Node.js/TypeScript (with Express/NestJS)" | PDF p1 | backend | Express + TS builds, runs | typecheck gate, boot smoke | `637b2b3`, `408eae6` (CI + build pass) | done |
+| E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | `7c5ae4b`/`09ad817`, `c57e4a9`/`af843f0`, `9a2eff0`/`e41bcea` | done |
 | E-AUTH-01 | "Users must be able to register" `POST /api/auth/register` | PDF p1 | auth | 201 with user (no hash), role=user; duplicate email 409 | unit, integration, security | RED/GREEN commits | todo |
 | E-AUTH-02 | "...and log in" `POST /api/auth/login` | PDF p1 | auth | 200 + token on valid creds; generic 401 otherwise | integration, security | commits | todo |
 | E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | commits | todo |
