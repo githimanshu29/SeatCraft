@@ -15,3 +15,8 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
   res.setHeader('x-request-id', requestId);
   next();
 }
+
+/** Reads the per-request correlation ID attached by requestIdMiddleware. */
+export function getRequestId(res: Response): string {
+  return typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+}

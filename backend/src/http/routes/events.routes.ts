@@ -1,10 +1,11 @@
-import { Router, type RequestHandler, type Response } from 'express';
+import { Router, type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
 import { createEventsRepository } from '../../modules/events/events.repository.js';
 import { createEventBodySchema } from '../../modules/events/events.schema.js';
 import { createEventsService } from '../../modules/events/events.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
+import { getRequestId } from '../middleware/request-id.js';
 import { createRequireAuth } from '../middleware/require-auth.js';
 import { requireRole } from '../middleware/require-role.js';
 
@@ -12,10 +13,6 @@ export interface EventsRouterDeps {
   pool?: Pool;
   env?: AppEnv;
   authMiddlewares?: RequestHandler[];
-}
-
-function getRequestId(res: Response): string {
-  return typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
 }
 
 /** Creates the /api/events router. */

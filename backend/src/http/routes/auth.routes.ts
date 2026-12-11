@@ -1,4 +1,4 @@
-import { Router, type Response } from 'express';
+import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
@@ -6,14 +6,11 @@ import { createAuthRepository } from '../../modules/auth/auth.repository.js';
 import { loginBodySchema, registerBodySchema } from '../../modules/auth/auth.schema.js';
 import { createAuthService } from '../../modules/auth/auth.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
+import { getRequestId } from '../middleware/request-id.js';
 
 export interface AuthRouterDeps {
   pool?: Pool;
   env?: AppEnv;
-}
-
-function getRequestId(res: Response): string {
-  return typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
 }
 
 /** Creates the /api/auth router. */

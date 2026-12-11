@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from 'express';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 import { createLogger, type AppLogger } from '../../shared/logger.js';
+import { getRequestId } from './request-id.js';
 
 interface BodyParserError {
   type?: string;
@@ -15,7 +16,7 @@ export function createErrorHandler(logger: AppLogger = createLogger()): ErrorReq
       return;
     }
 
-    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+    const requestId = getRequestId(res);
 
     if (err instanceof AppError) {
       res
