@@ -1,13 +1,21 @@
-import type { Pool } from 'pg';
+import { Pool } from 'pg';
 
-/** Compile-only stub for creating a bounded PostgreSQL pool (F-06 RED). */
-export function createDbPool(_connectionString: string, _max = 10): Pool | null {
-  return null;
+/** Creates a bounded PostgreSQL connection pool. */
+export function createDbPool(connectionString: string, max = 10): Pool {
+  return new Pool({
+    connectionString,
+    max,
+  });
 }
 
-/** Compile-only stub for verifying PostgreSQL connectivity via SELECT 1 (F-06 RED). */
-export async function pingDatabase(_pool: Pool | null): Promise<number | null> {
-  return null;
+/** Verifies PostgreSQL connectivity by executing SELECT 1. */
+export async function pingDatabase(pool: Pool | null): Promise<number | null> {
+  if (!pool) {
+    return null;
+  }
+
+  const result = await pool.query<{ ok: number }>('SELECT 1 AS ok');
+  return result.rows[0]?.ok ?? null;
 }
 
 /** Closes a PostgreSQL pool if initialized. */
