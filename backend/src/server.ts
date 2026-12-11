@@ -1,5 +1,10 @@
+import type { Server } from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Pool } from 'pg';
-import type { AppEnv } from './config/env.js';
+import { createApp } from './app.js';
+import { type AppEnv, parseEnv } from './config/env.js';
+import { closeDbPool, createDbPool } from './db/client.js';
 
 export interface ServerHandle {
   port: number;
@@ -11,10 +16,76 @@ export interface StartServerDeps {
   pool?: Pool;
 }
 
-/** Compile-only stub for HTTP server startup and graceful shutdown (Gap Slice 1 RED). */
-export async function startServer(_deps: StartServerDeps): Promise<ServerHandle> {
-  return {
-    port: 0,
-    close: async () => {},
+function closeHttpServer(server: Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.close((err) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+/** Starts the HTTP server and returns a handle whose close() drains HTTP then closes the pg pool. */
+export async function startServer(deps: StartServerDeps): Promise<ServerHandle> {
+  const pool = deps.pool ?? createDbPool(deps.env.DATABASE_URL, deps.env.PG_POOL_MAX);
+  const app = createApp({ pool, env: deps.env });
+
+  const server = await new Promise<Server>((resolve, reject) => {
+    const srv = app.listen(deps.env.PORT, () => resolve(srv));
+    srv.once('error', reject);
+  });
+
+  const addr = server.address();
+  const port = typeof addr === 'object' && addr !== null ? addr.port : deps.env.PORT;
+
+  let closingPromise: Promise<void> | null = null;
+  const close = (): Promise<void> => {
+    if (!closingPromise) {
+      closingPromise = (async () => {
+        await closeHttpServer(server);
+        await closeDbPool(pool);
+      })();
+    }
+    return closingPromise;
   };
+
+  return { port, close };
+}
+
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  return path.resolve(entry) === path.resolve(fileURLToPath(import.meta.url));
+}
+
+async function main(): Promise<void> {
+  const env = parseEnv(process.env);
+  const handle = await startServer({ env });
+  console.log(`Seatcraft backend listening on port ${handle.port}`);
+
+  const shutdown = (signal: NodeJS.Signals) => {
+    console.log(`Received ${signal}, shutting down gracefully...`);
+    void handle.close().then(
+      () => process.exit(0),
+      (err) => {
+        console.error('Error during shutdown:', err);
+        process.exit(1);
+      },
+    );
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}
+
+if (isMainModule()) {
+  main().catch((err) => {
+    console.error('Fatal startup error:', err);
+    process.exit(1);
+  });
 }
