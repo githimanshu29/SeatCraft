@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from '../../src/config/env.js';
+
+const validBaseEnv: NodeJS.ProcessEnv = {
+  NODE_ENV: 'test',
+  PORT: '4000',
+  DATABASE_URL: 'postgresql://seatcraft:seatcraft@localhost:5432/seatcraft',
+  PG_POOL_MAX: '10',
+  JWT_SECRET: 'a'.repeat(32),
+  JWT_EXPIRES_IN: '1h',
+  CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173',
+  AUTH_RATE_LIMIT_MAX: '10',
+};
+
+describe('parseEnv', () => {
+  it('parses valid environment configuration and splits CORS_ORIGINS', () => {
+    const env = parseEnv(validBaseEnv);
+
+    expect(env.PORT).toBe(4000);
+    expect(env.PG_POOL_MAX).toBe(10);
+    expect(env.CORS_ORIGINS).toEqual(['http://localhost:5173', 'http://127.0.0.1:5173']);
+    expect(env.JWT_SECRET).toBe('a'.repeat(32));
+  });
+
+  it('throws when JWT_SECRET is missing or shorter than 32 bytes', () => {
+    expect(() => parseEnv({ ...validBaseEnv, JWT_SECRET: undefined })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, JWT_SECRET: 'a'.repeat(31) })).toThrow();
+  });
+
+  it('throws when DATABASE_URL is missing or invalid', () => {
+    expect(() => parseEnv({ ...validBaseEnv, DATABASE_URL: '' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, DATABASE_URL: 'not-a-postgres-url' })).toThrow();
+  });
+
+  it('throws when PG_POOL_MAX or PORT is out of valid bounds', () => {
+    expect(() => parseEnv({ ...validBaseEnv, PG_POOL_MAX: '0' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, PORT: '-1' })).toThrow();
+  });
+});
