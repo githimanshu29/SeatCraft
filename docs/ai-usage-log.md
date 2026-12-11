@@ -20,8 +20,7 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Researched live npm package versions and peer dependencies for ADR-0001 (`docs/adr/0001-repository-layout-and-versions.md`).
   - Implemented Milestone 1 slices `F-01` through `F-08` via strict RED -> GREEN increments (Express app factory, `/health`, `x-request-id` + 404 envelope, 500 error handler, Zod env validation, `docker-compose.yml` + Testcontainers `pg` pool, Drizzle schema + `0000_init_tables.sql` + `0001_schema_constraints.sql`, and GitHub Actions CI).
 - Reviewed / changed by me:
-  - Reorganized local setup/prompt guides into gitignored `setup/`, created `prompts/` exports, installed hooks, created `feature` branch, reviewed diffs and executed all commits via `./scripts/commit.sh`.
-  - [HUMAN TO CONFIRM: add any manual adjustments you made during M0/M1.]
+  - Reorganized local setup/prompt guides into gitignored `setup/`, created `prompts/` exports, installed hooks, created `feature` branch, reviewed diffs, and executed M0/M1 commits onto `feature` and `main` (tag `m1`).
 - Wrong or rejected suggestions (with what was wrong):
   - Initial `START_HERE.md` commit instructions had indented `MSG` inside a markdown list causing bash heredoc paste issues; fixed to column-0 blocks.
   - Vitest 5.1.2 hit a Windows drive-letter casing error when invoked from lowercase `e:\`; resolved by running from uppercase `E:\`.
@@ -60,5 +59,21 @@ Append one entry per working session. Be specific and true: include what the AI 
 - Wrong or rejected suggestions (with what was wrong):
   - `prompts/antigravity/2026-12-11_01_m0-m2.jsonl` initially triggered Gitleaks on an abbreviated `JWT_SECRET=replace-with-...` prose example and Git Bash fallback grep; fixed with anchored `^JWT_SECRET=replace-with-$` allowlist and verified zero real leaks via Docker Gitleaks.
   - Mounting `/api/events` in `app.ts` ahead of `options?.registerRoutes?.(app)` in M3 Slice 3 GREEN shadowed `tests/http/events-validation.test.ts` causing a `501` vs `400` failure until `registerRoutes` mount precedence was moved earlier in `app.ts`.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_02_m3.jsonl` (to export at M3 exit)
-- Commits (SHAs or subjects): `f5fbfd3` (shared Testcontainers DBs), `6790a3d`/`0d3b8c8` (`E-04` money + CI), `3c270f5`/`9c7903e` (`E-01`/`E-05` schema validation), `cd63465`/`b6cd6d2` (`E-02`/`E-03`/`E-08` create), `b676526` (`refactor(api)` `getRequestId`), `a66a534`/`a8406a0` (`E-06`/`E-07` duplicate + 20-way race + CI), `4c6d319`/`9b30c34` (`E-09`..`E-12` `PUT`), `1f49a20`/`14d00b6` (`E-13`..`E-16` `add-seats` + 30-way race), `51d40ff`/`74ea0dd` (`E-17`/`E-19` `DELETE` & upcoming `GET`), plus M3 exit ADRs & docs.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_02_m3.jsonl`
+- Commits (SHAs or subjects): `f5fbfd3` (shared Testcontainers DBs), `6790a3d`/`0d3b8c8` (`E-04` money + CI), `3c270f5`/`9c7903e` (`E-01`/`E-05` schema validation), `cd63465`/`b6cd6d2` (`E-02`/`E-03`/`E-08` create), `b676526` (`refactor(api)` `getRequestId`), `a66a534`/`a8406a0` (`E-06`/`E-07` duplicate + 20-way race + CI), `4c6d319`/`9b30c34` (`E-09`..`E-12` `PUT`), `1f49a20`/`14d00b6` (`E-13`..`E-16` `add-seats` + 30-way race), `51d40ff`/`74ea0dd` (`E-17`/`E-19` `DELETE` & upcoming `GET`), `367bccd` (M3 exit docs/ADRs), `68ca81c` (`prompts` export), `cc408cb` (`main` merge / tag `m3`).
+
+### 2026-12-11 04 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: M3 Quality Gate Hardening + Milestone 4 Search (`S-01`..`S-12` + `ADR-0009`)
+- Delegated to the AI:
+  - Implemented `searchEventsQuerySchema` and `GET /api/events/search` route precedence (`M4-1`), PostgreSQL read-snapshot `searchEvents` with escaped `ILIKE`, closed category/price/date `AND` composition, `ADR-0009` time filtering (`M4-2`), boundary/Unicode integration + PostgreSQL `fast-check` property suites (`M4-3`), and real `EXPLAIN (ANALYZE, BUFFERS)` query plans on 2,000 events (`M4-4` / `S-12`).
+  - Executed M3 Quality Gate checklist: restored Prettier CI pass (`tests/integration/auth-middleware.test.ts` + `backend/package.json`), audited `npm audit --json` (`0` prod vulnerabilities across `129` packages, `11` moderate dev-only findings), implemented `CORS` + `Helmet` + `CORS_ORIGINS` validation (`tests/security/cors-helmet.test.ts` wired into `test:implemented` & CI), forbade `AUTH_RATE_LIMIT_MAX=0` in production, removed headers/query strings from 500 logs + added cookie redaction + strict `x-request-id` regex, and hardened `client.ts` pool errors, `migrate.ts` paths, and `server.ts` `http.createServer` cleanup.
+  - Reconciled `ADR-0002`, `ADR-0003`, `ADR-0007`, authored `ADR-0009`, captured `reports/query-plans/m4-events-search.md`, and updated progress/matrix tracking.
+- Reviewed / changed by me:
+  - Added `prompts/chatgpt/Repo_Evaluation_by_chatgpt.txt` (`c9b5129`), verified CI `#29`/`#30`, approved fixing `M4-2` `pageSize: 20` -> `12` test typo, and reviewed M3 Quality Gate report + M4 commits (`abad0f9`, `2d3deaa`, `1bf886f`).
+- Wrong or rejected suggestions (with what was wrong):
+  - Express 5's `app.listen(port, cb)` internally registers `cb` via `server.once('error', done)`, which caused `startServer()` to resolve without rejecting on `EADDRINUSE` until replaced with `http.createServer(app)` in `src/server.ts`.
+  - `.gitleaks.toml` initially missed `127.0.0.1/.../unused` in `048eb63` tests, triggering 2 Gitleaks history findings until narrowed to loopback hosts `(?:localhost|127\.0\.0\.1)` (`a64df9a`).
+  - First draft of `M4-2 RED` (`events-search.test.ts`) asserted `pageSize: 20` instead of `DEFAULT_PAGE_SIZE = 12` (`docs/01-architecture.md` & `shared/pagination.ts`), failing GREEN until flagged to the human and corrected with approval.
+  - Initial `search-filters.property.test.ts` described subset monotonicity before checking `narrowed.total <= res.total`; added explicit subset assertions before finalizing `M4-3`.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_03_m4.jsonl` (to export at M4 exit)
+- Commits (SHAs or subjects): `ba67461`/`6967451` (`M4-1`), `259ab17` (Prettier fix), `c9b5129` (`Repo_Evaluation_by_chatgpt.txt`), `410d7fe`/`1ee90a2` (`CORS`+`Helmet`), `9178ee5`/`443e269` (prod `AUTH_RATE_LIMIT_MAX`), `568afbc`/`fca63dd` (logging/`request-id`), `048eb63`/`6b2754b` (pool/migrations/server), `a64df9a` (`Gitleaks`/`package.json`), `c405bcf` (ADRs/docs), `abad0f9`/`2d3deaa` (`M4-2`), `1bf886f` (`M4-3`), plus M4 exit docs (`ADR-0009`, query plans, matrix, `PROGRESS.md`).

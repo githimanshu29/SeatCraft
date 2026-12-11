@@ -1,8 +1,8 @@
 # Progress
 
-Current milestone: 4 (Discovery - search)
-Current slice: S-01
-Last milestone tag: m3
+Current milestone: 5 (Booking engine)
+Current slice: B-01 (`POST /api/events/:id/book` validation)
+Last milestone tag: m4
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -17,6 +17,9 @@ Last milestone tag: m3
 - [x] `A-01`..`A-17` backend slices complete (`ADR-0002` and `ADR-0006` recorded; `A-18` UI slices scheduled in Milestone 7).
 
 ## Milestone 3 - Event management (`m3`)
-- [x] `E-01`..`E-17`, `E-19` complete (`46` unit + `18` HTTP + `36` Testcontainers integration + `2` concurrency + `1` property tests passing; `ADR-0004`, `ADR-0005`, `ADR-0008` recorded; `E-18` `409 EVENT_HAS_BOOKINGS` scheduled with Milestone 5 bookings).
+- [x] `E-01`..`E-17`, `E-19` complete, hardened with CORS allowlist, Helmet, production `AUTH_RATE_LIMIT_MAX`, safe error logging, strict `x-request-id`, pool error listener, and `http.createServer` cleanup (`ADR-0004`, `ADR-0005`, `ADR-0008` recorded; `E-18` `409 EVENT_HAS_BOOKINGS` scheduled with Milestone 5 bookings).
+
+## Milestone 4 - Discovery - search (`m4`)
+- [x] `S-01`..`S-12` complete (`GET /api/events/search` query validation, escaped `ILIKE`, category/price/date `AND` filters, `ADR-0009` default upcoming vs explicit `dateFrom` historical visibility, `fast-check` filter properties, and `EXPLAIN (ANALYZE, BUFFERS)` query plans recorded in `reports/query-plans/m4-events-search.md`).
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)

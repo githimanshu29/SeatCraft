@@ -46,6 +46,9 @@ jobs:
       - name: Integration tests (Testcontainers PostgreSQL)
         run: npm run test:integration
 
+      - name: Security tests
+        run: npm run test:security
+
       - name: Concurrency tests (Testcontainers PostgreSQL)
         run: npm run test:concurrency
 

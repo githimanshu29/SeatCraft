@@ -44,8 +44,7 @@ export function createErrorHandler(logger: AppLogger = createLogger()): ErrorReq
       {
         requestId,
         method: req.method,
-        path: req.originalUrl ?? req.url,
-        headers: req.headers,
+        path: req.path || req.url.split('?')[0],
         err,
       },
       'Unhandled server error',

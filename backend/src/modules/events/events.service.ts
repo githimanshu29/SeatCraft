@@ -6,6 +6,7 @@ import type {
   AddSeatsBody,
   CreateEventBody,
   EventCategory,
+  SearchEventsQuery,
   UpdateEventBody,
 } from './events.schema.js';
 
@@ -113,6 +114,26 @@ export function createEventsService(repo: EventsRepository) {
 
     async listUpcomingEvents(query: PaginationQuery): Promise<PaginatedResponse<EventDto>> {
       const { rows, total } = await repo.listUpcomingEvents(query);
+      return {
+        data: rows.map(toEventDto),
+        page: query.page,
+        pageSize: query.pageSize,
+        total,
+      };
+    },
+
+    async searchEvents(query: SearchEventsQuery): Promise<PaginatedResponse<EventDto>> {
+      const { rows, total } = await repo.searchEvents({
+        name: query.name,
+        venue: query.venue,
+        category: query.category,
+        minPriceMinor: query.minPrice !== undefined ? toMinorUnits(query.minPrice) : undefined,
+        maxPriceMinor: query.maxPrice !== undefined ? toMinorUnits(query.maxPrice) : undefined,
+        dateFrom: query.dateFrom !== undefined ? new Date(query.dateFrom) : undefined,
+        dateTo: query.dateTo !== undefined ? new Date(query.dateTo) : undefined,
+        page: query.page,
+        pageSize: query.pageSize,
+      });
       return {
         data: rows.map(toEventDto),
         page: query.page,
