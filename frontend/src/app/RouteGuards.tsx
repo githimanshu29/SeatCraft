@@ -4,12 +4,11 @@ import { Link, Navigate } from 'react-router';
 import { SignedOutPage } from '../features/auth/SignedOutPage';
 import type { RootState } from './store';
 
-const LazyAppShell = lazy(() =>
-  import('../components/AppShell').then((m) => ({ default: m.AppShell })),
-);
-const LazyEventsPage = lazy(() =>
-  import('../features/events/EventsPage').then((m) => ({ default: m.EventsPage })),
-);
+const loadAppShell = () => import('../components/AppShell');
+const loadEventsPage = () => import('../features/events/EventsPage');
+
+const LazyAppShell = lazy(() => loadAppShell().then((m) => ({ default: m.AppShell })));
+const LazyEventsPage = lazy(() => loadEventsPage().then((m) => ({ default: m.EventsPage })));
 const LazyBookingsPage = lazy(() =>
   import('../features/bookings/BookingsPage').then((m) => ({ default: m.BookingsPage })),
 );
@@ -36,6 +35,7 @@ export function RequireAuth() {
   if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
+  void loadEventsPage();
   return (
     <LazyView>
       <LazyAppShell />

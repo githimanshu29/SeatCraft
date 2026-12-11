@@ -1,7 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useInRouterContext, useSearchParams } from 'react-router';
 import { mapApiError } from '../../lib/apiErrors';
 import { formatEventParts, formatInr, formatSeatsState } from '../../lib/format';
 import type { EventDto } from '../../lib/types';
+import {
+  buildEventsQueryArgs,
+  EMPTY_FILTERS,
+  filtersToSearchParams,
+  parseFiltersFromParams,
+  validateFilterRanges,
+  type EventFilterState,
+} from './eventFilters';
+import { EventFiltersBar } from './EventFiltersBar';
 import { EventPlate } from './EventPlateSvg';
 import { useGetUpcomingEventsQuery } from './eventsApi';
 
@@ -44,13 +54,58 @@ function EventProgrammeSkeleton() {
   );
 }
 
-/** Upcoming events schedule grouped by month with Show more pagination. */
-export function EventsPage() {
+interface ProgrammeContentProps {
+  committed: EventFilterState;
+  onCommit: (next: EventFilterState) => void;
+}
+
+function EventsProgrammeContent({ committed, onCommit }: ProgrammeContentProps) {
   const [page, setPage] = useState(1);
-  const { data, error, isLoading, isFetching, refetch } = useGetUpcomingEventsQuery({
-    page,
-    pageSize: 12,
+  const [draft, setDraft] = useState<EventFilterState>(committed);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    },
+    [],
+  );
+
+  const rangeError = validateFilterRanges(draft);
+  const { args, hasFilters } = useMemo(
+    () => buildEventsQueryArgs(committed, page, 12),
+    [committed, page],
+  );
+  const { data, error, isLoading, isFetching, refetch } = useGetUpcomingEventsQuery(args, {
+    skip: Boolean(rangeError),
   });
+
+  const handleTextChange = (patch: Partial<EventFilterState>) => {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (validateFilterRanges(next)) return;
+    debounceRef.current = setTimeout(() => {
+      setPage(1);
+      onCommit(next);
+    }, 300);
+  };
+
+  const handleImmediateChange = (patch: Partial<EventFilterState>) => {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (validateFilterRanges(next)) return;
+    setPage(1);
+    onCommit(next);
+  };
+
+  const handleClear = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    setDraft(EMPTY_FILTERS);
+    setPage(1);
+    onCommit(EMPTY_FILTERS);
+  };
 
   const events = useMemo(() => data?.data ?? [], [data]);
   const total = data?.total ?? 0;
@@ -73,6 +128,15 @@ export function EventsPage() {
         ) : null}
       </header>
 
+      <EventFiltersBar
+        filters={draft}
+        rangeError={rangeError}
+        hasActiveFilters={hasFilters}
+        onTextChange={handleTextChange}
+        onImmediateChange={handleImmediateChange}
+        onClear={handleClear}
+      />
+
       {isLoading && events.length === 0 ? <EventProgrammeSkeleton /> : null}
 
       {mappedError && events.length === 0 ? (
@@ -94,9 +158,11 @@ export function EventsPage() {
         </div>
       ) : null}
 
-      {!isLoading && !mappedError && events.length === 0 ? (
+      {!isLoading && !mappedError && !rangeError && events.length === 0 ? (
         <p className="rounded-dialog border border-border bg-panel p-6 text-sm text-ink-muted">
-          No upcoming events on the schedule.
+          {hasFilters
+            ? 'No events match these filters. Use Clear filters above to view the full schedule.'
+            : 'No upcoming events on the schedule.'}
         </p>
       ) : null}
 
@@ -121,13 +187,11 @@ export function EventsPage() {
                     </div>
                     <div className="mt-1 text-xs text-ink-muted">{parts.weekday}</div>
                   </div>
-
                   <EventPlate
                     code={ev.code}
                     category={ev.category}
                     className="hidden h-[88px] w-[88px] border border-border bg-panel p-1.5 text-ink sm:block"
                   />
-
                   <div className="min-w-0">
                     <h3 className="font-display text-2xl leading-tight font-bold text-ink break-words">
                       {ev.name}
@@ -137,7 +201,6 @@ export function EventsPage() {
                       {ev.category}, {parts.timeLabel}
                     </p>
                   </div>
-
                   <div className="col-span-2 flex flex-col gap-2.5 pt-1 sm:col-span-1 sm:items-end sm:gap-2 sm:pt-0">
                     <div className="flex items-baseline justify-between gap-4 sm:block sm:text-right">
                       <div className="text-sm font-semibold text-ink tabular-nums">
@@ -149,7 +212,6 @@ export function EventsPage() {
                         {seat.text}
                       </div>
                     </div>
-
                     {ev.bookable ? (
                       <button
                         type="button"
@@ -188,4 +250,26 @@ export function EventsPage() {
       ) : null}
     </section>
   );
+}
+
+function EventsPageWithRouter() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const committed = useMemo(() => parseFiltersFromParams(searchParams), [searchParams]);
+  return (
+    <EventsProgrammeContent
+      committed={committed}
+      onCommit={(next) => setSearchParams(filtersToSearchParams(next), { replace: true })}
+    />
+  );
+}
+
+function EventsPageLocal() {
+  const [committed, setCommitted] = useState<EventFilterState>(EMPTY_FILTERS);
+  return <EventsProgrammeContent committed={committed} onCommit={setCommitted} />;
+}
+
+/** Upcoming & searchable events programme with URL query-string state. */
+export function EventsPage() {
+  const inRouter = useInRouterContext();
+  return inRouter ? <EventsPageWithRouter /> : <EventsPageLocal />;
 }

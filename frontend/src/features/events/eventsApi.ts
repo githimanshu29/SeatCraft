@@ -1,23 +1,53 @@
 import { seatcraftApi } from '../../app/api';
 import type { EventDto, PagedResponse } from '../../lib/types';
+import type { EventsSearchQueryArgs } from './eventFilters';
 
-export interface EventsPageQuery {
-  page?: number;
-  pageSize?: number;
+export type EventsPageQuery = EventsSearchQueryArgs;
+
+function cleanParams(args?: EventsSearchQueryArgs): Record<string, string | number> {
+  const out: Record<string, string | number> = {
+    page: args?.page ?? 1,
+    pageSize: args?.pageSize ?? 12,
+  };
+  if (args?.name) out.name = args.name;
+  if (args?.venue) out.venue = args.venue;
+  if (args?.category) out.category = args.category;
+  if (args?.minPrice !== undefined) out.minPrice = args.minPrice;
+  if (args?.maxPrice !== undefined) out.maxPrice = args.maxPrice;
+  if (args?.dateFrom) out.dateFrom = args.dateFrom;
+  if (args?.dateTo) out.dateTo = args.dateTo;
+  return out;
 }
 
-/** Upcoming events RTK Query endpoint with page-merging cache support for Show more. */
+function isSearchQuery(args?: EventsSearchQueryArgs): boolean {
+  if (!args) return false;
+  return Boolean(
+    args.name ||
+    args.venue ||
+    args.category ||
+    args.minPrice !== undefined ||
+    args.maxPrice !== undefined ||
+    args.dateFrom ||
+    args.dateTo,
+  );
+}
+
+/** Upcoming list and filtered search RTK Query endpoint with per-filter pagination merging. */
 export const eventsApi = seatcraftApi.injectEndpoints({
   endpoints: (build) => ({
-    getUpcomingEvents: build.query<PagedResponse<EventDto>, EventsPageQuery | void>({
-      query: (params) => ({
-        url: '/events',
-        params: {
-          page: params?.page ?? 1,
-          pageSize: params?.pageSize ?? 12,
-        },
-      }),
-      serializeQueryArgs: ({ endpointName }) => endpointName,
+    getUpcomingEvents: build.query<PagedResponse<EventDto>, EventsSearchQueryArgs | void>({
+      query: (args) => {
+        const params = cleanParams(args ?? undefined);
+        return {
+          url: isSearchQuery(args ?? undefined) ? '/events/search' : '/events',
+          params,
+        };
+      },
+      serializeQueryArgs: ({ endpointName, queryArgs }) => {
+        const p = cleanParams(queryArgs ?? undefined);
+        delete p.page;
+        return `${endpointName}:${JSON.stringify(p)}`;
+      },
       merge: (currentCache, incoming) => {
         if (incoming.page === 1) {
           return incoming;
@@ -32,7 +62,8 @@ export const eventsApi = seatcraftApi.injectEndpoints({
         currentCache.pageSize = incoming.pageSize;
         currentCache.total = incoming.total;
       },
-      forceRefetch: ({ currentArg, previousArg }) => currentArg?.page !== previousArg?.page,
+      forceRefetch: ({ currentArg, previousArg }) =>
+        (currentArg?.page ?? 1) !== (previousArg?.page ?? 1),
       providesTags: ['Event'],
     }),
   }),
