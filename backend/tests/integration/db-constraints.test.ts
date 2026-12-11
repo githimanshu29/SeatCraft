@@ -28,36 +28,56 @@ describe('PostgreSQL schema constraints and indexes (F-07b)', () => {
       `INSERT INTO users (name, email, password_hash, role) VALUES ('Ada', 'ada@example.com', 'h', 'user')`,
     );
     await expect(
-      pool.query(`INSERT INTO users (name, email, password_hash) VALUES ('Ada2', 'ada@example.com', 'h')`),
+      pool.query(
+        `INSERT INTO users (name, email, password_hash) VALUES ('Ada2', 'ada@example.com', 'h')`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO users (name, email, password_hash) VALUES ('Upper', 'Upper@Example.com', 'h')`),
+      pool.query(
+        `INSERT INTO users (name, email, password_hash) VALUES ('Upper', 'Upper@Example.com', 'h')`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO users (name, email, password_hash, role) VALUES ('Bad', 'bad@example.com', 'h', 'root')`),
+      pool.query(
+        `INSERT INTO users (name, email, password_hash, role) VALUES ('Bad', 'bad@example.com', 'h', 'root')`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO users (name, email, password_hash) VALUES ('   ', 'blank@example.com', 'h')`),
+      pool.query(
+        `INSERT INTO users (name, email, password_hash) VALUES ('   ', 'blank@example.com', 'h')`,
+      ),
     ).rejects.toThrow();
   });
 
   it('enforces event constraints (unique valid code, closed category, price and seats bounds)', async () => {
     const base = `INSERT INTO events (code, name, venue, category, starts_at, ticket_price_minor, seats_available) VALUES`;
-    await pool.query(`${base} ('SC-001', 'Show', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`);
+    await pool.query(
+      `${base} ('SC-001', 'Show', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`,
+    );
     await expect(
-      pool.query(`${base} ('SC-001', 'Dup', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`),
+      pool.query(
+        `${base} ('SC-001', 'Dup', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`${base} ('bad-code', 'Bad', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`),
+      pool.query(
+        `${base} ('bad-code', 'Bad', 'Hall', 'concert', now() + interval '1 day', 1000, 10)`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`${base} ('SC-002', 'BadCat', 'Hall', 'workshop', now() + interval '1 day', 1000, 10)`),
+      pool.query(
+        `${base} ('SC-002', 'BadCat', 'Hall', 'workshop', now() + interval '1 day', 1000, 10)`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`${base} ('SC-003', 'NegSeat', 'Hall', 'sports', now() + interval '1 day', 1000, -1)`),
+      pool.query(
+        `${base} ('SC-003', 'NegSeat', 'Hall', 'sports', now() + interval '1 day', 1000, -1)`,
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`${base} ('SC-004', 'NegPrice', 'Hall', 'theatre', now() + interval '1 day', -1, 10)`),
+      pool.query(
+        `${base} ('SC-004', 'NegPrice', 'Hall', 'theatre', now() + interval '1 day', -1, 10)`,
+      ),
     ).rejects.toThrow();
   });
 
@@ -73,19 +93,34 @@ describe('PostgreSQL schema constraints and indexes (F-07b)', () => {
     const eid = e.rows[0]!.id;
 
     await expect(
-      pool.query(`INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor) VALUES ($1, $2, 0, 500, 0)`, [uid, eid]),
+      pool.query(
+        `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor) VALUES ($1, $2, 0, 500, 0)`,
+        [uid, eid],
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor) VALUES ($1, $2, 2, 500, 999)`, [uid, eid]),
+      pool.query(
+        `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor) VALUES ($1, $2, 2, 500, 999)`,
+        [uid, eid],
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status) VALUES ($1, $2, 1, 500, 500, 'pending')`, [uid, eid]),
+      pool.query(
+        `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status) VALUES ($1, $2, 1, 500, 500, 'pending')`,
+        [uid, eid],
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status, cancelled_at) VALUES ($1, $2, 1, 500, 500, 'cancelled', NULL)`, [uid, eid]),
+      pool.query(
+        `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status, cancelled_at) VALUES ($1, $2, 1, 500, 500, 'cancelled', NULL)`,
+        [uid, eid],
+      ),
     ).rejects.toThrow();
     await expect(
-      pool.query(`INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status, cancelled_at) VALUES ($1, $2, 1, 500, 500, 'confirmed', now())`, [uid, eid]),
+      pool.query(
+        `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, status, cancelled_at) VALUES ($1, $2, 1, 500, 500, 'confirmed', now())`,
+        [uid, eid],
+      ),
     ).rejects.toThrow();
 
     await pool.query(
@@ -100,7 +135,11 @@ describe('PostgreSQL schema constraints and indexes (F-07b)', () => {
     );
     const names = idx.rows.map((r) => r.indexname);
     expect(names).toEqual(
-      expect.arrayContaining(['events_starts_at_idx', 'bookings_user_booked_at_idx', 'bookings_event_id_idx']),
+      expect.arrayContaining([
+        'events_starts_at_idx',
+        'bookings_user_booked_at_idx',
+        'bookings_event_id_idx',
+      ]),
     );
   });
 });
