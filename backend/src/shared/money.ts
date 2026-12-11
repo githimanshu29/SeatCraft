@@ -33,3 +33,12 @@ export function toMajorPrice(minor: number): number {
 
   return Number((minor / 100).toFixed(2));
 }
+
+/** Converts non-negative safe-integer total minor units to a 2-decimal major JSON number. */
+export function totalMinorToMajor(minor: number): number {
+  if (!Number.isSafeInteger(minor) || minor < 0) {
+    throw new RangeError('Total minor price units must be a non-negative safe integer');
+  }
+
+  return Number((minor / 100).toFixed(2));
+}

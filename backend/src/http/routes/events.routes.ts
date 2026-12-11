@@ -1,6 +1,9 @@
 import { Router, type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
+import { createBookingsRepository } from '../../modules/bookings/bookings.repository.js';
+import { bookTicketsBodySchema } from '../../modules/bookings/bookings.schema.js';
+import { createBookingsService } from '../../modules/bookings/bookings.service.js';
 import { createEventsRepository } from '../../modules/events/events.repository.js';
 import {
   addSeatsBodySchema,
@@ -35,6 +38,8 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
   const router = Router();
   const eventsService =
     deps?.pool && deps?.env ? createEventsService(createEventsRepository(deps.pool)) : null;
+  const bookingsService =
+    deps?.pool && deps?.env ? createBookingsService(createBookingsRepository(deps.pool)) : null;
 
   const failClosed: RequestHandler = (_req, res) => {
     res
@@ -127,6 +132,22 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
 
     const updated = await eventsService.addSeats(id, bodyParsed.data);
     res.status(200).json(updated);
+  });
+
+  router.post('/:id/book', ...userGuards, async (req, res) => {
+    const id = parseEventId(req.params.id);
+    const bodyParsed = bookTicketsBodySchema.safeParse(req.body ?? {});
+    if (!bodyParsed.success) {
+      throw AppError.fromZod(bodyParsed.error);
+    }
+
+    if (!bookingsService || !res.locals.user) {
+      failClosed(req, res, () => undefined);
+      return;
+    }
+
+    const booking = await bookingsService.createBooking(res.locals.user.id, id, bodyParsed.data);
+    res.status(201).json(booking);
   });
 
   router.delete('/:id', ...adminGuards, async (req, res) => {

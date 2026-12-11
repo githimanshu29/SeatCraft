@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test:unit": "vitest run tests/unit",
-    "test:http": "vitest run tests/http",
+    "test:http": "vitest run tests/http --fileParallelism=false",
     "test:integration": "vitest run tests/integration --fileParallelism=false",
     "test:security": "vitest run tests/security --fileParallelism=false",
     "test:concurrency": "vitest run tests/concurrency --fileParallelism=false",

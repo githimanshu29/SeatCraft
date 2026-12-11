@@ -92,6 +92,47 @@ describe('DELETE /api/events/:id & GET /api/events — delete and upcoming list 
     expect(dbRow.rowCount).toBe(0);
   });
 
+  it('rejects DELETE with 409 EVENT_HAS_BOOKINGS when confirmed or cancelled bookings exist (E-18, B-12, EV-12)', async () => {
+    const createRes = await request(app)
+      .post('/api/events')
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({
+        code: 'DEL-BKG-1',
+        name: 'Booked Event',
+        venue: 'Hall',
+        category: 'concert',
+        startsAt: '2027-09-01T18:00:00Z',
+        ticketPrice: 250,
+        seatsAvailable: 10,
+      });
+    const bookedEventId = createRes.body.id as string;
+
+    const bookRes = await request(app)
+      .post(`/api/events/${bookedEventId}/book`)
+      .set('authorization', `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+    expect(bookRes.status).toBe(201);
+
+    const delWithConfirmed = await request(app)
+      .delete(`/api/events/${bookedEventId}`)
+      .set('authorization', `Bearer ${adminToken}`);
+    expect(delWithConfirmed.status).toBe(409);
+    expect(delWithConfirmed.body.error.code).toBe('EVENT_HAS_BOOKINGS');
+
+    await pool.query(
+      "UPDATE bookings SET status = 'cancelled', cancelled_at = now() WHERE id = $1",
+      [bookRes.body.id],
+    );
+    const delWithCancelled = await request(app)
+      .delete(`/api/events/${bookedEventId}`)
+      .set('authorization', `Bearer ${adminToken}`);
+    expect(delWithCancelled.status).toBe(409);
+    expect(delWithCancelled.body.error.code).toBe('EVENT_HAS_BOOKINGS');
+
+    const stillExists = await pool.query('SELECT id FROM events WHERE id = $1', [bookedEventId]);
+    expect(stillExists.rowCount).toBe(1);
+  });
+
   it('GET /api/events requires auth, returns upcoming events ordered with pagination, and rejects bad bounds (E-19)', async () => {
     expect((await request(app).get('/api/events')).status).toBe(401);
 
