@@ -1,5 +1,6 @@
 import { seatcraftApi } from '../../app/api';
 import type { UserDto } from '../../lib/types';
+import { setCredentials } from './authSlice';
 
 export interface AuthResponse {
   user: UserDto;
@@ -17,24 +18,30 @@ export interface RegisterRequest {
   password: string;
 }
 
-/** Compile-only auth RTK Query endpoints stub replaced during P3 GREEN. */
+/** Authentication RTK Query endpoints updating Redux auth state upon success. */
 export const authApi = seatcraftApi.injectEndpoints({
   endpoints: (build) => ({
     login: build.mutation<AuthResponse, LoginRequest>({
-      queryFn: () => ({
-        error: {
-          status: 501,
-          data: { error: { code: 'NOT_IMPLEMENTED', message: 'Not implemented' } },
-        },
-      }),
+      query: (body) => ({ url: '/auth/login', method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(setCredentials(data));
+        } catch {
+          // Handled inline by form error mapper.
+        }
+      },
     }),
     register: build.mutation<AuthResponse, RegisterRequest>({
-      queryFn: () => ({
-        error: {
-          status: 501,
-          data: { error: { code: 'NOT_IMPLEMENTED', message: 'Not implemented' } },
-        },
-      }),
+      query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(setCredentials(data));
+        } catch {
+          // Handled inline by form error mapper.
+        }
+      },
     }),
   }),
 });
