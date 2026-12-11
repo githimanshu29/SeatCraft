@@ -26,5 +26,20 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Initial `START_HERE.md` commit instructions had indented `MSG` inside a markdown list causing bash heredoc paste issues; fixed to column-0 blocks.
   - Vitest 5.1.2 hit a Windows drive-letter casing error when invoked from lowercase `e:\`; resolved by running from uppercase `E:\`.
   - Prettier caught formatting issues in `src/config/env.ts` (`F-05` GREEN) and `tests/integration/db-constraints.test.ts` (`F-07b` GREEN) before commit; fixed with Prettier without altering logic/assertions.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_01_m0-m1.jsonl` (to export at end of this session)
+  - `.gitleaks.toml` initially missed `seatcraft` as a localhost dev password and `.env.example`'s placeholder string inside `prompts/antigravity/2026-12-11_01_m0-m1.jsonl`, causing the first CI run to fail until fixed in `Fix .gitleaks.toml`.
+  - Milestone 1 originally omitted `src/server.ts` startup/shutdown, used generic `.toThrow()` in `db-constraints.test.ts`, allowed `--passWithNoTests` on empty test scripts, placed Supertest HTTP tests in `tests/unit/`, and had `engines.node >=22.0.0`; all caught in foundation audit and corrected before finishing Milestone 2.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_01_m0-m1.jsonl` (initial M0-M1 snapshot; full updated transcript to be exported at M2 exit)
 - Commits (SHAs or subjects): `6105141` (`ADR-0001`), `637b2b3` (`F-01`), `2b3ffd3`/`f7b2ff4` (`F-02`), `4588a1c`/`4da6281` (`F-03`), `aaa0975`/`dee5a60` (`F-04`), `fa86b0d`/`b714e3d` (`F-05`), `7c5ae4b`/`09ad817` (`F-06`), `c57e4a9`/`af843f0` (`F-07a`), `9a2eff0`/`e41bcea` (`F-07b`), `408eae6` (`F-08`).
+
+### 2026-12-11 02 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: Milestone 2 (`A-01`..`A-15`) + Foundation Hardening Gaps (`server.ts`, `errorHandler` logging/`headersSent`, SQLSTATE checks, test/engine/matrix alignment)
+- Delegated to the AI:
+  - Implemented `POST /api/auth/register`, `POST /api/auth/login`, `createRequireAuth`, and `requireRole` via RED -> GREEN slices.
+  - Closed foundation gaps: `src/server.ts` TCP boot smoke + graceful shutdown, `pino` redacted 500 logging + `next(err)` on `headersSent`, exact SQLSTATE + constraint-name assertions in `db-constraints.test.ts`, Supertest HTTP test reclassification (`tests/http/`), strict release test gates (removing `--passWithNoTests`), and `engines.node >=24.0.0`.
+- Reviewed / changed by me:
+  - Caught 74-char commit subject on `A-02..A-06` RED via `commit-msg` hook; corrected and committed.
+  - Prioritized closing foundation gaps before completing `A-16`/`A-17`.
+- Wrong or rejected suggestions (with what was wrong):
+  - `createLogger({ destination })` initially defaulted to `silent` when `NODE_ENV=test`, failing Gap Slice 2 GREEN on first run; fixed so explicit `destination` defaults to `info`.
+- Export file in prompts/: `prompts/antigravity/2026-12-11_01_m0-m2.jsonl` (to export at M2 exit)
+- Commits (SHAs or subjects): `03aa411`/`5555fb5` (`A-01`), `3e1fa05`/`0f7a42d` (`A-02..A-06`), `0f6ee9e`/`672a052` (`A-07..A-09`), `c340f7c`/`67283e5` (`A-10..A-15`), `6cf026d`/`f8ef9b2` (server boot & shutdown), `84ca079`/`351625a` (`headersSent` & safe logging), `f96b317` (SQLSTATE `HARDEN`).
