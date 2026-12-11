@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
 import { AppError } from '../../shared/errors.js';
+import type { PaginationQuery } from '../../shared/pagination.js';
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
@@ -142,6 +143,80 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
         });
         await client.query('COMMIT');
         return booking;
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+
+    async listUserBookings(
+      userId: string,
+      { page, pageSize }: PaginationQuery,
+    ): Promise<{ rows: BookingRow[]; total: number }> {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN READ ONLY');
+        const countRes = await client.query<{ total: string }>(
+          'SELECT COUNT(*) AS total FROM bookings WHERE user_id = $1',
+          [userId],
+        );
+        const listRes = await client.query<{
+          id: string;
+          user_id: string;
+          event_id: string;
+          event_name: string;
+          event_venue: string;
+          event_starts_at: Date;
+          tickets: number;
+          unit_price_minor: number;
+          total_price_minor: string;
+          status: BookingStatus;
+          booked_at: Date;
+          cancelled_at: Date | null;
+          event_started: boolean;
+        }>(
+          `SELECT
+             b.id,
+             b.user_id,
+             b.event_id,
+             e.name AS event_name,
+             e.venue AS event_venue,
+             e.starts_at AS event_starts_at,
+             b.tickets,
+             b.unit_price_minor,
+             b.total_price_minor,
+             b.status,
+             b.booked_at,
+             b.cancelled_at,
+             (e.starts_at <= now()) AS event_started
+           FROM bookings b
+           INNER JOIN events e ON e.id = b.event_id
+           WHERE b.user_id = $1
+           ORDER BY b.booked_at DESC, b.id DESC
+           LIMIT $2 OFFSET $3`,
+          [userId, pageSize, (page - 1) * pageSize],
+        );
+        await client.query('COMMIT');
+        return {
+          rows: listRes.rows.map((r) => ({
+            id: r.id,
+            userId: r.user_id,
+            eventId: r.event_id,
+            eventName: r.event_name,
+            eventVenue: r.event_venue,
+            eventStartsAt: r.event_starts_at,
+            tickets: r.tickets,
+            unitPriceMinor: r.unit_price_minor,
+            totalPriceMinor: Number(r.total_price_minor),
+            status: r.status,
+            bookedAt: r.booked_at,
+            cancelledAt: r.cancelled_at,
+            eventStarted: Boolean(r.event_started),
+          })),
+          total: Number(countRes.rows[0]?.total ?? 0),
+        };
       } catch (err) {
         await client.query('ROLLBACK').catch(() => undefined);
         throw err;

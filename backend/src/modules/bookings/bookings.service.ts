@@ -1,5 +1,6 @@
 import { AppError } from '../../shared/errors.js';
 import { toMajorPrice, totalMinorToMajor } from '../../shared/money.js';
+import type { PaginatedResponse, PaginationQuery } from '../../shared/pagination.js';
 import type { BookingRow, BookingsRepository, BookingStatus } from './bookings.repository.js';
 import type { BookTicketsBody } from './bookings.schema.js';
 
@@ -49,6 +50,19 @@ export function createBookingsService(repo: BookingsRepository) {
         throw new AppError(404, 'NOT_FOUND', 'Event not found');
       }
       return toBookingDto(booking);
+    },
+
+    async listUserBookings(
+      userId: string,
+      query: PaginationQuery,
+    ): Promise<PaginatedResponse<BookingDto>> {
+      const { rows, total } = await repo.listUserBookings(userId, query);
+      return {
+        data: rows.map(toBookingDto),
+        page: query.page,
+        pageSize: query.pageSize,
+        total,
+      };
     },
   };
 }
