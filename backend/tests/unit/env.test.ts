@@ -36,4 +36,11 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...validBaseEnv, PG_POOL_MAX: '0' })).toThrow();
     expect(() => parseEnv({ ...validBaseEnv, PORT: '-1' })).toThrow();
   });
+
+  it.each(['*', 'not-a-url', 'ftp://localhost:5173', 'http://localhost:5173/path'])(
+    'throws when CORS_ORIGINS contains invalid origin %s',
+    (badOrigin) => {
+      expect(() => parseEnv({ ...validBaseEnv, CORS_ORIGINS: badOrigin })).toThrow();
+    },
+  );
 });
