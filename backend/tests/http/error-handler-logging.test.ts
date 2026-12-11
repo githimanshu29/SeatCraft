@@ -51,14 +51,20 @@ describe('Central error handler — headersSent & safe logging (Gap Slice 2)', (
     expect(chunks).toHaveLength(0);
 
     const res = await request(app)
-      .get('/boom')
+      .get('/boom?token=query-secret-val')
       .set('x-request-id', 'req-500-log')
-      .set('authorization', 'Bearer super-secret-jwt-token');
+      .set('authorization', 'Bearer super-secret-jwt-token')
+      .set('cookie', 'session=super-secret-cookie')
+      .set('x-api-key', 'custom-api-secret');
 
     expect(res.status).toBe(500);
     const joined = chunks.join('\n');
     expect(joined).toContain('req-500-log');
     expect(joined).toContain('database timeout');
+    expect(joined).toContain('/boom');
     expect(joined).not.toContain('super-secret-jwt-token');
+    expect(joined).not.toContain('super-secret-cookie');
+    expect(joined).not.toContain('custom-api-secret');
+    expect(joined).not.toContain('query-secret-val');
   });
 });
