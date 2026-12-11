@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import type { AppEnv } from '../../config/env.js';
+import { bookTicketsBodySchema } from '../../modules/bookings/bookings.schema.js';
 import { createEventsRepository } from '../../modules/events/events.repository.js';
 import {
   addSeatsBodySchema,
@@ -129,7 +130,14 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
     res.status(200).json(updated);
   });
 
-  router.post('/:id/book', ...userGuards, failClosed);
+  router.post('/:id/book', ...userGuards, (req, res) => {
+    const bodyParsed = bookTicketsBodySchema.safeParse(req.body ?? {});
+    if (!bodyParsed.success) {
+      throw AppError.fromZod(bodyParsed.error);
+    }
+
+    failClosed(req, res, () => undefined);
+  });
 
   router.delete('/:id', ...adminGuards, async (req, res) => {
     const id = parseEventId(req.params.id);
