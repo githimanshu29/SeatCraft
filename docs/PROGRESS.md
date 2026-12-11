@@ -1,8 +1,8 @@
 # Progress
 
-Current milestone: 7 (Frontend)
-Current slice: M7.0 (`frontend/` scaffold, design tokens & Vite/Vitest setup)
-Last milestone tag: m6
+Current milestone: 8 (Reliability and performance)
+Current slice: M8 Tier 1 (Security test sweep, module coverage, Stryker & k6 benchmarks)
+Last milestone tag: m6 (M7 exit ready for m7 tag)
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -27,5 +27,8 @@ Last milestone tag: m6
 
 ## Milestone 6 - Cancellation engine (`m6`)
 - [x] `C-01`..`C-10` & `EV-13` complete (`POST /api/bookings/:id/cancel` canonical `events -> bookings` `FOR UPDATE` locks, guarded `status = 'confirmed'` transition, post-lock `clock_timestamp()` cutoff, `403`/`409` diagnosis, `restoreEventSeats` rollback, `20x` cancel race, `CN-09` contention, `CN-10` lock-wait cutoff, `EV-13` delete-vs-book race, and `I1`–`I5` `fast-check` conservation).
+
+## Milestone 7 - Frontend (`frontend/` Box Office SPA)
+- [x] `P1`–`P12.8` complete (Vite 8 + React 19 + Tailwind v4 `oklch` Light/Dark tokens, Fontsource typography, RTK Query + `401` expiry, Signed-out auth forms, AppShell + mobile bottom tabs + role guards, deterministic category SVG plates, monthly programme + `Show more` + `seed-demo.mjs`, URL-synced debounced filters + `Past events`, Book dialog + `SplitFlapCounter` + perforated `TicketStub` + `409` recovery, My bookings + Cancel confirm + tear keyframe, Admin Events/Add/Edit diff/Add seats/Code-confirmed Delete, Offline/Session-Expired/`/events`/`404`/ErrorBoundary + `320`–`1440px` responsive/axe/impeccable audit, and all 8 live Playwright E2E specs passing against PostgreSQL + backend).
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)

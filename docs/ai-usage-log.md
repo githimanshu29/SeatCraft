@@ -105,5 +105,21 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Reviewed all RED -> GREEN / HARDEN diffs and approved progression across slices.
 - Wrong or rejected suggestions (with what was wrong):
   - None rejected in Milestone 6; all `C-01`..`C-10` assertions and `npm run test:concurrency` / `test:property` checks passed cleanly on the first verification pass per slice.
-- Export file in prompts/: `prompts/antigravity/2026-12-11_05_m6.jsonl` (to export at M6 exit)
+- Export file in prompts/: `prompts/antigravity/2026-12-11_05_m6.jsonl`
 - Commits (SHAs or subjects): `7102dca`/`d25daa3` (`C-01`/`C-03`), `2f7b0b9` (`C-02`/`C-04`/`C-05`/`C-07`/`C-08`/`C-10` `HARDEN`), `ab96b37` (`C-06`/`C-09`/`EV-13` `HARDEN`), plus M6 exit docs.
+
+### 2026-12-11 07 Google Antigravity (Gemini 4 Hydrogen)
+- Milestone / slices: Milestone 7 Frontend (`P1`–`P12.8`, "Box Office" SPA, Playwright responsive/axe/impeccable & live E2E suite)
+- Delegated to the AI:
+  - Approved M7 Box Office tokens (`docs/05-design-direction.md`) and implemented `P1`–`P11` strictly RED -> GREEN across scaffold, RTK Query (`seatcraftApi`, `401` expiry, error-envelope mapper), auth forms, lazy-split `AppShell` + role guards + Matinee/House lights down themes, deterministic category SVG plates + mobile kill rule, `seed-demo.mjs`, monthly events programme + URL-synced debounced search + `Past events`, Book dialog + `SplitFlapCounter` + perforated `TicketStub` + `409` handling, My bookings + cancel confirm + tear transition, Admin Events/Add/Edit partial `PUT` diff/Add seats/Code-confirmed Delete, and Offline/Session-Expired/`404`/`ErrorBoundary`.
+  - Ran Chromium Playwright visual captures (43 PNGs across `320`–`1440px` Light & Dark), `@axe-core/playwright`, and `npx impeccable detect` scans; authored `explain/milestone-7-frontend.md`, wired `frontend` job into `.github/workflows/ci.yml`, and built/verified all 8 live Playwright E2E journeys (`P12.1`–`P12.8`) against `seatcraft-postgres` and Express `:4000`.
+- Reviewed / changed by me:
+  - Directed overall UI master direction (`Seatcraft_UI_Antigravity_Prompt.md`), opted to keep repo + Playwright/axe/impeccable stack, tested the live backend + PostgreSQL + frontend end-to-end manually, approved fixing unit test selectors/mocks (`within(dialog)` in `P8`, `Request.url` in `P9`), and committed each RED -> GREEN / `style` / `HARDEN` step via `scripts/commit.sh`.
+- Wrong or rejected suggestions (with what was wrong):
+  - Created `EventPlate.tsx` alongside `eventPlate.ts` in `P6`, failing `tsc --noEmit` (`TS1149`) on case-insensitive Windows NTFS until renamed to `EventPlateSvg.tsx`.
+  - `BookDialog.test.tsx` (`P8`) initially queried `document.body` after `409 EVENT_STARTED`, failing on background `EventsPage` text hidden with Radix `data-aria-hidden`; fixed with `within(screen.getByRole('dialog'))` after approval.
+  - `BookingsPage.test.tsx` (`P9`) inspected `String(c[0])` on a Fetch `Request` object (`"[object Request]"`); fixed with human approval to `c[0] instanceof Request ? c[0].url : String(c[0])`.
+  - Initial `TicketStub` applied whole-card `opacity-65`, dropping dark-mode cancelled stub contrast to `4.2:1` in `axe-core`, used `h3` directly below `h1`, and omitted `<main>` landmarks on `NotFoundView`/`RouteErrorBoundary`; also `AdminPage` `320px` cards squeezed titles beside 3 buttons and `/events` routed to 404 until fixed in `P9 style` & `P11`.
+  - First run of `run all E2E` (`task-3005`) hit `429 RATE_LIMITED` against live `AUTH_RATE_LIMIT_MAX=10` when 8 specs opened 14 auth calls in < 60s; cached repeated admin/shared E2E logins in `e2e/helpers.ts` (`<= 8` auth calls total, all 8 specs passed in `30.3s`).
+- Export file in prompts/: `prompts/antigravity/2026-12-11_06_m7.jsonl` (human to export at M7 exit)
+- Commits (SHAs or subjects): `4d8c70a`, `6587159`, `9272f85`/`8903746` (`P1`), `8f6a05f`/`074e0b9` (`P2`), `4a17028`/`d958d14` (`P3`), `d292b95`/`2033e37`/`af6c666`/`c7f51ad` (`P4`), `5350faa`/`e4edccb`/`787831c` (`P5`), `88c587a`/`ebb7fd8`/`44464d2`/`b419de6` (`P6`), `901e496`/`5c73e51` (`P7`), `eadb6c2`/`0a25c16` (`P8`), `478e66c`/`52154f7`/`c53c64a` (`P9`), `5d0ed71`/`8ffb0b7` (`P10.1`), `27cf48c`/`a9347e8` (`P10.2`), `7727a24`/`7382686` (`P10.3`), `8a83ba2`/`d82c13d`/`25b5fd7` (`P11`), `44a7c0e`, `1856655`, `f134101`, `35deee8`, `01103cd`, `988d914`, `b86cb32`, `356fbf7` (`P12.1`–`P12.8`).
