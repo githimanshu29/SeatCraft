@@ -12,6 +12,7 @@ import {
   toCreatePayload,
   type CreateEventFormValues,
 } from './adminEventSchemas';
+import { AddSeatsDialog } from './AddSeatsDialog';
 import { EditEventDialog } from './EditEventDialog';
 import { EventFormFields } from './EventFormFields';
 
@@ -40,6 +41,7 @@ export function AdminPage() {
   const [tab, setTab] = useState<'events' | 'add'>('events');
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<EventDto | null>(null);
+  const [addingSeatsFor, setAddingSeatsFor] = useState<EventDto | null>(null);
   const [createBanner, setCreateBanner] = useState<{
     message: string;
     requestId: string | null;
@@ -189,13 +191,22 @@ export function AdminPage() {
                             {seats.text}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setEditing(ev)}
-                              className="rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
-                            >
-                              Edit
-                            </button>
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setAddingSeatsFor(ev)}
+                                className="rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
+                              >
+                                Add seats
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditing(ev)}
+                                className="rounded-control border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-ink-muted"
+                              >
+                                Edit
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -221,13 +232,22 @@ export function AdminPage() {
                           </h2>
                           <p className="text-xs text-ink-muted">{ev.venue}</p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setEditing(ev)}
-                          className="min-h-[44px] shrink-0 rounded-control border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink"
-                        >
-                          Edit
-                        </button>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAddingSeatsFor(ev)}
+                            className="min-h-[44px] rounded-control border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+                          >
+                            Add seats
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditing(ev)}
+                            className="min-h-[44px] rounded-control border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+                          >
+                            Edit
+                          </button>
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-ink-muted tabular-nums">
                         <span>
@@ -292,6 +312,7 @@ export function AdminPage() {
       </Tabs.Root>
 
       <EditEventDialog event={editing} onClose={() => setEditing(null)} />
+      <AddSeatsDialog event={addingSeatsFor} onClose={() => setAddingSeatsFor(null)} />
     </section>
   );
 }

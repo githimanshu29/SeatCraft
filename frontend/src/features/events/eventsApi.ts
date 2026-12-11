@@ -86,8 +86,20 @@ export const eventsApi = seatcraftApi.injectEndpoints({
       query: ({ id, body }) => ({ url: `/events/${id}`, method: 'PUT', body }),
       invalidatesTags: ['Event'],
     }),
+    addSeats: build.mutation<EventDto, { id: string; seats: number }>({
+      query: ({ id, seats }) => ({
+        url: `/events/${id}/add-seats`,
+        method: 'POST',
+        body: { seats },
+      }),
+      invalidatesTags: ['Event'],
+    }),
   }),
 });
 
-export const { useGetUpcomingEventsQuery, useCreateEventMutation, useUpdateEventMutation } =
-  eventsApi;
+export const {
+  useGetUpcomingEventsQuery,
+  useCreateEventMutation,
+  useUpdateEventMutation,
+  useAddSeatsMutation,
+} = eventsApi;
