@@ -6,6 +6,7 @@ import { EventPlate } from '../events/EventPlateSvg';
 export interface TicketStubProps {
   booking: BookingDto;
   category?: EventCategory;
+  headingAs?: 'h2' | 'h3';
   animatePrint?: boolean;
   animateTear?: boolean;
   showBookingsLink?: boolean;
@@ -26,6 +27,7 @@ function buildBarcodeBars(id: string): number[] {
 export function TicketStub({
   booking,
   category,
+  headingAs = 'h3',
   animatePrint = false,
   animateTear = false,
   showBookingsLink = false,
@@ -34,17 +36,19 @@ export function TicketStub({
 }: TicketStubProps) {
   const ticketRef = booking.id.slice(0, 8).toUpperCase();
   const parts = formatEventParts(booking.eventStartsAt);
+  const cancelledParts = booking.cancelledAt ? formatEventParts(booking.cancelledAt) : null;
   const cancelled = booking.status === 'cancelled';
   const bars = buildBarcodeBars(booking.id);
+  const HeadingTag = headingAs;
 
   return (
     <article
       data-tearing={animateTear ? 'true' : undefined}
       className={[
-        'ticket-perforation-mask rounded-dialog border border-border bg-panel text-ink',
+        'ticket-perforation-mask rounded-dialog border border-border text-ink',
+        cancelled ? 'border-dashed bg-surface' : 'bg-panel',
         animatePrint ? 'animate-ticket-print' : '',
         animateTear ? 'animate-ticket-tear' : '',
-        cancelled ? 'opacity-65' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -53,16 +57,16 @@ export function TicketStub({
         <div className="space-y-3 border-b border-dashed border-border p-5 sm:border-r sm:border-b-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p
-                className={`text-xs font-medium ${cancelled ? 'text-danger line-through' : 'text-moss'}`}
-              >
+              <p className={`text-xs font-medium ${cancelled ? 'text-danger' : 'text-moss'}`}>
                 {cancelled ? 'Cancelled' : 'Confirmed'}
               </p>
-              <h3
-                className={`mt-1 font-display text-2xl leading-tight font-bold text-ink ${cancelled ? 'line-through' : ''}`}
+              <HeadingTag
+                className={`mt-1 font-display text-2xl leading-tight font-bold ${
+                  cancelled ? 'text-ink-muted line-through' : 'text-ink'
+                }`}
               >
                 {booking.eventName}
-              </h3>
+              </HeadingTag>
               <p className="mt-0.5 text-sm text-ink-muted">{booking.eventVenue}</p>
             </div>
             {category ? (
@@ -92,17 +96,22 @@ export function TicketStub({
             </div>
           </div>
 
-          {cancelled && booking.cancelledAt ? (
+          {cancelled && cancelledParts ? (
             <p className="text-xs text-ink-muted">
-              Cancelled {new Date(booking.cancelledAt).toLocaleString()}
+              Cancelled {cancelledParts.dayNumber} {cancelledParts.monthHeading} ·{' '}
+              {cancelledParts.timeLabel}
             </p>
           ) : null}
         </div>
 
-        <div className="flex flex-col justify-between gap-4 bg-surface/50 p-5">
+        <div className="flex flex-col justify-between gap-4 bg-surface/60 p-5">
           <div>
             <span className="block text-xs text-ink-muted">Ticket ref</span>
-            <p className="mt-0.5 font-mono text-lg font-medium tracking-wider text-ink">
+            <p
+              className={`mt-0.5 font-mono text-lg font-medium tracking-wider ${
+                cancelled ? 'text-ink-muted' : 'text-ink'
+              }`}
+            >
               {ticketRef}
             </p>
           </div>
@@ -110,7 +119,7 @@ export function TicketStub({
           <svg
             aria-hidden="true"
             viewBox="0 0 96 28"
-            className="h-7 w-full text-ink/80"
+            className={`h-7 w-full ${cancelled ? 'text-ink/35' : 'text-ink/80'}`}
             preserveAspectRatio="none"
           >
             {bars.map((w, idx) => (

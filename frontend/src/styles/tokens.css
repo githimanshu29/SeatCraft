@@ -113,9 +113,17 @@
 
 .ticket-perforation-mask {
   mask-image:
-    radial-gradient(circle at 0 50%, transparent 8px, black 8.5px),
-    radial-gradient(circle at 100% 50%, transparent 8px, black 8.5px);
+    radial-gradient(circle at 0 50%, transparent 6px, black 6.5px),
+    radial-gradient(circle at 100% 50%, transparent 6px, black 6.5px);
   mask-composite: intersect;
+}
+
+@media (min-width: 640px) {
+  .ticket-perforation-mask {
+    mask-image:
+      radial-gradient(circle at 0 50%, transparent 8px, black 8.5px),
+      radial-gradient(circle at 100% 50%, transparent 8px, black 8.5px);
+  }
 }
 
 @keyframes ticket-tear {
@@ -124,11 +132,11 @@
     transform: translateX(0);
   }
   40% {
-    opacity: 0.72;
+    opacity: 0.78;
     transform: translateX(5px) rotate(-0.6deg);
   }
   100% {
-    opacity: 0.65;
+    opacity: 1;
     transform: translateX(0);
   }
 }

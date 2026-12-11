@@ -109,6 +109,7 @@ export function BookingsPage() {
               <li key={booking.id}>
                 <TicketStub
                   booking={booking}
+                  headingAs="h2"
                   animateTear={tearingIds.includes(booking.id)}
                   onCancelClick={booking.canCancel ? () => handleOpenCancel(booking) : undefined}
                 />

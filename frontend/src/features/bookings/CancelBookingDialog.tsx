@@ -75,7 +75,7 @@ export function CancelBookingDialog({
               <button
                 type="button"
                 disabled={isSubmitting}
-                className="rounded-control border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-ink-muted disabled:opacity-50"
+                className="rounded-control border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:border-ink-muted disabled:opacity-50"
               >
                 Keep booking
               </button>
@@ -84,7 +84,7 @@ export function CancelBookingDialog({
               type="button"
               onClick={onConfirm}
               disabled={isSubmitting}
-              className="rounded-control bg-danger px-4 py-2 text-sm font-medium text-panel disabled:opacity-50"
+              className="rounded-control bg-danger px-4 py-2.5 text-sm font-medium text-panel disabled:opacity-50"
             >
               {isSubmitting ? 'Cancelling...' : 'Cancel booking'}
             </button>
