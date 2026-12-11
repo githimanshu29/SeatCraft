@@ -46,7 +46,7 @@ Selection rationale: Option B was chosen over `Newsreader`/`Public Sans` and `Fr
 - **Book**: Modal dialog (`@radix-ui/react-dialog`, bottom sheet feel `< 640px`) with accessible stepper quantity control, live INR total, available seat count, inline conflict/validation error banner, and one primary submit CTA.
 - **My Bookings**: Perforated ticket stub list; confirmed stubs expose `"Cancel booking"` with explicit confirmation; cancelled stubs are visibly de-emphasised and say `"Cancelled"` in text.
 - **Admin**: Tabbed (`@radix-ui/react-tabs`) into Events catalogue & Add event; table on desktop (`>= 768px`), stacked rows `< 768px`; explicit delete confirmation naming the event; atomic Add seats action (`POST /api/events/:id/add-seats`).
-- **Primitives & Dev Proxy**: Accessible Radix primitives (`@radix-ui/react-dialog`, `@radix-ui/react-tabs`) + Vite dev proxy forwarding `/api` to `http://localhost:3000`.
+- **Primitives & Dev Proxy**: Accessible Radix primitives (`@radix-ui/react-dialog`, `@radix-ui/react-tabs`) + Vite dev proxy forwarding `/api` to `http://localhost:4000`.
 
 ## Icons and marks
 Single inline SVG icon module (`frontend/src/components/icons.ts`): outline style, fixed `1.5px` stroke, `20px` viewBox grid. Icons always accompany text except the dialog close button (`aria-label="Close"`). Zero icons inside coloured circles; zero emoji; password reveal uses a plain `"Show"`/`"Hide"` text button. Brand mark: `"Seatcraft"` wordmark in display type with an inline `20px` perforated-seat SVG glyph.
