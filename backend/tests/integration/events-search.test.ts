@@ -91,7 +91,7 @@ describe('GET /api/events/search — SQL filters, escaping, time rule & paginati
       .query({ category: 'theatre' })
       .set('authorization', `Bearer ${userToken}`);
     expect(empty.status).toBe(200);
-    expect(empty.body).toEqual({ data: [], page: 1, pageSize: 20, total: 0 });
+    expect(empty.body).toEqual({ data: [], page: 1, pageSize: 12, total: 0 });
 
     const paged = await request(app)
       .get('/api/events/search?page=1&pageSize=2')
