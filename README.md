@@ -41,55 +41,22 @@ cd frontend && npm ci && npm run dev
 
 ## Project Overview & Architecture
 
-Seatcraft is structured as a **modular monolith** split into two independent packages with no shared runtime workspace package:
+Seatcraft is a modular monolith split into two independent packages (`backend/` Express 5 + PostgreSQL 16 + Drizzle ORM API, `frontend/` React 19 + Vite 8 + Tailwind CSS v4 + RTK Query SPA) sharing no runtime workspace package.
 
-- **Backend (`backend/`)**: Node.js (`>= 24.0.0`), TypeScript, Express 5, PostgreSQL 16, Drizzle ORM + `drizzle-kit` migrations, Zod validation, `argon2` password hashing, HS256 Bearer JWT (`jsonwebtoken`), `helmet`, `cors`, `express-rate-limit`, and `pino` structured logging.
-- **Frontend (`frontend/`)**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@theme inline` `oklch` design tokens), Redux Toolkit + RTK Query (`seatcraftApi`), React Router, React Hook Form + Zod, `@radix-ui` accessible primitives, self-hosted Fontsource fonts (`Big Shoulders Display`, `Schibsted Grotesk`, `DM Mono`), and Phosphor Icons.
-
-### Backend Layering
-
-```text
-HTTP Request
-  -> Middleware (request-id, helmet, cors, 10kb JSON limit, rate limit, JWT auth, role guard)
-  -> Routes / Controllers (parse input with Zod, delegate to one service method, format response)
-  -> Services (orchestrate use cases, own PostgreSQL READ COMMITTED transaction boundaries)
-  -> Repositories (Drizzle ORM + guarded conditional SQL / FOR UPDATE row locks, map rows)
-  -> PostgreSQL 16 (constraints, triggers-free CHECK invariants, B-tree indexes)
-```
-
-Architectural decisions are recorded in [`docs/adr/`](docs/adr/):
-- [`ADR-0001`](docs/adr/0001-repository-layout-and-versions.md) — Two independent packages & pinned dependency versions
-- [`ADR-0002`](docs/adr/0002-jwt-bearer-auth.md) — HS256 Bearer JWT (1h expiry, no refresh tokens)
-- [`ADR-0003`](docs/adr/0003-booking-concurrency-locking.md) — Canonical `FOR UPDATE` locking + post-lock `clock_timestamp()` + conditional updates
-- [`ADR-0004`](docs/adr/0004-money-integer-minor-units.md) — Integer minor-unit money storage (`INR`)
-- [`ADR-0005`](docs/adr/0005-event-delete-policy.md) — Reject deleting events that have booking history (`409 EVENT_HAS_BOOKINGS`)
-- [`ADR-0006`](docs/adr/0006-db-role-and-admin-seed.md) — Database-verified user role per request; admin accounts created via seed script only
-- [`ADR-0007`](docs/adr/0007-no-idempotency-keys.md) — Explicit omission of idempotency keys
-- [`ADR-0008`](docs/adr/0008-closed-event-categories.md) — Closed event categories enforced in Zod and PostgreSQL `CHECK`
-- [`ADR-0009`](docs/adr/0009-search-started-events-visibility.md) — Upcoming-only default search vs explicit `dateFrom` historical queries
-- [`ADR-0010`](docs/adr/0010-session-token-storage.md) — Client session storage in `sessionStorage` + in-memory fallback, 1h JWT, and XSS trade-offs
+- **Layering**: `Middleware -> Routes/Controllers (Zod) -> Services (READ COMMITTED transactions) -> Repositories (Drizzle / FOR UPDATE SQL) -> PostgreSQL 16` (details in [`docs/01-architecture.md`](docs/01-architecture.md)).
+- **Decisions**: [`ADR-0001`](docs/adr/0001-repository-layout-and-versions.md)–[`ADR-0010`](docs/adr/0010-session-token-storage.md) cover package layout, 1h `HS256` JWTs + `sessionStorage`, `FOR UPDATE` locking, minor-unit INR money, delete policy, per-request DB roles, no idempotency keys, closed categories, and search date rules.
 
 ---
 
 ## Core Business Rules & Concurrency Design
 
-All rules from the assessment PDF and [`docs/02-business-rules.md`](docs/02-business-rules.md) are enforced both in TypeScript/Zod and directly in PostgreSQL constraints:
+Enforced in TypeScript/Zod and PostgreSQL constraints ([`docs/02-business-rules.md`](docs/02-business-rules.md)):
 
-- **Unique Event Codes (`E-BR-01`)**: Normalized to uppercase matching `^[A-Z0-9][A-Z0-9_-]{2,31}$` and backed by a `UNIQUE` index (`409 EVENT_CODE_TAKEN` on create or colliding update).
-- **Ticket Count Validation (`E-BR-02`)**: Booking `tickets` must be a safe whole number `>= 1` and `<= seatsAvailable` (`400 VALIDATION_ERROR` for `0`, negative, decimal, or overflow inputs; `409 INSUFFICIENT_SEATS` if insufficient capacity). Inventory never drops below zero (`CHECK (seats_available BETWEEN 0 AND 1000000)`).
-- **No Past-Event Bookings (`E-BR-03`)**: Events whose `starts_at <= clock_timestamp()` cannot be booked (`409 EVENT_STARTED`).
-- **Booking Price Snapshot (`E-BR-04`)**: Money is stored as integer minor units (`ticket_price_minor` / `unit_price_minor` / `total_price_minor` `bigint`) and exposed at the API as 2-decimal INR numbers via pure conversions in [`backend/src/shared/money.ts`](backend/src/shared/money.ts). Subsequent admin price edits never mutate historical booking totals.
-- **Owner-Only Single Cancellation (`E-BR-05`)**: Only the user who created a booking can cancel it (`403 FORBIDDEN` otherwise), and only before `starts_at`. Cancelling twice is rejected (`409 BOOKING_ALREADY_CANCELLED`) and seats are restored atomically once.
-- **Event Deletion Policy (`E-EVT-05`, `E-18`)**: Deleting an event with any booking history (confirmed or cancelled) returns `409 EVENT_HAS_BOOKINGS`. `PUT /api/events/:id` updates metadata only; seat counts change exclusively through bookings, cancellations, and `POST /api/events/:id/add-seats`.
-
-### Why `FOR UPDATE` + `clock_timestamp()` (Not `now()`)
-
-Under PostgreSQL `READ COMMITTED`, `now()` returns the transaction start timestamp (`BEGIN`), not wall-clock time after waiting on a row lock. If two requests enter before `starts_at` and one blocks on a row lock until after `starts_at`, `now()` would evaluate a stale pre-wait timestamp.
-
-Seatcraft resolves this across all event-scoped mutations:
-1. Locks rows in **canonical order (`events` first, then `bookings`)** using `SELECT ... FOR UPDATE`, eliminating AB-BA deadlocks across concurrent booking, cancellation, `PUT`, `add-seats`, and `DELETE` transactions.
-2. Evaluates **`clock_timestamp()` after lock acquisition** inside guarded conditional `UPDATE` statements (`WHERE ... AND starts_at > clock_timestamp() AND seats_available >= $n`).
-3. Preserves `now()` only for consistent read snapshots (`GET /api/events`, `GET /api/events/search`, `GET /api/bookings/me`).
+- **Unique Event Codes (`E-BR-01`)**: Uppercase `^[A-Z0-9][A-Z0-9_-]{2,31}$` with a `UNIQUE` index (`409 EVENT_CODE_TAKEN`).
+- **Ticket & Capacity Bounds (`E-BR-02`)**: Booking quantity is a whole integer `>= 1` and `<= seatsAvailable` (`CHECK (seats_available BETWEEN 0 AND 1000000)`).
+- **No Past-Event Bookings & Price Snapshot (`E-BR-03`, `E-BR-04`)**: Rejects `starts_at <= clock_timestamp()` (`409 EVENT_STARTED`); stores integer minor units (`unit_price_minor`, `total_price_minor`) so price edits never alter past bookings.
+- **Owner-Only Single Cancellation & Delete Guard (`E-BR-05`, `E-EVT-05`)**: Only the booking owner can cancel pre-start (`403` / `409 BOOKING_ALREADY_CANCELLED`); deleting any event with booking history returns `409 EVENT_HAS_BOOKINGS`; `PUT` updates metadata only.
+- **Deadlock-Free `FOR UPDATE` + `clock_timestamp()` ([`ADR-0003`](docs/adr/0003-booking-concurrency-locking.md))**: Mutations acquire row locks in canonical order (`events` -> `bookings`) under `READ COMMITTED`, then check `clock_timestamp()` (avoiding stale `BEGIN`-time `now()` after lock waits) inside guarded updates (`WHERE ... AND starts_at > clock_timestamp() AND seats_available >= $n`).
 
 ---
 
@@ -97,34 +64,14 @@ Seatcraft resolves this across all event-scoped mutations:
 
 ```text
 /
-  AGENTS.md                 # AI collaboration and TDD rules
-  docker-compose.yml        # PostgreSQL 16 (postgres:16-alpine) container
-  backend/
-    src/
-      app.ts                # Express app factory (testable without network port)
-      server.ts             # TCP HTTP listener + graceful SIGINT/SIGTERM drain
-      config/env.ts         # Zod runtime environment schema
-      db/                   # Pool client, Drizzle schema, SQL migrations (0000, 0001)
-      http/                 # Middleware (request-id, auth, requireRole, errors) & routes
-      modules/              # auth, events, bookings (*.schema, *.service, *.repository)
-      scripts/seed-admin.ts # Idempotent admin upsert script
-      shared/               # errors, money conversions, pino logger, pagination
-    tests/                  # unit, http (Supertest), integration (Testcontainers), security,
-                            # concurrency, and fast-check property tests
-  frontend/
-    src/
-      app/                  # Redux store, RTK Query seatcraftApi, router, route guards
-      components/           # AppShell, GlobalStatusLayer, SplitFlapCounter, SVG icons
-      features/             # auth, events, bookings, admin UI modules
-      lib/                  # types, INR formatting, API error mapper, theme state
-      styles/tokens.css     # Tailwind v4 @theme inline Matinee / House lights down tokens
-    tests/                  # Vitest + React Testing Library unit/component tests
-    e2e/                    # 8 Playwright E2E + axe-core journeys
-    scripts/seed-demo.mjs   # Optional sample Indian event catalogue seeder
-  docs/                     # ADRs, architecture, business rules, matrix, deployment guide
-  prompts/                  # Exported AI chat sessions (Antigravity, Claude, ChatGPT)
-  reports/                  # Coverage summary, k6 benchmarks, query plans, mutation notes, PNGs
-  scripts/                  # commit.sh, audit-history.mjs, scan-secrets.sh, k6/ scripts
+  AGENTS.md              # AI collaboration and TDD rules
+  docker-compose.yml     # PostgreSQL 16 (postgres:16-alpine) container
+  backend/               # Express 5 API, Drizzle migrations, Zod schemas, 6 Vitest suites
+  frontend/              # React 19 + Tailwind v4 SPA, Vitest/RTL specs, 8 Playwright E2E specs
+  docs/                  # ADRs (0001-0010), architecture, business rules, matrix, audit log
+  prompts/               # Raw AI session exports (Antigravity, Claude, ChatGPT)
+  reports/               # Test logs, coverage, StrykerJS mutation, k6 load, EXPLAIN, PNGs
+  scripts/               # commit.sh, audit-history.mjs, scan-secrets.sh, k6/ scripts
 ```
 
 ---
@@ -233,23 +180,7 @@ Defined and Zod-validated on startup in [`backend/src/config/env.ts`](backend/sr
 
 ## REST API Reference
 
-All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer <token>`. Invalid UUID path parameters and malformed bodies return `400`.
-
-### Standard Response Envelopes
-
-- **Paginated List Envelope**: `{ "data": [...], "page": 1, "pageSize": 12, "total": 15 }` (`page >= 1`, `1 <= pageSize <= 50`)
-- **Error Envelope**:
-  ```json
-  {
-    "error": {
-      "code": "INSUFFICIENT_SEATS",
-      "message": "Not enough seats available for this booking",
-      "requestId": "9f8c2a1b-..."
-    }
-  }
-  ```
-
-### Endpoints Summary
+All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer <token>`. Envelopes (`Paginated` with `pageSize=12` default and `{ error: { code, message, requestId } }`) and full schemas are documented in [`docs/01-architecture.md`](docs/01-architecture.md).
 
 | # | Method & Path | Auth / Role | Request Body / Query Params | Success | Error Codes |
 |---|---|---|---|---|---|
@@ -261,171 +192,63 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
 | 5 | `GET /api/events/search` | User / Admin | `?name&venue&category&dateFrom&dateTo&minPrice&maxPrice&page&pageSize` | `200 Paginated<Event>` | `400`, `401` |
 | 6 | `PUT /api/events/:id` | Admin | Subset (`>= 1` field of `code, name, venue, category, startsAt, ticketPrice`) | `200 Event` | `400`, `401`, `403`, `404`, `409 EVENT_CODE_TAKEN` |
 | 7 | `DELETE /api/events/:id` | Admin | — | `204 No Content` | `400`, `401`, `403`, `404`, `409 EVENT_HAS_BOOKINGS` |
-| 8 | `POST /api/events/:id/book` | User / Admin | `{ tickets }` (`>= 1` safe int) | `201 Booking` | `400`, `401`, `404`, `409 INSUFFICIENT_SEATS / EVENT_STARTED` |
+| 8 | `POST /api/events/:id/book` | User / Admin | `{ tickets }` (`>= 1` safe int) | `201 Booking` | `400`, `401`, `404`, `409`, `429` |
 | 9 | `POST /api/events/:id/add-seats` | Admin | `{ seats }` (`1..100000`) | `200 Event` | `400`, `401`, `403`, `404`, `409 SEAT_LIMIT_EXCEEDED` |
 | 10 | `GET /api/bookings/me` | User / Admin | `?page&pageSize` | `200 Paginated<Booking>` | `400`, `401` |
-| 11 | `POST /api/bookings/:id/cancel` | Booking Owner | — | `200 Booking` | `400`, `401`, `403`, `404`, `409 BOOKING_ALREADY_CANCELLED / EVENT_STARTED` |
+| 11 | `POST /api/bookings/:id/cancel` | Booking Owner | — | `200 Booking` | `400`, `401`, `403`, `404`, `409`, `429` |
 
-### Example Requests & Responses
+Example booking flow (`POST /api/events/:id/book` -> `201` -> `POST /api/bookings/:id/cancel` -> `200`):
 
-**Create an Event (`POST /api/events`, Admin JWT)**
-
-Request:
 ```json
-{
-  "code": "MUM-BRASS-01",
-  "name": "Bombay Brass Collective Night Session",
-  "venue": "Matunga Acoustic Hall",
-  "category": "concert",
-  "startsAt": "2026-12-20T14:00:00.000Z",
-  "ticketPrice": 1250,
-  "seatsAvailable": 86
-}
-```
-
-Response (`201 Created`):
-```json
-{
-  "id": "b6d8a22f-9e77-4f66-92a1-1b3a6c5d9e01",
-  "code": "MUM-BRASS-01",
-  "name": "Bombay Brass Collective Night Session",
-  "venue": "Matunga Acoustic Hall",
-  "category": "concert",
-  "startsAt": "2026-12-20T14:00:00.000Z",
-  "ticketPrice": 1250,
-  "seatsAvailable": 86,
-  "status": "open",
-  "bookable": true
-}
-```
-
-**Book Tickets (`POST /api/events/:id/book`, User JWT)**
-
-Request:
-```json
-{
-  "tickets": 2
-}
-```
-
-Response (`201 Created`):
-```json
-{
-  "id": "e4c2a19b-31c1-443a-bc2e-94c878a91d20",
-  "eventId": "b6d8a22f-9e77-4f66-92a1-1b3a6c5d9e01",
-  "eventName": "Bombay Brass Collective Night Session",
-  "eventVenue": "Matunga Acoustic Hall",
-  "eventStartsAt": "2026-12-20T14:00:00.000Z",
-  "tickets": 2,
-  "unitPrice": 1250,
-  "totalPrice": 2500,
-  "status": "confirmed",
-  "bookedAt": "2026-12-11T12:15:30.124Z",
-  "cancelledAt": null,
-  "canCancel": true
-}
-```
-
-**Cancel Booking (`POST /api/bookings/:id/cancel`, Owner JWT)**
-
-Response (`200 OK`):
-```json
-{
-  "id": "e4c2a19b-31c1-443a-bc2e-94c878a91d20",
-  "eventId": "b6d8a22f-9e77-4f66-92a1-1b3a6c5d9e01",
-  "eventName": "Bombay Brass Collective Night Session",
-  "eventVenue": "Matunga Acoustic Hall",
-  "eventStartsAt": "2026-12-20T14:00:00.000Z",
-  "tickets": 2,
-  "unitPrice": 1250,
-  "totalPrice": 2500,
-  "status": "cancelled",
-  "bookedAt": "2026-12-11T12:15:30.124Z",
-  "cancelledAt": "2026-12-11T12:20:05.841Z",
-  "canCancel": false
-}
+// Book request -> POST /api/events/<eventId>/book
+{ "tickets": 2 }
+// Book 201 response (price snapshot stored at booking time; cancel returns status="cancelled", canCancel=false)
+{ "id": "e4c2a19b-...", "tickets": 2, "unitPrice": 1250, "totalPrice": 2500, "status": "confirmed", "canCancel": true }
 ```
 
 ---
 
 ## Application Screenshots
 
-All UI views implement the **Box Office** design system (`Matinee` light and `House lights down` dark themes), verified across `320px`, `390px`, `768px`, `1024px`, and `1440px` viewports in Playwright with zero `@axe-core/playwright` violations (`reports/screenshots/`).
+Light (`Matinee`) and dark (`House lights down`) Box Office UI captures verified in Playwright across `320px`–`1440px` viewports ([`reports/screenshots/`](reports/screenshots/)):
 
-### Signed-Out Box Office Auth (`1440px` Light)
-![Seatcraft Signed-Out Auth View](reports/screenshots/signed-out-1440-light.png)
-
-### Upcoming Events Programme (`1440px` Light & Dark)
-![Seatcraft Upcoming Events Light](reports/screenshots/events-1440-light.png)
-![Seatcraft Upcoming Events Dark](reports/screenshots/events-1440-dark.png)
-
-### Search & Filter Bar Applied (`1440px` Light)
-![Seatcraft Events With Category Filter Applied](reports/screenshots/events-filters-1440-light.png)
-
-### Book Tickets Dialog with Quantity Chooser (`1440px` Light)
-![Seatcraft Book Tickets Dialog With Quantity 2](reports/screenshots/book-dialog-1440-light.png)
-
-### Mobile Schedule View (`320px` & `390px` Light)
-![Seatcraft Upcoming Events Mobile 320px](reports/screenshots/events-320-light.png)
-![Seatcraft Upcoming Events Mobile 390px](reports/screenshots/events-390-light.png)
-
-### My Bookings — Perforated Ticket Stubs (`1440px` Light)
-![Seatcraft My Bookings Ticket Stubs](reports/screenshots/bookings-1440-light.png)
-
-### Admin Console (`1440px` Light)
-![Seatcraft Admin Console](reports/screenshots/admin-1440-light.png)
+- **Signed-Out Auth (`1440px` Light)**: ![Signed-Out Auth View](reports/screenshots/signed-out-1440-light.png)
+- **Upcoming Events Programme (`1440px` Light & Dark)**: ![Upcoming Events Light](reports/screenshots/events-1440-light.png) ![Upcoming Events Dark](reports/screenshots/events-1440-dark.png)
+- **Search & Filter Bar (`1440px` Light)**: ![Events With Category Filter Applied](reports/screenshots/events-filters-1440-light.png)
+- **Book Dialog & Stepper (`1440px` Light)**: ![Book Tickets Dialog With Quantity 2](reports/screenshots/book-dialog-1440-light.png)
+- **Mobile Schedule (`320px` & `390px` Light)**: ![Upcoming Events Mobile 320px](reports/screenshots/events-320-light.png) ![Upcoming Events Mobile 390px](reports/screenshots/events-390-light.png)
+- **My Bookings & Admin Console (`1440px` Light)**: ![My Bookings Ticket Stubs](reports/screenshots/bookings-1440-light.png) ![Admin Console](reports/screenshots/admin-1440-light.png)
 
 ---
 
 ## Testing, Coverage, Query Plans & Performance
 
-### Running Verification Suites Locally
-
-Requires Docker running for Testcontainers PostgreSQL integration/security/concurrency/property suites. On Windows, invoke commands from an uppercase drive path (`E:\...`).
+Full breakdown, module coverage tables, and methodology live in [`reports/test-report.md`](reports/test-report.md). Requires Docker for Testcontainers suites.
 
 ```bash
-# Backend checks & full automated suite (45 files, 216 tests)
-cd backend
-npm run lint
-npm run format:check
-npm run typecheck
-npm run test:implemented
-npm run coverage
-
-# Frontend checks & unit/component suite (14 files, 29 tests)
-cd ../frontend
-npm run lint
-npm run format:check
-npm run typecheck
-npm test
-npm run build
-```
-
-Playwright end-to-end journeys (`frontend/e2e/`, 8 spec files covering auth, search/booking, cancellation, admin CRUD, sold-out/started states, session expiry, mobile 390px layout, and full-route `axe-core` accessibility):
-
-```bash
-# With PostgreSQL up, backend listening on :4000, and frontend dev server on :5173:
-cd frontend
-npm run test:e2e
+# Backend checks & full suite (45 files, 216 tests)
+cd backend && npm run lint && npm run format:check && npm run typecheck && npm run coverage && npm run build
+# Frontend checks, Vitest (14 files, 29 tests), and Playwright E2E (8 specs, requires running DB/servers)
+cd ../frontend && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:e2e
 ```
 
 ### Observed Verification Summary
 
-| Check | Command | Verified Result | Raw Log / Report |
+| Suite | Command | Result | Raw Log / Report |
 |---|---|---|---|
-| **Backend Unit** | `npm run test:unit` | **7 files, 95 tests passed** (`money`, Zod schemas, auth schemas, env validation, DB pool listener) | [`backend-unit.txt`](reports/test-run/backend-unit.txt) ([JUnit](reports/test-run/backend-unit.junit.xml)) |
-| **Backend HTTP Contracts** | `npm run test:http` | **12 files, 45 tests passed** (Supertest request ID, validation envelopes, IP & per-user rate limits, error logging) | [`backend-http.txt`](reports/test-run/backend-http.txt) ([JUnit](reports/test-run/backend-http.junit.xml)) |
-| **Backend Integration (PostgreSQL 16)** | `npm run test:integration` | **17 files, 57 tests passed** (Testcontainers PG migrations, constraints, auth, CRUD, booking lock-wait, cancel, `GET /bookings/me`) | [`backend-integration.txt`](reports/test-run/backend-integration.txt) ([JUnit](reports/test-run/backend-integration.junit.xml)) |
-| **Backend Security Sweep** | `npm run test:security` | **2 files, 8 tests passed** (`cors`/`helmet`, mass assignment, forged JWT `alg:none`/admin claims, `ILIKE` safety, cross-user isolation) | [`backend-security.txt`](reports/test-run/backend-security.txt) ([JUnit](reports/test-run/backend-security.junit.xml)) |
-| **Backend Concurrency Races** | `npm run test:concurrency` | **4 files, 8 tests passed** (`50x`/`30x` booking contention, `20x` cancel race, `30x` `add-seats`, `20x` code-uniqueness race, `add-seats` vs `book`, `delete` vs `book`) | [`backend-concurrency.txt`](reports/test-run/backend-concurrency.txt) ([JUnit](reports/test-run/backend-concurrency.junit.xml)) |
-| **Backend Property Invariants** | `npm run test:property` | **3 files, 3 tests passed** (`fast-check` minor-unit round-trip, SQL filter subset invariants, stateful book/cancel/add-seats `I1`–`I5` conservation in PostgreSQL) | [`backend-property.txt`](reports/test-run/backend-property.txt) ([JUnit](reports/test-run/backend-property.junit.xml)) |
-| **Backend V8 Coverage** | `npm run coverage` | **45 files, 216 tests passed**; **90.30% Stmts / 87.84% Branch / 86.92% Funcs / 92.78% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` | [`backend-coverage.txt`](reports/test-run/backend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
-| **Frontend Unit & RTL** | `npm test` | **14 files, 29 tests passed** (app shell, route guards, auth, search filters, booking dialog, ticket stubs, admin CRUD, global offline/401/404) | [`frontend.txt`](reports/test-run/frontend.txt) ([JUnit](reports/test-run/frontend.junit.xml)) |
-| **Frontend V8 Coverage** | `npx vitest run --coverage` | **14 files, 29 tests passed**; **86.45% Stmts (`734/849`) / 77.52% Branch (`590/761`) / 87.14% Funcs (`217/249`) / 89.33% Lines (`670/750`)** | [`frontend-coverage.txt`](reports/test-run/frontend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
-| **Frontend E2E + Axe Accessibility** | `npx playwright test e2e/axe-all-routes.spec.ts` | **`axe-all-routes` passed (`0` violations across `/login`, `/`, `/bookings`, `/admin`, `/404` in Light & Dark)**; `8` E2E journey specs in [`frontend/e2e/`](frontend/e2e/) (full consolidated evidence in [`test-report.md`](reports/test-report.md)) | [`e2e-axe.txt`](reports/test-run/e2e-axe.txt), [`test-report.md`](reports/test-report.md) |
-| **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
-| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-req contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
-| **Mutation Testing (StrykerJS Pure Modules)** | Linux Docker `node:24-slim` (`npm run mutation`) | **57.47% total (`57.65%` covered)** across 4 pure modules (`176` killed, `130` survived, `1` no cov); **`money.ts` `88.89%`** (`0` non-string logic leaks); **`bookings.schema.ts` `28.57%` (`0` non-string survivors)** | [`stryker-output.txt`](reports/mutation/stryker-output.txt), [`notes.md`](reports/mutation/notes.md), [`mutation.json`](reports/mutation/mutation.json) |
+| **Backend Unit** | `npm run test:unit` | `7` files, `95` passed | [`backend-unit.txt`](reports/test-run/backend-unit.txt) |
+| **Backend HTTP** | `npm run test:http` | `12` files, `45` passed | [`backend-http.txt`](reports/test-run/backend-http.txt) |
+| **Backend Integration** | `npm run test:integration` | `17` files, `57` passed | [`backend-integration.txt`](reports/test-run/backend-integration.txt) |
+| **Backend Security** | `npm run test:security` | `2` files, `8` passed | [`backend-security.txt`](reports/test-run/backend-security.txt) |
+| **Backend Concurrency** | `npm run test:concurrency` | `4` files, `8` passed | [`backend-concurrency.txt`](reports/test-run/backend-concurrency.txt) |
+| **Backend Property** | `npm run test:property` | `3` files, `3` passed | [`backend-property.txt`](reports/test-run/backend-property.txt) |
+| **Backend Coverage** | `npm run coverage` | `45` files, `216` passed; `90.30%` stmts / `92.78%` lines | [`backend-coverage.txt`](reports/test-run/backend-coverage.txt) |
+| **Frontend Unit & RTL** | `npm test` | `14` files, `29` passed | [`frontend.txt`](reports/test-run/frontend.txt) |
+| **Frontend Coverage** | `npx vitest run --coverage` | `14` files, `29` passed; `86.45%` stmts / `89.33%` lines | [`frontend-coverage.txt`](reports/test-run/frontend-coverage.txt) |
+| **Frontend E2E + Axe** | `npx playwright test e2e/axe-all-routes.spec.ts` | `0` axe violations; `8` E2E specs pass | [`e2e-axe.txt`](reports/test-run/e2e-axe.txt) |
+| **Query Plans** | `EXPLAIN ANALYZE` (`2,000` rows) | `0.264 ms`–`2.318 ms` index scan | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
+| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | `303.14` / `131.97` (`50x201,100x409`) / `294.25 req/s` | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
+| **Mutation (Pure Modules)** | `npm run mutation` (Docker Linux) | `57.47%` total (`176` killed, `130` survived); `money.ts` `88.89%` | [`stryker-output.txt`](reports/mutation/stryker-output.txt) |
 
 ---
 
