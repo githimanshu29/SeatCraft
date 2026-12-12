@@ -136,11 +136,9 @@ npm ci
 cp .env.example .env
 ```
 
-> **Note on quoting `.env` values:** `backend/.env.example` defines `ADMIN_NAME=Seatcraft Admin` (with a space). If you load `.env` with POSIX `source` / `.`, wrap `ADMIN_NAME="Seatcraft Admin"` in quotes inside `backend/.env` first, or use Node's built-in `--env-file=.env` / the PowerShell loader below.
-
 Load `.env` into your shell, apply SQL migrations, seed the dev admin account, and start the dev server:
 
-**Git Bash / macOS / Linux** *(after wrapping `ADMIN_NAME="Seatcraft Admin"` in `backend/.env`)*:
+**Git Bash / macOS / Linux**:
 
 ```bash
 set -a && source .env && set +a
@@ -154,17 +152,17 @@ npm run dev
 ```powershell
 Get-Content .env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
   $k, $v = $_ -split '=', 2
-  [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim().Trim('"'), 'Process')
+  [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim().Trim('"').Trim("'"), 'Process')
 }
 npm run db:migrate
 npm run seed:admin
 npm run dev
 ```
 
-Verify the backend is live:
+Verify the backend is live *(on Windows PowerShell use `curl.exe` instead of `curl`)*:
 
 ```bash
-curl http://localhost:4000/health
+curl -s http://localhost:4000/health
 # Expected: {"status":"ok"}
 ```
 
