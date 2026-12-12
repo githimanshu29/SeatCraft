@@ -72,7 +72,7 @@ Enforced in TypeScript/Zod and PostgreSQL constraints ([`docs/02-business-rules.
   backend/               # Express 5 API, Drizzle migrations, Zod schemas, 6 Vitest suites
   frontend/              # React 19 + Tailwind v4 SPA, Vitest/RTL specs, 8 Playwright E2E specs
   docs/                  # ADRs (0001-0010), architecture, business rules, matrix, audit log
-  prompts/               # Raw AI session exports (Antigravity, Claude, ChatGPT)
+  prompts/               # AI session exports (Antigravity, Claude, ChatGPT)
   reports/               # Test logs, coverage, StrykerJS mutation, k6 load, EXPLAIN, PNGs
   scripts/               # commit.sh, audit-history.mjs, scan-secrets.sh, k6/ scripts
 ```
@@ -283,13 +283,13 @@ I treated AI tools as pair programmers working inside strict process guardrails 
 
 - **ChatGPT**: Used in initial brainstorming, workflow pacing, repository evaluation, and final hardening prep — saved in [`prompts/chatgpt/`](prompts/chatgpt/) (`Initial_brainstorming.txt`, `brainstorming_with_chatgpt_judging_flow.txt`, `discusing_development_speed.txt`, `Repo_Evaluation_by_chatgpt.txt`, `Brainstorming_for_final_touches.txt`, `final_evals.txt`).
 - **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, UI design direction, and final evaluation/audit passes — recorded via Claude public share links (`claude.ai/share/...`) inside [`prompts/claude/`](prompts/claude/) (`final_planning.txt`, `UI_Design_Brainstorm_plan.txt`, `Final_touches.txt`, `repo_evaluation.txt`).
-- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 9 for `RED`->`GREEN`->`REFACTOR` implementation, ADRs, Playwright accessibility/E2E suites, `k6` scripts, and doc cleanup. Raw JSONL exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) cover Milestones 0–6 only: `2026-12-11_01_m0-m1.jsonl`, `2026-12-11_01_m0-m2.jsonl`, `2026-12-11_02_m3.jsonl`, `2026-12-11_03_m4.jsonl`, `2026-12-11_04_m5.jsonl`, and `2026-12-11_05_m6.jsonl` (**Milestones 7–9 sessions are not yet exported**).
+- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 9 for `RED`->`GREEN`->`REFACTOR` implementation, ADRs, Playwright accessibility/E2E suites, `k6` scripts, and doc cleanup. JSONL exports committed in [`prompts/antigravity/`](prompts/antigravity/) cover Milestones 0–9: `2026-12-11_01_m0-m1.jsonl`, `2026-12-11_01_m0-m2.jsonl`, `2026-12-11_02_m3.jsonl`, `2026-12-11_03_m4.jsonl`, `2026-12-11_04_m5.jsonl`, `2026-12-11_05_m6.jsonl`, `2026-12-13_06_m7-m9-and-hardening.jsonl` (Milestones 7–9 plus hardening and docs passes), and `2026-12-12_07_neon-db-setup.jsonl` (Neon database setup and testing). The last two are not byte-for-byte raw: the Neon connection string, password and host were redacted, and some database-URL prefixes inside quoted Gitleaks config text were masked.
 
 ### How Generated Code and Tests Were Reviewed
 
 - I kept commits strictly under human execution via [`scripts/commit.sh`](scripts/commit.sh), inspecting `git diff --staged`, reading every schema constraint, SQL lock query, and test assertion before staging.
 - For backend mutations, I enforced strict `RED` -> `GREEN` separation: test suites had to run and fail for the intended behavioural assertion (quoted in the `RED` commit message) before any production implementation was accepted, verified against real PostgreSQL 16 via Testcontainers rather than mocks.
-- Every AI-assisted commit carries the `Co-authored-by: Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>` trailer except the `12` `--no-ff` release merges, `11` committed prompt-export commits, and `2` human bootstrap commits (`25` untrailered out of `195` commits scanned across branches via [`scripts/list-untrailered-commits.sh`](scripts/list-untrailered-commits.sh)), all listed and classified in [`docs/ai-usage-log.md`](docs/ai-usage-log.md). Validated by `scripts/hooks/commit-msg`, `scripts/audit-history.mjs`, and `scripts/scan-secrets.sh`.
+- Every AI-assisted commit carries the `Co-authored-by: Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>` trailer except the `13` `--no-ff` release merges, `12` committed prompt-export commits, and `2` AI-drafted bootstrap commits committed without a trailer (`27` untrailered out of `199` commits scanned across branches via [`scripts/list-untrailered-commits.sh`](scripts/list-untrailered-commits.sh)), all listed and classified in [`docs/ai-usage-log.md`](docs/ai-usage-log.md). Validated by `scripts/hooks/commit-msg`, `scripts/audit-history.mjs`, and `scripts/scan-secrets.sh`.
 
 ### Concrete Bugs and Rejected AI Suggestions Caught Along the Way
 

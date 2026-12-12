@@ -8,7 +8,7 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] Red-Green-Refactor visible: audit shows RED before GREEN for every backend behaviour; RED commits quote real failures (`docs/tdd-evidence/` + commit history).
 - [x] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; untrailered merges, prompt exports, and bootstrap commits are disclosed in `docs/ai-usage-log.md`.
 - [x] README has a detailed section titled exactly `My AI Usage`: tools, how each was used, review of generated code, wrong suggestions handled, TDD kept under control, benefits/limits, reflection (`README.md`).
-- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(M0–M6 Antigravity, ChatGPT, and Claude share links committed; Milestones 7–9 & final docs-pass Antigravity exports not yet exported.)*
+- [x] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT), with credentials redacted per PDF policy (`m0-m1`..`2026-12-13_06_m7-m9-and-hardening.jsonl` & `2026-12-12_07_neon-db-setup.jsonl` in `prompts/antigravity/`, plus `prompts/chatgpt/` and `prompts/claude/`).
 - [x] Test report present (`reports/test-report.md`) with real results (`reports/test-run/*`).
 - [x] README: project explanation, backend setup, frontend setup, screenshots of the final app (`README.md`, `reports/screenshots/`).
 - [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay. *(Human executes on final `main` tip.)*
@@ -28,7 +28,7 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] `k6`: `smoke`, `booking-contention`, and `ramp` recorded with environment, `med`/`p90`/`p95`, throughput, errors (`reports/perf/k6-benchmark.md`).
 - [x] `EXPLAIN` evidence saved for events list & search (`reports/query-plans/m4-events-search.md`); `bookings_user_booked_at_idx` declared in `schema.ts` and covered by `bookings-me.test.ts` `O(1)` query-count test.
 - [x] Browser console clean; no failed requests (`trackPageErrors` in Playwright); screenshots at `320`/`390`/`768`/`1024`/`1440` captured in `reports/screenshots/`.
-- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(Gitleaks git scan passed `0` leaks on `5f097a4` in CI `#97`/`#98`; re-verify after final `prompts/` commit)*; `.env.example` present; demo admin documented as dev-only.
+- [x] No secrets in working tree or git history (`gitleaks git` passed `0` leaks across `185` scanned commits on `695076f`, `--redact`); `.env.example` present; demo admin documented as dev-only. *(Re-verify if new prompt commits are added later.)*
 
 ## Documentation
 - [x] `ADR-0001`..`0010` present with all seven sections (`docs/adr/`).

@@ -121,7 +121,7 @@ Append one entry per working session. Be specific and true: include what the AI 
   - `BookingsPage.test.tsx` (`P9`) inspected `String(c[0])` on a Fetch `Request` object (`"[object Request]"`); fixed with human approval to `c[0] instanceof Request ? c[0].url : String(c[0])`.
   - Initial `TicketStub` applied whole-card `opacity-65`, dropping dark-mode cancelled stub contrast to `4.2:1` in `axe-core`, used `h3` directly below `h1`, and omitted `<main>` landmarks on `NotFoundView`/`RouteErrorBoundary`; also `AdminPage` `320px` cards squeezed titles beside 3 buttons and `/events` routed to 404 until fixed in `P9 style` & `P11`.
   - First run of `run all E2E` (`task-3005`) hit `429 RATE_LIMITED` against live `AUTH_RATE_LIMIT_MAX=10` when 8 specs opened 14 auth calls in < 60s; cached repeated admin/shared E2E logins in `e2e/helpers.ts` (`<= 8` auth calls total, all 8 specs passed in `30.3s`).
-- Export file in prompts/: Not yet exported (Milestone 7 Antigravity session not yet added to `prompts/antigravity/`)
+- Export file in prompts/: `prompts/antigravity/2026-12-13_06_m7-m9-and-hardening.jsonl` (combined Milestones 7–9 and hardening session; Neon connection string and some database-URL prefixes redacted)
 - Commits (SHAs or subjects): `4d8c70a`, `6587159`, `9272f85`/`8903746` (`P1`), `8f6a05f`/`074e0b9` (`P2`), `4a17028`/`d958d14` (`P3`), `d292b95`/`2033e37`/`af6c666`/`c7f51ad` (`P4`), `5350faa`/`e4edccb`/`787831c` (`P5`), `88c587a`/`ebb7fd8`/`44464d2`/`b419de6` (`P6`), `901e496`/`5c73e51` (`P7`), `eadb6c2`/`0a25c16` (`P8`), `478e66c`/`52154f7`/`c53c64a` (`P9`), `5d0ed71`/`8ffb0b7` (`P10.1`), `27cf48c`/`a9347e8` (`P10.2`), `7727a24`/`7382686` (`P10.3`), `8a83ba2`/`d82c13d`/`25b5fd7` (`P11`), `44a7c0e`, `1856655`, `f134101`, `35deee8`, `01103cd`, `988d914`, `b86cb32`, `356fbf7` (`P12.1`–`P12.8`), `1a0a68c`, `93b5004`, `d737114` (M7 exit).
 
 ### 2026-12-12 08 Google Antigravity (Gemini 4 Hydrogen)
@@ -136,14 +136,16 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Committed `M8.1` (`ded3426`) and `M8.2` (`6cf68d3`).
 - Wrong or rejected suggestions (with what was wrong):
   - Installed `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` to run mutation testing on Windows against `vitest 5.1.2`; `threads` failed on `process.chdir()` and `forks` hung past 360s even with `vitest.stryker.config.ts` and single-file `money.ts`. Uninstalled Stryker packages cleanly, removed `.stryker-tmp/` and temporary Stryker configs, and recorded the factual verdict + operator proof table in `reports/mutation/notes.md`.
-- Export file in prompts/: Not yet exported (Milestone 8 Antigravity session not yet added to `prompts/antigravity/`)
+- Export file in prompts/: `prompts/antigravity/2026-12-13_06_m7-m9-and-hardening.jsonl` (same combined session as Milestones 7 and 9; redacted as noted there)
 - Commits (SHAs or subjects): `ded3426` (`M8.1` security sweep), `6cf68d3` (`M8.2` coverage thresholds & report), plus `M8.3`/`M8.4`/M8 Exit docs proposed below.
 
 ## Commits without an AI trailer
 
-Output of `./scripts/list-untrailered-commits.sh` (run against `--all`, 25 / 195 commits):
+Output of `./scripts/list-untrailered-commits.sh` (run against `--all`, 27 / 199 commits):
 
 ```text
+695076f | 2026-12-13T03:57:05+05:30 | commit | docs(prompts): export Antigravity M7-M9, hardening and Neon logs
+bbbbf69 | 2026-12-13T02:28:49+05:30 | merge  | chore(release): merge live deployment URLs and final docs into main
 abb408d | 2026-12-13T02:24:02+05:30 | commit | docs(prompts): add evaluation chats and label claude share links
 cb4d358 | 2026-12-13T00:53:52+05:30 | merge  | chore(release): merge vercel deployment config into main
 c81194a | 2026-12-12T22:58:30+05:30 | merge  | chore(release): merge milestone 9 hardening into main
@@ -175,6 +177,8 @@ a82e248 | 2026-12-11T08:19:37+05:30 | commit | docs(prompts): add ChatGPT discus
 
 | SHA | Date | Classification | Notes |
 |---|---|---|---|
+| `695076f` | `2026-12-13T03:57:05+05:30` | `prompt export` | Antigravity M7–M9/hardening (`2026-12-13_06_m7-m9-and-hardening.jsonl`) and Neon (`2026-12-12_07_neon-db-setup.jsonl`) exports into `prompts/antigravity/` (with credentials redacted) |
+| `bbbbf69` | `2026-12-13T02:28:49+05:30` | `merge` | Human `--no-ff` merge of live deployment URLs and final docs into `main` |
 | `abb408d` | `2026-12-13T02:24:02+05:30` | `prompt export` | Added ChatGPT/Claude final evaluation exports and updated Claude share-link labels in `prompts/` |
 | `cb4d358` | `2026-12-13T00:53:52+05:30` | `merge` | Human `--no-ff` merge of Vercel deployment wiring into `main` |
 | `c81194a` | `2026-12-12T22:58:30+05:30` | `merge` | Human `--no-ff` milestone 9 hardening & docs pass merge into `main` |
