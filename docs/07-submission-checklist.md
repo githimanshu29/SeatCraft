@@ -3,40 +3,40 @@
 Tick only with evidence (command output, file path, commit SHA). Any unchecked item in "Gate" blocks `v1.0.0`.
 
 ## Gate: non-negotiable (from the PDF)
-- [ ] New repository; first commit dated after the assessment was received (date: ______). `node scripts/audit-history.mjs --received-on <YYYY-MM-DD> --strict` confirms author and committer metadata.
-- [ ] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository. All code reviewed and understood.
-- [ ] Red-Green-Refactor visible: audit shows RED before GREEN for every backend behaviour; RED commits quote real failures.
-- [ ] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; commits without a trailer were truly human-only.
-- [ ] README has a detailed section titled exactly `My AI Usage`: tools, how each was used, review of generated code, wrong suggestions handled, TDD kept under control, benefits/limits, reflection.
-- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named.
-- [ ] Test report present (`reports/test-report.md`) with real results.
-- [ ] README: project explanation, backend setup, frontend setup, screenshots of the final app.
-- [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay.
+- [ ] New repository; first commit dated after the assessment was received (date: ______). `node scripts/audit-history.mjs --received-on <YYYY-MM-DD> --strict` confirms author and committer metadata. *(Human confirms receipt date in T12.)*
+- [ ] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository. All code reviewed and understood. *(Human confirms in T12.)*
+- [x] Red-Green-Refactor visible: audit shows RED before GREEN for every backend behaviour; RED commits quote real failures (`docs/tdd-evidence/` + commit history).
+- [ ] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; commits without a trailer disclosed in `docs/ai-usage-log.md` (`0850ca0` and `537e151` pending `[I WILL CONFIRM]` in T12).
+- [x] README has a detailed section titled exactly `My AI Usage`: tools, how each was used, review of generated code, wrong suggestions handled, TDD kept under control, benefits/limits, reflection (`README.md`).
+- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(Milestones 7–9 Antigravity & Claude exports pending human export in T12.)*
+- [x] Test report present (`reports/test-report.md`) with real results (`reports/test-run/*`).
+- [x] README: project explanation, backend setup, frontend setup, screenshots of the final app (`README.md`, `reports/screenshots/`).
+- [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay. *(Human executes in T12.)*
 
 ## Functional (PDF requirements)
-- [ ] All 11 endpoints exist with the exact routes; behaviour matches `docs/02-business-rules.md`.
-- [ ] Register/login; JWT protects routes; admin-only routes reject users.
-- [ ] Business rules E-BR-01..05 each have RED/GREEN evidence and concurrency evidence where relevant.
-- [ ] Frontend: auth forms, upcoming list, search/filter, Book with quantity (disabled when sold out/started), My Bookings with Cancel, admin add/update/delete/add-seats.
-- [ ] PostgreSQL is a real database in dev, test, CI. No in-memory DB.
+- [x] All 11 endpoints exist with the exact routes; behaviour matches `docs/02-business-rules.md`.
+- [x] Register/login; JWT protects routes; admin-only routes reject users (`tests/integration/*`, `tests/security/*`).
+- [x] Business rules E-BR-01..05 each have RED/GREEN evidence and concurrency evidence where relevant.
+- [x] Frontend: auth forms, upcoming list, search/filter, Book with quantity (disabled when sold out/started), My Bookings with Cancel, admin add/update/delete/add-seats (`frontend/tests/*`, `frontend/e2e/*`).
+- [x] PostgreSQL is a real database in dev, test, CI. No in-memory DB (`docker-compose.yml`, Testcontainers, `.github/workflows/ci.yml`).
 
 ## Quality
-- [ ] Backend: lint, typecheck, unit, integration, concurrency, property all pass on a clean clone.
-- [ ] Frontend: lint, typecheck, component tests, build, Playwright journeys pass; axe has no unresolved violations.
-- [ ] Coverage numbers recorded (backend `modules/*` >= 90% lines is a sensible target; report real numbers).
-- [ ] Mutation report for booking/cancellation/money/auth with survivor notes.
-- [ ] k6: smoke + contention + ramp recorded with environment, p50/p95/p99, throughput, errors. Nothing invented.
-- [ ] `EXPLAIN` evidence saved for list, search, my-bookings.
-- [ ] Browser console clean; no failed requests; screenshots at 390/768/1024/1440 reviewed by a human.
-- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted); `.env.example` present; demo admin documented as dev-only.
+- [x] Backend: lint, typecheck, unit, integration, concurrency, property all pass (`45` files, `216` tests, `reports/test-run/backend-*.txt`). *(Clean-clone final verification happens on CI / T12 push.)*
+- [x] Frontend: lint, typecheck, component tests (`14` files, `29` tests), build, and live `axe-all-routes` pass (`reports/test-run/frontend.txt`, `reports/test-run/e2e-axe.txt`); `frontend-e2e` job wired in `.github/workflows/ci.yml`.
+- [x] Coverage numbers recorded (`reports/coverage-summary.md`: backend `90.30%` stmts / `92.78%` lines; frontend `86.45%` stmts / `89.33%` lines).
+- [x] Mutation report for 4 pure modules (`money.ts`, `bookings.schema.ts`, `events.schema.ts`, `auth.schema.ts`) with survivor notes and DB/HTTP review mapping (`reports/mutation/notes.md`, `mutation.json`, `index.html`).
+- [x] `k6`: `smoke`, `booking-contention`, and `ramp` recorded with environment, `med`/`p90`/`p95`, throughput, errors (`reports/perf/k6-benchmark.md`).
+- [x] `EXPLAIN` evidence saved for events list & search (`reports/query-plans/m4-events-search.md`); `bookings_user_booked_at_idx` declared in `schema.ts` and covered by `bookings-me.test.ts` `O(1)` query-count test.
+- [x] Browser console clean; no failed requests (`trackPageErrors` in Playwright); screenshots at `320`/`390`/`768`/`1024`/`1440` captured in `reports/screenshots/`.
+- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(re-verify in T12 after final commits)*; `.env.example` present; demo admin documented as dev-only.
 
 ## Documentation
-- [ ] ADR-0001..0010 present with all seven sections.
-- [ ] Requirements matrix statuses updated with evidence.
-- [ ] API table in README with real example requests/responses.
-- [ ] Environment variables documented; Docker Compose brings up DB (and optionally the stack).
-- [ ] Optional: deployed link tested from a fresh browser profile.
+- [x] `ADR-0001`..`0010` present with all seven sections (`docs/adr/`).
+- [x] Requirements matrix statuses updated with evidence (`docs/00-requirements-matrix.md`).
+- [x] API table in README with real example requests/responses (`README.md`).
+- [x] Environment variables documented; Docker Compose brings up DB (`README.md`, `docs/deployment-guide.md`, `backend/.env.example`).
+- [ ] Optional: deployed link tested from a fresh browser profile *(skipped / not deployed; Render + Vercel guide in `docs/deployment-guide.md`)*.
 
 ## Interview readiness
-- [ ] `docs/interview-notes.md` written in your own words.
+- [ ] `docs/interview-notes.md` written in your own words. *(Human writes in T12.)*
 - [ ] You can explain the booking transaction, cancellation race, money handling, JWT choices, and one RED/GREEN pair without notes.

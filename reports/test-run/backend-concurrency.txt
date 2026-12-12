@@ -1,4 +1,4 @@
-Date: 2026-12-12T09:05:43Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npm run test:concurrency -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-concurrency.junit.xml
+Date: 2026-12-12T10:43:27Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e728549b2962677f55 | Cmd: npm run test:concurrency -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-concurrency.junit.xml
 
 
 > seatcraft-backend@0.1.0 test:concurrency
@@ -7,25 +7,24 @@ Date: 2026-12-12T09:05:43Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec9
 
  RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
 
- ✓ tests/concurrency/bookings-race.test.ts (3 tests) 2597ms
+ ✓ tests/concurrency/bookings-race.test.ts (3 tests) 2039ms
    ✓ POST /api/events/:id/book — concurrency & contention races (B-09, B-10, EV-11) (3)
-     ✓ allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04) 826ms
-     ✓ allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05) 504ms
-     ✓ preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11) 606ms
- ✓ tests/concurrency/bookings-cancel-race.test.ts (3 tests) 7556ms
+     ✓ allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04) 735ms
+     ✓ allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05) 477ms
+     ✓ preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11) 519ms
+ ✓ tests/concurrency/bookings-cancel-race.test.ts (3 tests) 1415ms
    ✓ POST /api/bookings/:id/cancel & delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) (3)
-     ✓ restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5) 1056ms
-     ✓ conserves I1/I2 during simultaneous cancels and parallel re-bookings (CN-09, E3) 734ms
- ✓ tests/concurrency/events-add-seats-race.test.ts (1 test) 1170ms
+     ✓ restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5) 605ms
+ ✓ tests/concurrency/events-add-seats-race.test.ts (1 test) 911ms
    ✓ POST /api/events/:id/add-seats — atomic increment race (E-15) (1)
-     ✓ applies 30 parallel add-seats(+1) atomically without lost updates (10 -> 40) 594ms
- ✓ tests/concurrency/events-create-race.test.ts (1 test) 1032ms
+     ✓ applies 30 parallel add-seats(+1) atomically without lost updates (10 -> 40) 621ms
+ ✓ tests/concurrency/events-create-race.test.ts (1 test) 730ms
    ✓ POST /api/events — code uniqueness concurrency race (E-07, EV-06) (1)
-     ✓ handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500) 496ms
+     ✓ handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500) 466ms
 
  Test Files  4 passed (4)
       Tests  8 passed (8)
-   Start at  14:35:46
-   Duration  42.12s (import 53%, tests 38%, transform 9%)
+   Start at  16:13:30
+   Duration  25.76s (import 71%, tests 27%, transform 2%)
 
 JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/backend-concurrency.junit.xml

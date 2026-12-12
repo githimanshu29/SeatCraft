@@ -1,89 +1,89 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="29" failures="0" errors="0" time="12.472068">
-    <testsuite name="tests/AdminAddSeats.test.tsx" timestamp="2026-12-12T09:01:25.073Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.8271789">
-        <testcase classname="tests/AdminAddSeats.test.tsx" name="AdminPage add seats &gt; shows current and projected seats before confirming, validates input, and updates split-flap after POST" time="0.824585">
+<testsuites name="vitest tests" tests="29" failures="0" errors="0" time="12.1115735">
+    <testsuite name="tests/AdminAddSeats.test.tsx" timestamp="2026-12-12T10:47:50.886Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.8728318">
+        <testcase classname="tests/AdminAddSeats.test.tsx" name="AdminPage add seats &gt; shows current and projected seats before confirming, validates input, and updates split-flap after POST" time="0.8675298">
         </testcase>
     </testsuite>
-    <testsuite name="tests/AdminDeleteEvent.test.tsx" timestamp="2026-12-12T09:01:25.079Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.910953">
-        <testcase classname="tests/AdminDeleteEvent.test.tsx" name="AdminPage delete event &gt; requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete" time="0.9082941">
+    <testsuite name="tests/AdminDeleteEvent.test.tsx" timestamp="2026-12-12T10:47:50.891Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.7967941">
+        <testcase classname="tests/AdminDeleteEvent.test.tsx" name="AdminPage delete event &gt; requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete" time="0.7943203">
         </testcase>
     </testsuite>
-    <testsuite name="tests/AdminEventsAddEdit.test.tsx" timestamp="2026-12-12T09:01:25.080Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="2.2739243">
-        <testcase classname="tests/AdminEventsAddEdit.test.tsx" name="AdminPage add and edit event &gt; prefills Edit dialog from Events tab and sends only changed fields on PUT" time="0.9586592">
+    <testsuite name="tests/AdminEventsAddEdit.test.tsx" timestamp="2026-12-12T10:47:50.892Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="2.2409214">
+        <testcase classname="tests/AdminEventsAddEdit.test.tsx" name="AdminPage add and edit event &gt; prefills Edit dialog from Events tab and sends only changed fields on PUT" time="0.8687233">
         </testcase>
-        <testcase classname="tests/AdminEventsAddEdit.test.tsx" name="AdminPage add and edit event &gt; validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN" time="1.3094403">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/App.test.tsx" timestamp="2026-12-12T09:01:25.081Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.2009371">
-        <testcase classname="tests/App.test.tsx" name="App root smoke &gt; renders the Seatcraft wordmark" time="0.1982616">
+        <testcase classname="tests/AdminEventsAddEdit.test.tsx" name="AdminPage add and edit event &gt; validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN" time="1.3689325">
         </testcase>
     </testsuite>
-    <testsuite name="tests/AppShellAndGuards.test.tsx" timestamp="2026-12-12T09:01:25.082Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.627563">
-        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; redirects signed-out users from protected routes to SignedOutPage" time="0.1918004">
-        </testcase>
-        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; hides Admin nav, blocks /admin for user role, toggles theme, and signs out" time="1.0573048">
-        </testcase>
-        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; denies /admin for regular user and allows /admin + Admin nav for admin role" time="0.3731255">
+    <testsuite name="tests/App.test.tsx" timestamp="2026-12-12T10:47:50.893Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.2216161">
+        <testcase classname="tests/App.test.tsx" name="App root smoke &gt; renders the Seatcraft wordmark" time="0.2185548">
         </testcase>
     </testsuite>
-    <testsuite name="tests/BookDialog.test.tsx" timestamp="2026-12-12T09:01:25.084Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.1777862">
-        <testcase classname="tests/BookDialog.test.tsx" name="BookEventDialog and printed TicketStub &gt; opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref" time="0.6667531">
+    <testsuite name="tests/AppShellAndGuards.test.tsx" timestamp="2026-12-12T10:47:50.894Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.4084615">
+        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; redirects signed-out users from protected routes to SignedOutPage" time="0.1939389">
         </testcase>
-        <testcase classname="tests/BookDialog.test.tsx" name="BookEventDialog and printed TicketStub &gt; refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED" time="0.5083338">
+        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; hides Admin nav, blocks /admin for user role, toggles theme, and signs out" time="0.8408708">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/BookingsPage.test.tsx" timestamp="2026-12-12T09:01:25.085Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.7762145">
-        <testcase classname="tests/BookingsPage.test.tsx" name="BookingsPage &gt; shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm" time="0.7021705">
-        </testcase>
-        <testcase classname="tests/BookingsPage.test.tsx" name="BookingsPage &gt; shows error with retry and empty state inviting user to browse events" time="0.0711114">
+        <testcase classname="tests/AppShellAndGuards.test.tsx" name="AppShell and route guards &gt; denies /admin for regular user and allows /admin + Admin nav for admin role" time="0.3710708">
         </testcase>
     </testsuite>
-    <testsuite name="tests/EventsPage.test.tsx" timestamp="2026-12-12T09:01:25.086Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.745148">
-        <testcase classname="tests/EventsPage.test.tsx" name="EventsPage programme &gt; shows skeleton while loading, renders month groups, INR prices, seat states, and Show more" time="0.6210471">
+    <testsuite name="tests/BookDialog.test.tsx" timestamp="2026-12-12T10:47:50.895Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.1833715">
+        <testcase classname="tests/BookDialog.test.tsx" name="BookEventDialog and printed TicketStub &gt; opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref" time="0.6509169">
         </testcase>
-        <testcase classname="tests/EventsPage.test.tsx" name="EventsPage programme &gt; renders empty state and error state with working Try again retry" time="0.121244">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/EventsSearchFilters.test.tsx" timestamp="2026-12-12T09:01:25.087Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.2587755">
-        <testcase classname="tests/EventsSearchFilters.test.tsx" name="EventsPage search and filters &gt; hydrates URL filters into /api/events/search and supports Past events + Clear filters" time="0.5848295">
-        </testcase>
-        <testcase classname="tests/EventsSearchFilters.test.tsx" name="EventsPage search and filters &gt; debounces text filters, syncs URL query string, and blocks invalid minPrice &gt; maxPrice" time="0.667721">
+        <testcase classname="tests/BookDialog.test.tsx" name="BookEventDialog and printed TicketStub &gt; refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED" time="0.5294234">
         </testcase>
     </testsuite>
-    <testsuite name="tests/GlobalStates.test.tsx" timestamp="2026-12-12T09:01:25.088Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.9895593">
-        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; shows offline banner on network drop and removes it when back online" time="0.6169075">
+    <testsuite name="tests/BookingsPage.test.tsx" timestamp="2026-12-12T10:47:50.896Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.8650207">
+        <testcase classname="tests/BookingsPage.test.tsx" name="BookingsPage &gt; shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm" time="0.7597509">
         </testcase>
-        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; opens session-expired dialog when an API call returns 401 and supports dismiss" time="0.2324653">
-        </testcase>
-        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; routes /events to programme, unknown paths to 404 copy, and thrown errors to ErrorBoundary" time="0.1361945">
+        <testcase classname="tests/BookingsPage.test.tsx" name="BookingsPage &gt; shows error with retry and empty state inviting user to browse events" time="0.1020782">
         </testcase>
     </testsuite>
-    <testsuite name="tests/SignedOutPage.test.tsx" timestamp="2026-12-12T09:01:25.089Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.6015997">
-        <testcase classname="tests/SignedOutPage.test.tsx" name="SignedOutPage &gt; supports keyboard tab switch, autocomplete attrs, and password Show/Hide toggle" time="0.3633118">
+    <testsuite name="tests/EventsPage.test.tsx" timestamp="2026-12-12T10:47:50.898Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.7140804">
+        <testcase classname="tests/EventsPage.test.tsx" name="EventsPage programme &gt; shows skeleton while loading, renders month groups, INR prices, seat states, and Show more" time="0.5916156">
         </testcase>
-        <testcase classname="tests/SignedOutPage.test.tsx" name="SignedOutPage &gt; validates client fields and maps server details[], 429 wait, and pending state" time="1.2351565">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/apiErrors.test.ts" timestamp="2026-12-12T09:01:25.090Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0092077">
-        <testcase classname="tests/apiErrors.test.ts" name="mapApiError &gt; maps validation details[] to fieldErrors and hides requestId on 4xx" time="0.0053435">
-        </testcase>
-        <testcase classname="tests/apiErrors.test.ts" name="mapApiError &gt; exposes requestId on 5xx and maps FETCH_ERROR network failures" time="0.0008659">
+        <testcase classname="tests/EventsPage.test.tsx" name="EventsPage programme &gt; renders empty state and error state with working Try again retry" time="0.119726">
         </testcase>
     </testsuite>
-    <testsuite name="tests/authSession.test.ts" timestamp="2026-12-12T09:01:25.091Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0489871">
-        <testcase classname="tests/authSession.test.ts" name="auth session and RTK Query 401 handling &gt; stores session in sessionStorage and memory fallback, then clears cleanly" time="0.0084756">
+    <testsuite name="tests/EventsSearchFilters.test.tsx" timestamp="2026-12-12T10:47:50.899Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.0638192">
+        <testcase classname="tests/EventsSearchFilters.test.tsx" name="EventsPage search and filters &gt; hydrates URL filters into /api/events/search and supports Past events + Clear filters" time="0.4230036">
         </testcase>
-        <testcase classname="tests/authSession.test.ts" name="auth session and RTK Query 401 handling &gt; attaches Bearer token and marks sessionExpired on protected 401 only" time="0.0372226">
+        <testcase classname="tests/EventsSearchFilters.test.tsx" name="EventsPage search and filters &gt; debounces text filters, syncs URL query string, and blocks invalid minPrice &gt; maxPrice" time="0.6381629">
         </testcase>
     </testsuite>
-    <testsuite name="tests/eventPlate.test.ts" timestamp="2026-12-12T09:01:25.092Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.0242337">
-        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; is deterministic for identical (code, category) inputs" time="0.0058134">
+    <testsuite name="tests/GlobalStates.test.tsx" timestamp="2026-12-12T10:47:50.900Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.9379578">
+        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; shows offline banner on network drop and removes it when back online" time="0.5283724">
         </testcase>
-        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; produces valid flat SVG within two inks and no gradients, blur, or filters" time="0.0129904">
+        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; opens session-expired dialog when an API call returns 401 and supports dismiss" time="0.2777888">
         </testcase>
-        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; varies geometry deterministically across different event codes in the same category" time="0.0008434">
+        <testcase classname="tests/GlobalStates.test.tsx" name="Global states and route recovery &gt; routes /events to programme, unknown paths to 404 copy, and thrown errors to ErrorBoundary" time="0.1287081">
         </testcase>
-        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; maps each category to its distinct motif family" time="0.0016008">
+    </testsuite>
+    <testsuite name="tests/SignedOutPage.test.tsx" timestamp="2026-12-12T10:47:50.901Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="1.7224796">
+        <testcase classname="tests/SignedOutPage.test.tsx" name="SignedOutPage &gt; supports keyboard tab switch, autocomplete attrs, and password Show/Hide toggle" time="0.4432687">
+        </testcase>
+        <testcase classname="tests/SignedOutPage.test.tsx" name="SignedOutPage &gt; validates client fields and maps server details[], 429 wait, and pending state" time="1.2761381">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/apiErrors.test.ts" timestamp="2026-12-12T10:47:50.902Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0071897">
+        <testcase classname="tests/apiErrors.test.ts" name="mapApiError &gt; maps validation details[] to fieldErrors and hides requestId on 4xx" time="0.0040279">
+        </testcase>
+        <testcase classname="tests/apiErrors.test.ts" name="mapApiError &gt; exposes requestId on 5xx and maps FETCH_ERROR network failures" time="0.0006962">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/authSession.test.ts" timestamp="2026-12-12T10:47:50.903Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0483398">
+        <testcase classname="tests/authSession.test.ts" name="auth session and RTK Query 401 handling &gt; stores session in sessionStorage and memory fallback, then clears cleanly" time="0.0073457">
+        </testcase>
+        <testcase classname="tests/authSession.test.ts" name="auth session and RTK Query 401 handling &gt; attaches Bearer token and marks sessionExpired on protected 401 only" time="0.0382026">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/eventPlate.test.ts" timestamp="2026-12-12T10:47:50.904Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.0286899">
+        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; is deterministic for identical (code, category) inputs" time="0.0061168">
+        </testcase>
+        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; produces valid flat SVG within two inks and no gradients, blur, or filters" time="0.0161257">
+        </testcase>
+        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; varies geometry deterministically across different event codes in the same category" time="0.0009205">
+        </testcase>
+        <testcase classname="tests/eventPlate.test.ts" name="generateEventPlate &gt; maps each category to its distinct motif family" time="0.0020823">
         </testcase>
     </testsuite>
 </testsuites>

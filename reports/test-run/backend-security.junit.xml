@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="2.9695369">
-    <testsuite name="tests/security/api-security-sweep.test.ts" timestamp="2026-12-12T09:05:41.511Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="2.8588687">
-        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12)" time="0.7392252">
+<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="1.4540218">
+    <testsuite name="tests/security/api-security-sweep.test.ts" timestamp="2026-12-12T10:43:27.300Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="1.3951546">
+        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12)" time="0.3746695">
         </testcase>
-        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; rejects oversized bodies, malformed JSON, and oversized passwords (AU-04, AU-15)" time="0.1214634">
+        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; rejects oversized bodies, malformed JSON, and oversized passwords (AU-04, AU-15)" time="0.0399837">
         </testcase>
-        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; rejects forged/alg-none/wrong-secret JWTs with 401 and forged role claims with 403 (AU-10, AU-12, EV-01)" time="0.4432224">
+        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; rejects forged/alg-none/wrong-secret JWTs with 401 and forged role claims with 403 (AU-10, AU-12, EV-01)" time="0.2270873">
         </testcase>
-        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02)" time="0.8668438">
+        <testcase classname="tests/security/api-security-sweep.test.ts" name="API security sweep against live PostgreSQL (M8.1 HARDEN) &gt; prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02)" time="0.399483">
         </testcase>
     </testsuite>
-    <testsuite name="tests/security/cors-helmet.test.ts" timestamp="2026-12-12T09:05:41.528Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.1106682">
-        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; sets Helmet security headers without breaking cross-origin API reads" time="0.0688654">
+    <testsuite name="tests/security/cors-helmet.test.ts" timestamp="2026-12-12T10:43:27.310Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.0588672">
+        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; sets Helmet security headers without breaking cross-origin API reads" time="0.0323704">
         </testcase>
-        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; allows configured frontend origin and omits wildcard/disallowed origins" time="0.0240635">
+        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; allows configured frontend origin and omits wildcard/disallowed origins" time="0.0125073">
         </testcase>
-        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; handles OPTIONS preflight for allowed origin with explicit methods and Authorization header" time="0.0065559">
+        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; handles OPTIONS preflight for allowed origin with explicit methods and Authorization header" time="0.0043449">
         </testcase>
-        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; does not treat CORS as an auth bypass on protected event routes" time="0.0079324">
+        <testcase classname="tests/security/cors-helmet.test.ts" name="Security middleware — CORS &amp; Helmet (C-10) &gt; does not treat CORS as an auth bypass on protected event routes" time="0.0071056">
         </testcase>
     </testsuite>
 </testsuites>

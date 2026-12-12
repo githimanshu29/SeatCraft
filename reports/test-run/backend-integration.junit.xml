@@ -1,151 +1,151 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="57" failures="0" errors="0" time="23.4749051">
-    <testsuite name="tests/integration/auth-login.test.ts" timestamp="2026-12-12T09:05:03.928Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.5989441">
-        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; returns 400 VALIDATION_ERROR on malformed login payload" time="0.2480519">
+<testsuites name="vitest tests" tests="57" failures="0" errors="0" time="15.4080059">
+    <testsuite name="tests/integration/auth-login.test.ts" timestamp="2026-12-12T10:43:11.499Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.7497963">
+        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; returns 400 VALIDATION_ERROR on malformed login payload" time="0.1634402">
         </testcase>
-        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; logs in case-insensitively and returns 200 user + HS256 JWT with sub and ~1h exp (A-08, A-09)" time="0.2460297">
+        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; logs in case-insensitively and returns 200 user + HS256 JWT with sub and ~1h exp (A-08, A-09)" time="0.1386655">
         </testcase>
-        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; returns identical 401 INVALID_CREDENTIALS and executes dummy verify for unknown email (A-07)" time="0.4150314">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/auth-middleware.test.ts" timestamp="2026-12-12T09:05:03.938Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.8313208">
-        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects missing or malformed Authorization headers with 401 UNAUTHENTICATED (A-10)" time="0.0856733">
-        </testcase>
-        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects expired, wrong-secret, tampered, and alg:none tokens with 401 (A-11, A-12)" time="0.2058309">
-        </testcase>
-        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects valid token when user row was deleted (A-13)" time="0.1021709">
-        </testcase>
-        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; uses DB role against forged admin claim (A-14) and enforces requireRole admin (A-15)" time="0.0851072">
+        <testcase classname="tests/integration/auth-login.test.ts" name="POST /api/auth/login — auth &amp; JWT claims (A-07..A-09) &gt; returns identical 401 INVALID_CREDENTIALS and executes dummy verify for unknown email (A-07)" time="0.1909295">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/auth-register.test.ts" timestamp="2026-12-12T09:05:03.948Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="2.1961893">
-        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; registers user with Argon2id hash, normalized email, token, and stripped role (A-02, A-03, A-06)" time="0.2178733">
+    <testsuite name="tests/integration/auth-middleware.test.ts" timestamp="2026-12-12T10:43:11.509Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.6667742">
+        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects missing or malformed Authorization headers with 401 UNAUTHENTICATED (A-10)" time="0.0644367">
         </testcase>
-        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; rejects case-variant duplicate email with 409 EMAIL_TAKEN (A-04)" time="0.1821525">
+        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects expired, wrong-secret, tampered, and alg:none tokens with 401 (A-11, A-12)" time="0.1527452">
         </testcase>
-        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; handles 20 parallel duplicate registrations cleanly with 1x201 and 19x409 (A-05)" time="1.2552998">
+        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; rejects valid token when user row was deleted (A-13)" time="0.09824">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/bookings-atomicity-lockwait.test.ts" timestamp="2026-12-12T09:05:03.950Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="2.8329607">
-        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rolls back seat decrement completely when booking insert throws inside transaction (B-08, I3)" time="0.2257382">
-        </testcase>
-        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rejects a booking blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (B-15, BK-15)" time="1.0631507">
-        </testcase>
-        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rolls back cancellation status flip when seat restoration throws inside transaction (C-07, I3)" time="0.0949338">
-        </testcase>
-        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10)" time="1.0014797">
+        <testcase classname="tests/integration/auth-middleware.test.ts" name="Auth &amp; role middleware (A-10..A-15) &gt; uses DB role against forged admin claim (A-14) and enforces requireRole admin (A-15)" time="0.0885357">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/bookings-cancel.test.ts" timestamp="2026-12-12T09:05:03.955Z" hostname="LAPTOP-BRAFU1SS" tests="5" failures="0" errors="0" skipped="0" time="1.0929617">
-        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; requires auth, validates UUID param, and returns 404 for unknown booking (C-03)" time="0.2022027">
+    <testsuite name="tests/integration/auth-register.test.ts" timestamp="2026-12-12T10:43:11.511Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.1670105">
+        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; registers user with Argon2id hash, normalized email, token, and stripped role (A-02, A-03, A-06)" time="0.1255171">
         </testcase>
-        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; cancels confirmed future booking for owner and restores seats atomically (C-01, CN-01)" time="0.1127847">
+        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; rejects case-variant duplicate email with 409 EMAIL_TAKEN (A-04)" time="0.1333439">
         </testcase>
-        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects non-owner cancel with 403 FORBIDDEN without mutating booking or seats (C-02, CN-02)" time="0.1603041">
-        </testcase>
-        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects duplicate cancel with 409, allows re-booking freed seats, and shows canCancel=false in /me (C-04, C-08)" time="0.1654374">
-        </testcase>
-        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects cancellation after event starts with 409 EVENT_STARTED leaving status confirmed (C-05, CN-05)" time="0.1254368">
+        <testcase classname="tests/integration/auth-register.test.ts" name="POST /api/auth/register — registration &amp; invariants (A-02..A-06) &gt; handles 20 parallel duplicate registrations cleanly with 1x201 and 19x409 (A-05)" time="0.6169299">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/bookings-create.test.ts" timestamp="2026-12-12T09:05:03.957Z" hostname="LAPTOP-BRAFU1SS" tests="5" failures="0" errors="0" skipped="0" time="1.2002255">
-        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; requires auth, validates UUID param, and returns 404 for unknown event (B-02)" time="0.1917772">
+    <testsuite name="tests/integration/bookings-atomicity-lockwait.test.ts" timestamp="2026-12-12T10:43:11.513Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="2.6157862">
+        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rolls back seat decrement completely when booking insert throws inside transaction (B-08, I3)" time="0.1941539">
         </testcase>
-        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; books tickets atomically, decreases seats, and stores price snapshot (B-03)" time="0.1184925">
+        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rejects a booking blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (B-15, BK-15)" time="1.0263983">
         </testcase>
-        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; rejects &gt; available with 409 and allows booking exact remaining seats to 0 (B-04, B-05)" time="0.1303079">
+        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rolls back cancellation status flip when seat restoration throws inside transaction (C-07, I3)" time="0.0811685">
         </testcase>
-        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; rejects started event with 409 EVENT_STARTED even if seats are 0 (B-06)" time="0.1450655">
-        </testcase>
-        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; preserves historical booking price snapshot after event price update and lets admin book (B-07, B-14)" time="0.2536944">
+        <testcase classname="tests/integration/bookings-atomicity-lockwait.test.ts" name="Booking atomicity rollback (B-08) &amp; lock-wait start-time cutoff (B-15, BK-15) &gt; rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10)" time="0.996533">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/bookings-me.test.ts" timestamp="2026-12-12T09:05:03.960Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.9486656">
-        <testcase classname="tests/integration/bookings-me.test.ts" name="GET /api/bookings/me — ownership, order, canCancel, pagination &amp; no N+1 (B-13, BK-13, BK-14) &gt; requires auth, scopes to caller, sorts newest first, joins event info, and computes canCancel (B-13, BK-13)" time="0.3071071">
+    <testsuite name="tests/integration/bookings-cancel.test.ts" timestamp="2026-12-12T10:43:11.515Z" hostname="LAPTOP-BRAFU1SS" tests="5" failures="0" errors="0" skipped="0" time="0.9211582">
+        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; requires auth, validates UUID param, and returns 404 for unknown booking (C-03)" time="0.1661905">
         </testcase>
-        <testcase classname="tests/integration/bookings-me.test.ts" name="GET /api/bookings/me — ownership, order, canCancel, pagination &amp; no N+1 (B-13, BK-13, BK-14) &gt; paginates consistently and keeps constant O(1) SQL query count with 15 bookings (B-13, BK-14)" time="0.2951886">
+        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; cancels confirmed future booking for owner and restores seats atomically (C-01, CN-01)" time="0.1152584">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/db-constraints.test.ts" timestamp="2026-12-12T09:05:03.961Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.4299423">
-        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces user constraints with exact SQLSTATE and constraint names" time="0.1990779">
+        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects non-owner cancel with 403 FORBIDDEN without mutating booking or seats (C-02, CN-02)" time="0.14481">
         </testcase>
-        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces event constraints with exact SQLSTATE and constraint names" time="0.2143096">
+        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects duplicate cancel with 409, allows re-booking freed seats, and shows canCancel=false in /me (C-04, C-08)" time="0.129684">
         </testcase>
-        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces booking invariants, FK RESTRICT SQLSTATEs, and required query indexes" time="0.3442925">
+        <testcase classname="tests/integration/bookings-cancel.test.ts" name="POST /api/bookings/:id/cancel — auth, lookup &amp; seat restore (C-01, C-03) &gt; rejects cancellation after event starts with 409 EVENT_STARTED leaving status confirmed (C-05, CN-05)" time="0.1104709">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/db-health.test.ts" timestamp="2026-12-12T09:05:03.963Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.271005">
-        <testcase classname="tests/integration/db-health.test.ts" name="Database connectivity (real PostgreSQL via Testcontainers) &gt; connects to PostgreSQL and executes SELECT 1" time="0.0559121">
+    <testsuite name="tests/integration/bookings-create.test.ts" timestamp="2026-12-12T10:43:11.517Z" hostname="LAPTOP-BRAFU1SS" tests="5" failures="0" errors="0" skipped="0" time="0.9752098">
+        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; requires auth, validates UUID param, and returns 404 for unknown event (B-02)" time="0.1873542">
+        </testcase>
+        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; books tickets atomically, decreases seats, and stores price snapshot (B-03)" time="0.1115922">
+        </testcase>
+        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; rejects &gt; available with 409 and allows booking exact remaining seats to 0 (B-04, B-05)" time="0.1384756">
+        </testcase>
+        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; rejects started event with 409 EVENT_STARTED even if seats are 0 (B-06)" time="0.118225">
+        </testcase>
+        <testcase classname="tests/integration/bookings-create.test.ts" name="POST /api/events/:id/book — auth, lookup &amp; transactional create (B-02, B-03) &gt; preserves historical booking price snapshot after event price update and lets admin book (B-07, B-14)" time="0.1723799">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/events-add-seats.test.ts" timestamp="2026-12-12T09:05:03.963Z" hostname="LAPTOP-BRAFU1SS" tests="8" failures="0" errors="0" skipped="0" time="4.0360579">
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects unauthenticated 401, non-admin 403, invalid UUID 400, and unknown event 404 (E-14)" time="0.5031828">
+    <testsuite name="tests/integration/bookings-me.test.ts" timestamp="2026-12-12T10:43:11.519Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.6216279">
+        <testcase classname="tests/integration/bookings-me.test.ts" name="GET /api/bookings/me — ownership, order, canCancel, pagination &amp; no N+1 (B-13, BK-13, BK-14) &gt; requires auth, scopes to caller, sorts newest first, joins event info, and computes canCancel (B-13, BK-13)" time="0.2186003">
         </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=0 with 400 VALIDATION_ERROR (E-13)" time="0.2928076">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=-1 with 400 VALIDATION_ERROR (E-13)" time="0.2568659">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=1.5 with 400 VALIDATION_ERROR (E-13)" time="0.2724273">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=5 with 400 VALIDATION_ERROR (E-13)" time="0.2542437">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=100001 with 400 VALIDATION_ERROR (E-13)" time="0.3242254">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=null with 400 VALIDATION_ERROR (E-13)" time="0.3918036">
-        </testcase>
-        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; increments seats atomically (200) and rejects overflow past 1,000,000 with 409 SEAT_LIMIT_EXCEEDED (E-14, E-16)" time="0.82119">
+        <testcase classname="tests/integration/bookings-me.test.ts" name="GET /api/bookings/me — ownership, order, canCancel, pagination &amp; no N+1 (B-13, BK-13, BK-14) &gt; paginates consistently and keeps constant O(1) SQL query count with 15 bookings (B-13, BK-14)" time="0.1494665">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/events-create.test.ts" timestamp="2026-12-12T09:05:03.967Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="1.1208428">
-        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects missing token with 401 and non-admin user with 403 (E-02)" time="0.2762454">
+    <testsuite name="tests/integration/db-constraints.test.ts" timestamp="2026-12-12T10:43:11.520Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.8267215">
+        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces user constraints with exact SQLSTATE and constraint names" time="0.1197921">
         </testcase>
-        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects past startsAt with 400 VALIDATION_ERROR without inserting row (E-08)" time="0.1741448">
+        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces event constraints with exact SQLSTATE and constraint names" time="0.2002134">
         </testcase>
-        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; creates event for admin with 201 Event DTO, UTC startsAt, minor units, and open/sold_out status (E-03)" time="0.1779044">
-        </testcase>
-        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects duplicate and case-variant event code with 409 EVENT_CODE_TAKEN (E-06)" time="0.1912799">
+        <testcase classname="tests/integration/db-constraints.test.ts" name="PostgreSQL schema constraints and indexes (F-07b) &gt; enforces booking invariants, FK RESTRICT SQLSTATEs, and required query indexes" time="0.1805191">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/events-list-delete.test.ts" timestamp="2026-12-12T09:05:03.968Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.5788119">
-        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; DELETE enforces 401/403/400/404 and deletes event with 204 for admin (E-17)" time="0.3423738">
-        </testcase>
-        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; rejects DELETE with 409 EVENT_HAS_BOOKINGS when confirmed or cancelled bookings exist (E-18, B-12, EV-12)" time="0.2651379">
-        </testcase>
-        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; GET /api/events requires auth, returns upcoming events ordered with pagination, and rejects bad bounds (E-19)" time="0.2273906">
+    <testsuite name="tests/integration/db-health.test.ts" timestamp="2026-12-12T10:43:11.521Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.1538838">
+        <testcase classname="tests/integration/db-health.test.ts" name="Database connectivity (real PostgreSQL via Testcontainers) &gt; connects to PostgreSQL and executes SELECT 1" time="0.0331213">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/events-search.test.ts" timestamp="2026-12-12T09:05:03.970Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.9631344">
-        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; filters case-insensitively by name/venue, escapes %, _, \ literally, and defaults to upcoming (S-01..S-03, S-07)" time="0.1834933">
+    <testsuite name="tests/integration/events-add-seats.test.ts" timestamp="2026-12-12T10:43:11.522Z" hostname="LAPTOP-BRAFU1SS" tests="8" failures="0" errors="0" skipped="0" time="1.7367604">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects unauthenticated 401, non-admin 403, invalid UUID 400, and unknown event 404 (E-14)" time="0.2446262">
         </testcase>
-        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; includes past events with dateFrom, composes AND filters, and paginates with filtered total (S-07..S-09)" time="0.1600095">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=0 with 400 VALIDATION_ERROR (E-13)" time="0.1650366">
         </testcase>
-        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; handles minPrice/maxPrice/equal bounds, inclusive dateTo offsets &amp; upcoming fallback (S-05, S-06)" time="0.1417996">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=-1 with 400 VALIDATION_ERROR (E-13)" time="0.1685336">
         </testcase>
-        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; handles unicode matching, ignores whitespace filters, rejects &gt;100 chars and combines all 7 filters (S-08, S-10)" time="0.1152803">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=1.5 with 400 VALIDATION_ERROR (E-13)" time="0.2468737">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/events-update.test.ts" timestamp="2026-12-12T09:05:03.972Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.414269">
-        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; rejects missing token with 401 and regular user with 403 (E-12)" time="0.3799668">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=5 with 400 VALIDATION_ERROR (E-13)" time="0.1515598">
         </testcase>
-        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; rejects bad UUID, empty/seats-only payload, and past startsAt with 400; unknown UUID with 404 (E-09)" time="0.3408543">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=100001 with 400 VALIDATION_ERROR (E-13)" time="0.1617388">
         </testcase>
-        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; partially updates, strips seatsAvailable/id, allows own code, and rejects other code with 409 (E-10, E-11)" time="0.2803557">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; rejects invalid seats=null with 400 VALIDATION_ERROR (E-13)" time="0.1513001">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/migrations.test.ts" timestamp="2026-12-12T09:05:03.975Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.4444143">
-        <testcase classname="tests/integration/migrations.test.ts" name="Database migrations (F-07a) &gt; creates users, events, and bookings tables and is idempotent on re-run" time="0.2744019">
+        <testcase classname="tests/integration/events-add-seats.test.ts" name="POST /api/events/:id/add-seats — validation, guards &amp; cap (E-13, E-14, E-16) &gt; increments seats atomically (200) and rejects overflow past 1,000,000 with 409 SEAT_LIMIT_EXCEEDED (E-14, E-16)" time="0.1747323">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/seed-admin.test.ts" timestamp="2026-12-12T09:05:03.976Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.0233169">
-        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; creates an admin user with Argon2id hash and normalized lowercase email from env" time="0.2362339">
+    <testsuite name="tests/integration/events-create.test.ts" timestamp="2026-12-12T10:43:11.525Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="1.1125352">
+        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects missing token with 401 and non-admin user with 403 (E-02)" time="0.2376734">
         </testcase>
-        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; updates an existing user idempotently across repeated runs and sets role to admin" time="0.2979671">
+        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects past startsAt with 400 VALIDATION_ERROR without inserting row (E-08)" time="0.1794314">
         </testcase>
-        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; rejects missing or invalid ADMIN_* configuration without modifying the database" time="0.0688681">
+        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; creates event for admin with 201 Event DTO, UTC startsAt, minor units, and open/sold_out status (E-03)" time="0.2246104">
+        </testcase>
+        <testcase classname="tests/integration/events-create.test.ts" name="POST /api/events — authz, persistence &amp; startsAt (E-02, E-03, E-08) &gt; rejects duplicate and case-variant event code with 409 EVENT_CODE_TAKEN (E-06)" time="0.2214495">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/server-boot.test.ts" timestamp="2026-12-12T09:05:03.978Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.4918429">
-        <testcase classname="tests/integration/server-boot.test.ts" name="HTTP server boot smoke &amp; graceful shutdown &gt; listens on a real port, serves GET /health over TCP, and closes server + pool gracefully" time="0.1289485">
+    <testsuite name="tests/integration/events-list-delete.test.ts" timestamp="2026-12-12T10:43:11.526Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.959629">
+        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; DELETE enforces 401/403/400/404 and deletes event with 204 for admin (E-17)" time="0.2773111">
+        </testcase>
+        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; rejects DELETE with 409 EVENT_HAS_BOOKINGS when confirmed or cancelled bookings exist (E-18, B-12, EV-12)" time="0.1864164">
+        </testcase>
+        <testcase classname="tests/integration/events-list-delete.test.ts" name="DELETE /api/events/:id &amp; GET /api/events — delete and upcoming list (E-17, E-19) &gt; GET /api/events requires auth, returns upcoming events ordered with pagination, and rejects bad bounds (E-19)" time="0.2283742">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events-search.test.ts" timestamp="2026-12-12T10:43:11.528Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.806025">
+        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; filters case-insensitively by name/venue, escapes %, _, \ literally, and defaults to upcoming (S-01..S-03, S-07)" time="0.1946995">
+        </testcase>
+        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; includes past events with dateFrom, composes AND filters, and paginates with filtered total (S-07..S-09)" time="0.115291">
+        </testcase>
+        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; handles minPrice/maxPrice/equal bounds, inclusive dateTo offsets &amp; upcoming fallback (S-05, S-06)" time="0.121871">
+        </testcase>
+        <testcase classname="tests/integration/events-search.test.ts" name="GET /api/events/search — SQL filters, escaping, time rule &amp; pagination (S-01..S-03, S-07..S-09) &gt; handles unicode matching, ignores whitespace filters, rejects &gt;100 chars and combines all 7 filters (S-08, S-10)" time="0.1169965">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events-update.test.ts" timestamp="2026-12-12T10:43:11.530Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.8728006">
+        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; rejects missing token with 401 and regular user with 403 (E-12)" time="0.2275883">
+        </testcase>
+        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; rejects bad UUID, empty/seats-only payload, and past startsAt with 400; unknown UUID with 404 (E-09)" time="0.2005288">
+        </testcase>
+        <testcase classname="tests/integration/events-update.test.ts" name="PUT /api/events/:id — update, guards, scoped uniqueness &amp; mass-assignment strip (E-09..E-12) &gt; partially updates, strips seatsAvailable/id, allows own code, and rejects other code with 409 (E-10, E-11)" time="0.1850392">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/migrations.test.ts" timestamp="2026-12-12T10:43:11.531Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.2676962">
+        <testcase classname="tests/integration/migrations.test.ts" name="Database migrations (F-07a) &gt; creates users, events, and bookings tables and is idempotent on re-run" time="0.147028">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/seed-admin.test.ts" timestamp="2026-12-12T10:43:11.532Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="0.5979889">
+        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; creates an admin user with Argon2id hash and normalized lowercase email from env" time="0.109386">
+        </testcase>
+        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; updates an existing user idempotently across repeated runs and sets role to admin" time="0.1914974">
+        </testcase>
+        <testcase classname="tests/integration/seed-admin.test.ts" name="seed:admin script (A-16) &gt; rejects missing or invalid ADMIN_* configuration without modifying the database" time="0.0359542">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/server-boot.test.ts" timestamp="2026-12-12T10:43:11.533Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.3566022">
+        <testcase classname="tests/integration/server-boot.test.ts" name="HTTP server boot smoke &amp; graceful shutdown &gt; listens on a real port, serves GET /health over TCP, and closes server + pool gracefully" time="0.0680496">
         </testcase>
     </testsuite>
 </testsuites>

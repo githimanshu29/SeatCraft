@@ -1,175 +1,207 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="80" failures="0" errors="0" time="0.199052">
-    <testsuite name="tests/unit/bookings-schema.test.ts" timestamp="2026-12-12T09:00:43.384Z" hostname="LAPTOP-BRAFU1SS" tests="11" failures="0" errors="0" skipped="0" time="0.026703">
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: missing field" time="0.0126627">
+<testsuites name="vitest tests" tests="95" failures="0" errors="0" time="0.2205245">
+    <testsuite name="tests/unit/auth-schema.test.ts" timestamp="2026-12-12T10:41:17.915Z" hostname="LAPTOP-BRAFU1SS" tests="7" failures="0" errors="0" skipped="0" time="0.0284107">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; trims name/email and lowercases email in registerBodySchema" time="0.0151541">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: zero" time="0.0015368">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; rejects invalid registration payload: blank name" time="0.002161">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: negative" time="0.0006194">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; rejects invalid registration payload: name &gt; 80 chars" time="0.0009207">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: float" time="0.0006615">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; rejects invalid registration payload: invalid email" time="0.0013359">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: string" time="0.0007045">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; rejects invalid registration payload: password &lt; 8 chars" time="0.0009626">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: null" time="0.000569">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; rejects invalid registration payload: password &gt; 128 chars" time="0.0006654">
         </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: boolean" time="0.0006553">
-        </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: array" time="0.0005625">
-        </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: object" time="0.0010659">
-        </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: Infinity (1e309)" time="0.0009588">
-        </testcase>
-        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: unsafe integer (2^53)" time="0.0008641">
+        <testcase classname="tests/unit/auth-schema.test.ts" name="auth schemas (A-01..A-09) &gt; lowercases email and validates login credentials" time="0.0023494">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/db-reliability.test.ts" timestamp="2026-12-12T09:00:43.394Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0134678">
-        <testcase classname="tests/unit/db-reliability.test.ts" name="DB reliability (Section 9) &gt; attaches an error listener on createDbPool so idle pool errors do not crash Node" time="0.0077285">
+    <testsuite name="tests/unit/bookings-schema.test.ts" timestamp="2026-12-12T10:41:17.923Z" hostname="LAPTOP-BRAFU1SS" tests="13" failures="0" errors="0" skipped="0" time="0.0249195">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; accepts valid positive safe-integer tickets" time="0.0115153">
         </testcase>
-        <testcase classname="tests/unit/db-reliability.test.ts" name="DB reliability (Section 9) &gt; resolves the Drizzle migrations folder cleanly even when cwd is outside backend/" time="0.0031415">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; validates bookingIdParamSchema UUID params" time="0.0021744">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/env.test.ts" timestamp="2026-12-12T09:00:43.396Z" hostname="LAPTOP-BRAFU1SS" tests="9" failures="0" errors="0" skipped="0" time="0.0409096">
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; parses valid environment configuration and splits CORS_ORIGINS" time="0.0152893">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: missing field" time="0.0006702">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when JWT_SECRET is missing or shorter than 32 bytes" time="0.0063733">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: zero" time="0.0004048">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when DATABASE_URL is missing or invalid" time="0.0023279">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: negative" time="0.0005171">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when PG_POOL_MAX or PORT is out of valid bounds" time="0.0019315">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: float" time="0.0004663">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin *" time="0.0016057">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: string" time="0.0004765">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin not-a-url" time="0.0016632">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: null" time="0.0005678">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin ftp://localhost:5173" time="0.0014592">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: boolean" time="0.0005874">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin http://localhost:5173/path" time="0.0011293">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: array" time="0.0006721">
         </testcase>
-        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; validates AUTH_RATE_LIMIT_MAX defaults, bounds, test override, and forbids 0 in production" time="0.0041446">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: object" time="0.0004236">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/events-schema.test.ts" timestamp="2026-12-12T09:00:43.399Z" hostname="LAPTOP-BRAFU1SS" tests="26" failures="0" errors="0" skipped="0" time="0.0416031">
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; accepts valid payload, trims strings, and uppercases event code" time="0.0148396">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: Infinity (1e309)" time="0.0003456">
         </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects too short code" time="0.0019623">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects code &gt; 32 chars" time="0.0010435">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects leading dash" time="0.0008339">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects space in code" time="0.0008244">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects cyrillic lookalike in code" time="0.0009363">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects blank name" time="0.001047">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects control char in name" time="0.0009986">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects name &gt; 120 chars" time="0.0012446">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects blank venue" time="0.0011303">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects control char in venue" time="0.0005677">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects venue &gt; 120 chars" time="0.0005625">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects unknown category" time="0.0004036">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects category wrong case" time="0.0003953">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects startsAt missing offset" time="0.0032402">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects startsAt invalid calendar" time="0.000526">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects 3dp price" time="0.0007482">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects float artifact price" time="0.0004783">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects negative price" time="0.0004411">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects string price" time="0.0005568">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects price above max" time="0.0004021">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects negative seats" time="0.0003684">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects decimal seats" time="0.0003004">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects string seats" time="0.0002393">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects seats above max" time="0.000292">
-        </testcase>
-        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; lists allowed categories in category validation message" time="0.0020354">
+        <testcase classname="tests/unit/bookings-schema.test.ts" name="bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) &gt; rejects invalid tickets input: unsafe integer (2^53)" time="0.0005648">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/events-search-schema.test.ts" timestamp="2026-12-12T09:00:43.407Z" hostname="LAPTOP-BRAFU1SS" tests="16" failures="0" errors="0" skipped="0" time="0.0435125">
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults" time="0.0209284">
+    <testsuite name="tests/unit/db-reliability.test.ts" timestamp="2026-12-12T10:41:17.927Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0115867">
+        <testcase classname="tests/unit/db-reliability.test.ts" name="DB reliability (Section 9) &gt; attaches an error listener on createDbPool so idle pool errors do not crash Node" time="0.0071798">
         </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: name &gt; 100 chars" time="0.0017342">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: venue &gt; 100 chars" time="0.001084">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: unknown category" time="0.0008259">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: capitalized category" time="0.0007738">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: category with trailing space" time="0.0006558">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: negative minPrice" time="0.0013546">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: 3dp maxPrice" time="0.0009177">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: non-numeric minPrice" time="0.0010284">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: blank minPrice" time="0.0010436">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: minPrice &gt; maxPrice" time="0.0008434">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: dateFrom missing offset" time="0.0035448">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: malformed dateTo" time="0.0006564">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: dateFrom &gt; dateTo across timezones" time="0.0005762">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: pageSize = 0" time="0.0004685">
-        </testcase>
-        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: pageSize = 51" time="0.0004327">
+        <testcase classname="tests/unit/db-reliability.test.ts" name="DB reliability (Section 9) &gt; resolves the Drizzle migrations folder cleanly even when cwd is outside backend/" time="0.0020571">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/money.test.ts" timestamp="2026-12-12T09:00:43.413Z" hostname="LAPTOP-BRAFU1SS" tests="16" failures="0" errors="0" skipped="0" time="0.032856">
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; converts valid 0..1,000,000 prices with up to 2 decimals to exact minor units" time="0.0080614">
+    <testsuite name="tests/unit/env.test.ts" timestamp="2026-12-12T10:41:17.928Z" hostname="LAPTOP-BRAFU1SS" tests="11" failures="0" errors="0" skipped="0" time="0.0487701">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; parses valid environment configuration and splits CORS_ORIGINS" time="0.0179994">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; converts minor units back to 2-decimal major numbers cleanly" time="0.0015617">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when JWT_SECRET is missing or shorter than 32 bytes" time="0.0060633">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative number in toMinorUnits" time="0.0036731">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when DATABASE_URL is missing or invalid" time="0.0021149">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative fraction in toMinorUnits" time="0.0010104">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when PG_POOL_MAX or PORT is out of valid bounds" time="0.0021498">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative zero in toMinorUnits" time="0.0008145">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin *" time="0.0012679">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price 3 decimal places in toMinorUnits" time="0.0007991">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin not-a-url" time="0.0011464">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price float addition artifact (0.1 + 0.2) in toMinorUnits" time="0.0009283">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin ftp://localhost:5173" time="0.0011461">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price above max price in toMinorUnits" time="0.0010255">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; throws when CORS_ORIGINS contains invalid origin http://localhost:5173/path" time="0.001089">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price NaN in toMinorUnits" time="0.001009">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; validates AUTH_RATE_LIMIT_MAX defaults, bounds, test override, and forbids 0 in production" time="0.0040344">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price Infinity in toMinorUnits" time="0.0016466">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; validates TRUST_PROXY default (0), integer hops, and rejects negative or non-integer values" time="0.0035033">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative Infinity in toMinorUnits" time="0.0011665">
+        <testcase classname="tests/unit/env.test.ts" name="parseEnv &gt; validates BOOKING_RATE_LIMIT_MAX default (30), bounds, non-prod 0 override, and forbids 0 in production" time="0.0029141">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units -1 in toMajorPrice" time="0.0010711">
+    </testsuite>
+    <testsuite name="tests/unit/events-schema.test.ts" timestamp="2026-12-12T10:41:17.931Z" hostname="LAPTOP-BRAFU1SS" tests="27" failures="0" errors="0" skipped="0" time="0.0471076">
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; accepts valid payload, trims strings, and uppercases event code" time="0.0154985">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units 1.5 in toMajorPrice" time="0.0005506">
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects too short code" time="0.0019353">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units 100000001 in toMajorPrice" time="0.0004615">
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects code &gt; 32 chars" time="0.0008609">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units NaN in toMajorPrice" time="0.0006599">
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects leading dash" time="0.0006068">
         </testcase>
-        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units Infinity in toMajorPrice" time="0.0005366">
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects space in code" time="0.0007643">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects cyrillic lookalike in code" time="0.0008792">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects blank name" time="0.0007548">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects control char in name" time="0.0009361">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects name &gt; 120 chars" time="0.0012579">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects blank venue" time="0.0011713">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects control char in venue" time="0.0005659">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects venue &gt; 120 chars" time="0.0005536">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects unknown category" time="0.0005002">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects category wrong case" time="0.0004126">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects startsAt missing offset" time="0.0033845">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects startsAt invalid calendar" time="0.0005316">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects 3dp price" time="0.0006181">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects float artifact price" time="0.0004059">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects negative price" time="0.0005177">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects string price" time="0.0005424">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects price above max" time="0.0004368">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects negative seats" time="0.0004364">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects decimal seats" time="0.0004647">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects string seats" time="0.0003029">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; rejects seats above max" time="0.0004201">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; lists allowed categories in category validation message" time="0.0021227">
+        </testcase>
+        <testcase classname="tests/unit/events-schema.test.ts" name="createEventBodySchema (E-01, E-05) &gt; accepts partial updates in updateEventBodySchema and rejects empty objects" time="0.0046464">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/events-search-schema.test.ts" timestamp="2026-12-12T10:41:17.939Z" hostname="LAPTOP-BRAFU1SS" tests="17" failures="0" errors="0" skipped="0" time="0.0365156">
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults" time="0.0157024">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: name &gt; 100 chars" time="0.0014319">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: control char 0x1f in name" time="0.0008279">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: venue &gt; 100 chars" time="0.0007522">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: unknown category" time="0.000648">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: capitalized category" time="0.000619">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: category with trailing space" time="0.0009166">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: negative minPrice" time="0.0010919">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: 3dp maxPrice" time="0.0012769">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: non-numeric minPrice" time="0.000772">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: blank minPrice" time="0.0003949">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: minPrice &gt; maxPrice" time="0.0003098">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: dateFrom missing offset" time="0.0042321">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: malformed dateTo" time="0.000764">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: dateFrom &gt; dateTo across timezones" time="0.0004531">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: pageSize = 0" time="0.0004442">
+        </testcase>
+        <testcase classname="tests/unit/events-search-schema.test.ts" name="searchEventsQuerySchema (S-04, S-05, S-06, S-10) &gt; rejects invalid query filter: pageSize = 51" time="0.0003929">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/money.test.ts" timestamp="2026-12-12T10:41:17.944Z" hostname="LAPTOP-BRAFU1SS" tests="18" failures="0" errors="0" skipped="0" time="0.0232143">
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; converts valid 0..1,000,000 prices with up to 2 decimals to exact minor units" time="0.0070563">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; converts minor units back to 2-decimal major numbers cleanly" time="0.0016899">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative number with RangeError in toMinorUnits" time="0.0011618">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative fraction with RangeError in toMinorUnits" time="0.0005631">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative zero with RangeError in toMinorUnits" time="0.0005746">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price 3 decimal places with RangeError in toMinorUnits" time="0.0004974">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price float addition artifact (0.1 + 0.2) with RangeError in toMinorUnits" time="0.000536">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price above max price with RangeError in toMinorUnits" time="0.0004368">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price NaN with RangeError in toMinorUnits" time="0.0006438">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price Infinity with RangeError in toMinorUnits" time="0.0007689">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price negative Infinity with RangeError in toMinorUnits" time="0.0004151">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid major price non-number string with RangeError in toMinorUnits" time="0.0004823">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units -1 with RangeError in toMajorPrice" time="0.0005097">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units 1.5 with RangeError in toMajorPrice" time="0.0002625">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units 100000001 with RangeError in toMajorPrice" time="0.0002575">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units NaN with RangeError in toMajorPrice" time="0.0002803">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; rejects invalid minor units Infinity with RangeError in toMajorPrice" time="0.0002425">
+        </testcase>
+        <testcase classname="tests/unit/money.test.ts" name="money conversion (E-04, T-06) &gt; converts non-negative total minor units and rejects negative or unsafe totals" time="0.0010337">
         </testcase>
     </testsuite>
 </testsuites>

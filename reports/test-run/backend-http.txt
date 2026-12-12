@@ -1,4 +1,4 @@
-Date: 2026-12-12T09:02:19Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npm run test:http -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-http.junit.xml
+Date: 2026-12-12T10:41:18Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e728549b2962677f55 | Cmd: npm run test:http -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-http.junit.xml
 
 
 > seatcraft-backend@0.1.0 test:http
@@ -7,25 +7,26 @@ Date: 2026-12-12T09:02:19Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec9
 
  RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
 
- ✓ tests/http/bookings-validation.test.ts (10 tests) 136ms
- ✓ tests/http/auth-rate-limit.test.ts (2 tests) 151ms
- ✓ tests/http/request-id.test.ts (9 tests) 72ms
- ✓ tests/http/health.test.ts (1 test) 63ms
- ✓ tests/http/auth-register-validation.test.ts (9 tests) 181ms
- ✓ tests/http/events-search-validation.test.ts (1 test) 59ms
- ✓ tests/http/error-handler-logging.test.ts (2 tests) 73ms
- ✓ tests/http/not-found.test.ts (2 tests) 72ms
- ✓ tests/http/events-validation.test.ts (1 test) 59ms
- ✓ tests/http/error-handler.test.ts (1 test) 60ms
- ✓ tests/http/server-reliability.test.ts (1 test) 18ms
+ ✓ tests/http/auth-rate-limit.test.ts (4 tests) 186ms
+ ✓ tests/http/booking-rate-limit.test.ts (4 tests) 138ms
+ ✓ tests/http/auth-register-validation.test.ts (9 tests) 144ms
+ ✓ tests/http/request-id.test.ts (9 tests) 63ms
+ ✓ tests/http/events-validation.test.ts (1 test) 70ms
+ ✓ tests/http/bookings-validation.test.ts (10 tests) 102ms
+ ✓ tests/http/error-handler-logging.test.ts (2 tests) 63ms
+ ✓ tests/http/not-found.test.ts (2 tests) 57ms
+ ✓ tests/http/health.test.ts (1 test) 48ms
+ ✓ tests/http/error-handler.test.ts (1 test) 58ms
+ ✓ tests/http/events-search-validation.test.ts (1 test) 41ms
+ ✓ tests/http/server-reliability.test.ts (1 test) 20ms
 
- Test Files  11 passed (11)
-      Tests  39 passed (39)
-   Start at  14:32:21
-   Duration  28.58s (import 94%, tests 4%, transform 1%, worker 1%)
+ Test Files  12 passed (12)
+      Tests  45 passed (45)
+   Start at  16:11:20
+   Duration  27.68s (import 93%, tests 4%, transform 3%, worker 1%)
 
-     Import  53 modules were evaluated 78 times · 22.06s total, 94% of tracked time
-             ~7.07s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  55 modules were evaluated 81 times · 21.52s total, 93% of tracked time
+             ~6.91s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
 JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/backend-http.junit.xml

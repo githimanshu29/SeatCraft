@@ -1,103 +1,117 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="39" failures="0" errors="0" time="0.9441017">
-    <testsuite name="tests/http/auth-rate-limit.test.ts" timestamp="2026-12-12T09:02:50.118Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.1511764">
-        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; returns 429 RATE_LIMITED with error envelope on 11th request when max is 10" time="0.1111778">
+<testsuites name="vitest tests" tests="45" failures="0" errors="0" time="0.9933538">
+    <testsuite name="tests/http/auth-rate-limit.test.ts" timestamp="2026-12-12T10:41:47.760Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.1864221">
+        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; returns 429 RATE_LIMITED with error envelope on 11th request when max is 10" time="0.1189597">
         </testcase>
-        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; disables rate limiting when AUTH_RATE_LIMIT_MAX is 0" time="0.0376721">
+        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; disables rate limiting when AUTH_RATE_LIMIT_MAX is 0" time="0.0424874">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/http/auth-register-validation.test.ts" timestamp="2026-12-12T09:02:50.126Z" hostname="LAPTOP-BRAFU1SS" tests="9" failures="0" errors="0" skipped="0" time="0.1812711">
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects empty body with 400 VALIDATION_ERROR and field details" time="0.0887055">
+        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; gives distinct X-Forwarded-For clients separate buckets when TRUST_PROXY=1" time="0.0129871">
         </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects blank name with 400 VALIDATION_ERROR and field details" time="0.0169331">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects name over 80 chars with 400 VALIDATION_ERROR and field details" time="0.0104478">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects malformed email with 400 VALIDATION_ERROR and field details" time="0.0092524">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects email over 254 chars with 400 VALIDATION_ERROR and field details" time="0.0088892">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects password under 8 chars with 400 VALIDATION_ERROR and field details" time="0.0093448">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects password over 128 chars with 400 VALIDATION_ERROR and field details" time="0.0071627">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects non-string password with 400 VALIDATION_ERROR and field details" time="0.0063649">
-        </testcase>
-        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects malformed JSON with 400 VALIDATION_ERROR and &gt;10kb body with 413 PAYLOAD_TOO_LARGE" time="0.0209412">
+        <testcase classname="tests/http/auth-rate-limit.test.ts" name="/api/auth rate limiting (A-17, C-01) &gt; ignores X-Forwarded-For spoofing when TRUST_PROXY=0" time="0.0090833">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/bookings-validation.test.ts" timestamp="2026-12-12T09:02:50.130Z" hostname="LAPTOP-BRAFU1SS" tests="10" failures="0" errors="0" skipped="0" time="0.1362619">
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for missing tickets" time="0.0813368">
+    <testsuite name="tests/http/auth-register-validation.test.ts" timestamp="2026-12-12T10:41:47.771Z" hostname="LAPTOP-BRAFU1SS" tests="9" failures="0" errors="0" skipped="0" time="0.1443467">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects empty body with 400 VALIDATION_ERROR and field details" time="0.071484">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for zero tickets" time="0.0089425">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects blank name with 400 VALIDATION_ERROR and field details" time="0.0107235">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for negative tickets" time="0.0057277">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects name over 80 chars with 400 VALIDATION_ERROR and field details" time="0.006465">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for float tickets" time="0.0062931">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects malformed email with 400 VALIDATION_ERROR and field details" time="0.0058462">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for string tickets" time="0.0058464">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects email over 254 chars with 400 VALIDATION_ERROR and field details" time="0.0066429">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for null tickets" time="0.0046955">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects password under 8 chars with 400 VALIDATION_ERROR and field details" time="0.0049826">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for boolean tickets" time="0.0043616">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects password over 128 chars with 400 VALIDATION_ERROR and field details" time="0.0065412">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for array tickets" time="0.004142">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects non-string password with 400 VALIDATION_ERROR and field details" time="0.0059017">
         </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for object tickets" time="0.0066429">
-        </testcase>
-        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for unsafe integer (2^53) tickets" time="0.0053819">
+        <testcase classname="tests/http/auth-register-validation.test.ts" name="POST /api/auth/register — input validation (A-01) &gt; rejects malformed JSON with 400 VALIDATION_ERROR and &gt;10kb body with 413 PAYLOAD_TOO_LARGE" time="0.0230225">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/error-handler-logging.test.ts" timestamp="2026-12-12T09:02:50.136Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0731276">
-        <testcase classname="tests/http/error-handler-logging.test.ts" name="Central error handler — headersSent &amp; safe logging (Gap Slice 2) &gt; delegates to next(err) when headers have already been sent" time="0.0068722">
+    <testsuite name="tests/http/booking-rate-limit.test.ts" timestamp="2026-12-12T10:41:47.776Z" hostname="LAPTOP-BRAFU1SS" tests="4" failures="0" errors="0" skipped="0" time="0.1383605">
+        <testcase classname="tests/http/booking-rate-limit.test.ts" name="Authenticated booking &amp; cancellation per-user rate limiting (T5) &gt; returns 429 RATE_LIMITED on (N+1)th POST /api/events/:id/book for same user while another user succeeds" time="0.0950435">
         </testcase>
-        <testcase classname="tests/http/error-handler-logging.test.ts" name="Central error handler — headersSent &amp; safe logging (Gap Slice 2) &gt; logs 500 internal errors with requestId while redacting Authorization and secrets" time="0.0636027">
+        <testcase classname="tests/http/booking-rate-limit.test.ts" name="Authenticated booking &amp; cancellation per-user rate limiting (T5) &gt; returns 429 RATE_LIMITED on (N+1)th POST /api/bookings/:id/cancel for same user while another user succeeds" time="0.0158185">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/http/error-handler.test.ts" timestamp="2026-12-12T09:02:50.138Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0600437">
-        <testcase classname="tests/http/error-handler.test.ts" name="Central error handler (500 envelope) &gt; returns 500 INTERNAL JSON envelope without leaking error message or stack trace" time="0.0577547">
+        <testcase classname="tests/http/booking-rate-limit.test.ts" name="Authenticated booking &amp; cancellation per-user rate limiting (T5) &gt; keys per authenticated user id regardless of X-Forwarded-For spoofing" time="0.0103065">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/http/events-search-validation.test.ts" timestamp="2026-12-12T09:02:50.138Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0593793">
-        <testcase classname="tests/http/events-search-validation.test.ts" name="GET /api/events/search — validation &amp; route precedence (S-04..S-06, S-11) &gt; rejects inverted range with 400 VALIDATION_ERROR and does not shadow /search with /:id" time="0.0570057">
+        <testcase classname="tests/http/booking-rate-limit.test.ts" name="Authenticated booking &amp; cancellation per-user rate limiting (T5) &gt; disables write throttling when BOOKING_RATE_LIMIT_MAX is 0" time="0.0150141">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/events-validation.test.ts" timestamp="2026-12-12T09:02:50.139Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0587212">
-        <testcase classname="tests/http/events-validation.test.ts" name="POST /api/events — HTTP input validation (E-01) &gt; returns 400 VALIDATION_ERROR with field details and requestId on invalid payload" time="0.0566028">
+    <testsuite name="tests/http/bookings-validation.test.ts" timestamp="2026-12-12T10:41:47.779Z" hostname="LAPTOP-BRAFU1SS" tests="10" failures="0" errors="0" skipped="0" time="0.1022249">
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for missing tickets" time="0.0577176">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for zero tickets" time="0.0072099">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for negative tickets" time="0.0044103">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for float tickets" time="0.00469">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for string tickets" time="0.0050089">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for null tickets" time="0.0038271">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for boolean tickets" time="0.004064">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for array tickets" time="0.0040854">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for object tickets" time="0.0043891">
+        </testcase>
+        <testcase classname="tests/http/bookings-validation.test.ts" name="POST /api/events/:id/book — tickets validation matrix (B-01, BK-01) &gt; returns 400 VALIDATION_ERROR for unsafe integer (2^53) tickets" time="0.0041929">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/health.test.ts" timestamp="2026-12-12T09:02:50.140Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0625745">
-        <testcase classname="tests/http/health.test.ts" name="GET /health &gt; returns 200 with { status: &quot;ok&quot; }" time="0.0598123">
+    <testsuite name="tests/http/error-handler-logging.test.ts" timestamp="2026-12-12T10:41:47.785Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0631982">
+        <testcase classname="tests/http/error-handler-logging.test.ts" name="Central error handler — headersSent &amp; safe logging (Gap Slice 2) &gt; delegates to next(err) when headers have already been sent" time="0.0053411">
+        </testcase>
+        <testcase classname="tests/http/error-handler-logging.test.ts" name="Central error handler — headersSent &amp; safe logging (Gap Slice 2) &gt; logs 500 internal errors with requestId while redacting Authorization and secrets" time="0.0555628">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/not-found.test.ts" timestamp="2026-12-12T09:02:50.141Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0717632">
-        <testcase classname="tests/http/not-found.test.ts" name="Unknown routes (404 envelope) &gt; returns standard 404 error envelope with generated requestId" time="0.0584492">
-        </testcase>
-        <testcase classname="tests/http/not-found.test.ts" name="Unknown routes (404 envelope) &gt; echoes incoming x-request-id header in the 404 envelope" time="0.0105371">
+    <testsuite name="tests/http/error-handler.test.ts" timestamp="2026-12-12T10:41:47.786Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0582004">
+        <testcase classname="tests/http/error-handler.test.ts" name="Central error handler (500 envelope) &gt; returns 500 INTERNAL JSON envelope without leaking error message or stack trace" time="0.0560362">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/request-id.test.ts" timestamp="2026-12-12T09:02:50.142Z" hostname="LAPTOP-BRAFU1SS" tests="9" failures="0" errors="0" skipped="0" time="0.0721516">
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; propagates valid incoming x-request-id consistently across header and error envelope" time="0.0441142">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (empty value) with a fresh UUID" time="0.0073271">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (whitespace only) with a fresh UUID" time="0.0046355">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (excessive length) with a fresh UUID" time="0.0036927">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (spaces inside value) with a fresh UUID" time="0.0036339">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (malformed characters) with a fresh UUID" time="0.0030861">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0019935">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0004092">
-        </testcase>
-        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0005399">
+    <testsuite name="tests/http/events-search-validation.test.ts" timestamp="2026-12-12T10:41:47.787Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0413716">
+        <testcase classname="tests/http/events-search-validation.test.ts" name="GET /api/events/search — validation &amp; route precedence (S-04..S-06, S-11) &gt; rejects inverted range with 400 VALIDATION_ERROR and does not shadow /search with /:id" time="0.0395644">
         </testcase>
     </testsuite>
-    <testsuite name="tests/http/server-reliability.test.ts" timestamp="2026-12-12T09:02:50.146Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0176312">
-        <testcase classname="tests/http/server-reliability.test.ts" name="Server startup cleanup reliability (Section 9) &gt; closes its internally created pg pool when app.listen fails on EADDRINUSE" time="0.0156705">
+    <testsuite name="tests/http/events-validation.test.ts" timestamp="2026-12-12T10:41:47.788Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0699591">
+        <testcase classname="tests/http/events-validation.test.ts" name="POST /api/events — HTTP input validation (E-01) &gt; returns 400 VALIDATION_ERROR with field details and requestId on invalid payload" time="0.067673">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/http/health.test.ts" timestamp="2026-12-12T10:41:47.790Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0481629">
+        <testcase classname="tests/http/health.test.ts" name="GET /health &gt; returns 200 with { status: &quot;ok&quot; }" time="0.0460257">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/http/not-found.test.ts" timestamp="2026-12-12T10:41:47.792Z" hostname="LAPTOP-BRAFU1SS" tests="2" failures="0" errors="0" skipped="0" time="0.0574008">
+        <testcase classname="tests/http/not-found.test.ts" name="Unknown routes (404 envelope) &gt; returns standard 404 error envelope with generated requestId" time="0.0463799">
+        </testcase>
+        <testcase classname="tests/http/not-found.test.ts" name="Unknown routes (404 envelope) &gt; echoes incoming x-request-id header in the 404 envelope" time="0.0088298">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/http/request-id.test.ts" timestamp="2026-12-12T10:41:47.795Z" hostname="LAPTOP-BRAFU1SS" tests="9" failures="0" errors="0" skipped="0" time="0.063323">
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; propagates valid incoming x-request-id consistently across header and error envelope" time="0.0392675">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (empty value) with a fresh UUID" time="0.0062287">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (whitespace only) with a fresh UUID" time="0.0035551">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (excessive length) with a fresh UUID" time="0.0038615">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (spaces inside value) with a fresh UUID" time="0.003295">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces invalid HTTP x-request-id (malformed characters) with a fresh UUID" time="0.0026058">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0015125">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0003148">
+        </testcase>
+        <testcase classname="tests/http/request-id.test.ts" name="x-request-id hardening (C-02) &gt; replaces incoming control-character x-request-id with a fresh UUID" time="0.0002749">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/http/server-reliability.test.ts" timestamp="2026-12-12T10:41:47.806Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0203836">
+        <testcase classname="tests/http/server-reliability.test.ts" name="Server startup cleanup reliability (Section 9) &gt; closes its internally created pg pool when app.listen fails on EADDRINUSE" time="0.0183119">
         </testcase>
     </testsuite>
 </testsuites>

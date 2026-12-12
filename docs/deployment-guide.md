@@ -5,7 +5,7 @@ This guide walks step-by-step from zero to a verified live deployment using **Re
 > [!IMPORTANT]
 > **Pre-deploy code items required before pushing for Render + Vercel:**
 > 1. **Vercel SPA fallback + API origin**: [`frontend/src/app/api.ts`](../frontend/src/app/api.ts) currently builds `${window.location.origin}/api`. For cross-origin Vercel -> Render hosting, `api.ts` needs `VITE_API_BASE_URL` support plus a `frontend/vercel.json` rewrite (`/(.*) -> /index.html`) so refreshing `/bookings`, `/admin`, or `/login` never returns a Vercel 404.
-> 2. **Render reverse proxy IP header**: Configure `TRUST_PROXY=1` on Render so `app.set('trust proxy', env.TRUST_PROXY)` in [`backend/src/app.ts`](../backend/src/app.ts) trusts one reverse-proxy hop and `express-rate-limit` reads client IPs cleanly instead of sharing one proxy IP across all users.
+> 2. **Render reverse proxy IP header (already implemented in `T4`)**: Configure `TRUST_PROXY=1` on Render so `app.set('trust proxy', env.TRUST_PROXY)` in [`backend/src/app.ts`](../backend/src/app.ts) trusts one reverse-proxy hop and `express-rate-limit` reads client IPs cleanly instead of sharing one proxy IP across all users.
 > 3. **Build & Start commands with `devDependencies`**: [`backend/package.json`](../backend/package.json) runs `db:migrate` (`drizzle-kit`) and `seed:admin` (`tsx`) from `devDependencies`. Using `--include=dev` in Render's Build Command ensures `npm run db:migrate && npm run seed:admin && npm start` runs reliably even on Render's Free Tier (which has no Pre-Deploy step or interactive shell).
 
 ---

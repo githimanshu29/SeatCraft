@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="12.3551065">
-    <testsuite name="tests/concurrency/bookings-cancel-race.test.ts" timestamp="2026-12-12T09:06:28.912Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="7.5560902">
-        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5)" time="1.0564593">
+<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="5.0941443">
+    <testsuite name="tests/concurrency/bookings-cancel-race.test.ts" timestamp="2026-12-12T10:43:55.986Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="1.4147031">
+        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5)" time="0.6054236">
         </testcase>
-        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; conserves I1/I2 during simultaneous cancels and parallel re-bookings (CN-09, E3)" time="0.7342243">
+        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; conserves I1/I2 during simultaneous cancels and parallel re-bookings (CN-09, E3)" time="0.2905892">
         </testcase>
-        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; resolves parallel DELETE /events/:id vs POST /book without 500s or orphan bookings (EV-13)" time="0.2033984">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/concurrency/bookings-race.test.ts" timestamp="2026-12-12T09:06:28.920Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="2.5973442">
-        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04)" time="0.8257114">
-        </testcase>
-        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05)" time="0.5036653">
-        </testcase>
-        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11)" time="0.606081">
+        <testcase classname="tests/concurrency/bookings-cancel-race.test.ts" name="POST /api/bookings/:id/cancel &amp; delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) &gt; resolves parallel DELETE /events/:id vs POST /book without 500s or orphan bookings (EV-13)" time="0.1863294">
         </testcase>
     </testsuite>
-    <testsuite name="tests/concurrency/events-add-seats-race.test.ts" timestamp="2026-12-12T09:06:28.923Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="1.1696869">
-        <testcase classname="tests/concurrency/events-add-seats-race.test.ts" name="POST /api/events/:id/add-seats — atomic increment race (E-15) &gt; applies 30 parallel add-seats(+1) atomically without lost updates (10 -&gt; 40)" time="0.5944432">
+    <testsuite name="tests/concurrency/bookings-race.test.ts" timestamp="2026-12-12T10:43:55.992Z" hostname="LAPTOP-BRAFU1SS" tests="3" failures="0" errors="0" skipped="0" time="2.0390157">
+        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04)" time="0.7352652">
+        </testcase>
+        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05)" time="0.4773265">
+        </testcase>
+        <testcase classname="tests/concurrency/bookings-race.test.ts" name="POST /api/events/:id/book — concurrency &amp; contention races (B-09, B-10, EV-11) &gt; preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11)" time="0.519244">
         </testcase>
     </testsuite>
-    <testsuite name="tests/concurrency/events-create-race.test.ts" timestamp="2026-12-12T09:06:28.924Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="1.0319852">
-        <testcase classname="tests/concurrency/events-create-race.test.ts" name="POST /api/events — code uniqueness concurrency race (E-07, EV-06) &gt; handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500)" time="0.4962908">
+    <testsuite name="tests/concurrency/events-add-seats-race.test.ts" timestamp="2026-12-12T10:43:55.993Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.910679">
+        <testcase classname="tests/concurrency/events-add-seats-race.test.ts" name="POST /api/events/:id/add-seats — atomic increment race (E-15) &gt; applies 30 parallel add-seats(+1) atomically without lost updates (10 -&gt; 40)" time="0.6211031">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/concurrency/events-create-race.test.ts" timestamp="2026-12-12T10:43:55.994Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.7297465">
+        <testcase classname="tests/concurrency/events-create-race.test.ts" name="POST /api/events — code uniqueness concurrency race (E-07, EV-06) &gt; handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500)" time="0.4656246">
         </testcase>
     </testsuite>
 </testsuites>

@@ -86,8 +86,8 @@ Template: `ID | Req | Preconditions | Input / sequence | Expect HTTP | Expect DB
 | CN-09 | cancel while another user books the last seats | both outcomes consistent, I1/I2 hold | contention | concurrency | A |
 | CN-10 | tx begins before `starts_at`, waits on `events` (or `bookings`) lock until after `starts_at` | 409 EVENT_STARTED, booking stays `confirmed`, seats unchanged | stale `now()` across lock wait / unlocked `events` row in `UPDATE ... FROM` | concurrency+integration | A |
 
-### Detailed lock-wait time-boundary specifications (NOT YET EXECUTED)
-Note: The two scenarios below are **designed specifications** for Milestones 5 and 6. Neither has been executed yet because application code and PostgreSQL integration tests have not been implemented in this bootstrap package. Distinguish a two-session SQL proof (two `pg` clients executing the transaction SQL directly) from a full integration test (HTTP `POST /api/events/:id/book` or `POST /api/bookings/:id/cancel` racing against a controlled lock holder).
+### Detailed lock-wait time-boundary specifications (Executed in `bookings-atomicity-lockwait.test.ts`)
+Note: Both lock-wait time-boundary scenarios below are executed via real two-session PostgreSQL `FOR UPDATE` + `clock_timestamp()` tests in `backend/tests/integration/bookings-atomicity-lockwait.test.ts` (HTTP `POST /api/events/:id/book` and `POST /api/bookings/:id/cancel` racing against controlled `FOR UPDATE` lock holders).
 
 #### BK-15 — Booking lock wait across event start
 - **Requirement**: `E-BR-03` (past/started event cannot be booked), `I3` (rejected request mutates nothing).

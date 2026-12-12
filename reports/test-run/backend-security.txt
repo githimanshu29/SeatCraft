@@ -1,4 +1,4 @@
-Date: 2026-12-12T09:05:05Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npm run test:security -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-security.junit.xml
+Date: 2026-12-12T10:43:12Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e728549b2962677f55 | Cmd: npm run test:security -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-security.junit.xml
 
 
 > seatcraft-backend@0.1.0 test:security
@@ -7,16 +7,15 @@ Date: 2026-12-12T09:05:05Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec9
 
  RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
 
- ✓ tests/security/api-security-sweep.test.ts (4 tests) 2859ms
+ ✓ tests/security/api-security-sweep.test.ts (4 tests) 1395ms
    ✓ API security sweep against live PostgreSQL (M8.1 HARDEN) (4)
-     ✓ blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12) 739ms
-     ✓ rejects forged/alg-none/wrong-secret JWTs with 401 and forged role claims with 403 (AU-10, AU-12, EV-01) 443ms
-     ✓ prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02) 867ms
- ✓ tests/security/cors-helmet.test.ts (4 tests) 111ms
+     ✓ blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12) 375ms
+     ✓ prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02) 399ms
+ ✓ tests/security/cors-helmet.test.ts (4 tests) 59ms
 
  Test Files  2 passed (2)
       Tests  8 passed (8)
-   Start at  14:35:09
-   Duration  32.03s (import 79%, tests 17%, transform 3%)
+   Start at  16:13:14
+   Duration  12.91s (import 75%, tests 20%, transform 4%)
 
 JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/backend-security.junit.xml
