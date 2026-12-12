@@ -16,7 +16,7 @@ Failure: <real failing assertion, short>     (RED only)
 <1-3 sentences: what changed, what AI generated, what the human reviewed or changed>
 
 
-Co-authored-by: Google Antigravity (Hydrogen) <AI@users.noreply.github.com>
+Co-authored-by: Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>
 ```
 The two empty lines before the trailer are required by the PDF. `scripts/commit.sh` writes them and commits with `--cleanup=verbatim`; plain `git commit` would collapse consecutive empty lines. Check the first real commit with `git log -1 --format=%B | cat -A`: you must see two lines containing only `$` before the trailer.
 Types: test (RED/HARDEN), feat/fix/perf (GREEN), refactor, docs, build, ci, chore, style. Scopes: auth, events, bookings, search, db, api, frontend, ui, e2e, perf, ci, adr, docs.

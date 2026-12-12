@@ -1,6 +1,4 @@
-Date: 2026-12-12T10:41:12Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e728549b2962677f55 | Cmd: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-unit.junit.xml
-
-
+Date: 2026-12-12T17:14:12Z | Node: v24.20.0 | HEAD: c3406b14265b062b948be61b32caa7e2560181fb | Cmd: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-unit.junit.xml
 > seatcraft-backend@0.1.0 test:unit
 > vitest run tests/unit --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-unit.junit.xml
 
@@ -8,16 +6,16 @@ Date: 2026-12-12T10:41:12Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e72854
  RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
 
  ✓ tests/unit/money.test.ts (18 tests) 23ms
- ✓ tests/unit/bookings-schema.test.ts (13 tests) 25ms
- ✓ tests/unit/env.test.ts (11 tests) 49ms
- ✓ tests/unit/auth-schema.test.ts (7 tests) 28ms
- ✓ tests/unit/events-search-schema.test.ts (17 tests) 37ms
- ✓ tests/unit/events-schema.test.ts (27 tests) 47ms
- ✓ tests/unit/db-reliability.test.ts (2 tests) 12ms
+ ✓ tests/unit/env.test.ts (11 tests) 54ms
+ ✓ tests/unit/bookings-schema.test.ts (13 tests) 27ms
+ ✓ tests/unit/events-search-schema.test.ts (17 tests) 35ms
+ ✓ tests/unit/events-schema.test.ts (27 tests) 43ms
+ ✓ tests/unit/auth-schema.test.ts (7 tests) 23ms
+ ✓ tests/unit/db-reliability.test.ts (2 tests) 11ms
 
  Test Files  7 passed (7)
       Tests  95 passed (95)
-   Start at  16:11:14
-   Duration  3.39s (import 88%, tests 5%, worker 3%, transform 3%)
+   Start at  22:44:23
+   Duration  4.19s (import 82%, transform 11%, tests 4%, worker 3%)
 
 JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/backend-unit.junit.xml

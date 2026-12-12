@@ -1,58 +1,55 @@
-Date: 2026-12-12T10:47:10Z | Node: v24.20.0 | HEAD: fe9cefa4147f4a5f5f3897e728549b2962677f55 | Cmd: npm test -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/frontend.junit.xml
-
-
+Date: 2026-12-12T17:14:12Z | Node: v24.20.0 | HEAD: c3406b14265b062b948be61b32caa7e2560181fb | Cmd: npm test -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/frontend.junit.xml
 > seatcraft-frontend@0.1.0 test
 > vitest run --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/frontend.junit.xml
 
 
  RUN  v5.1.2 E:/Incubyte/SeatCraft/frontend
 
- ✓ tests/SignedOutPage.test.tsx (2 tests) 1722ms
-   ✓ SignedOutPage (2)
-     ✓ supports keyboard tab switch, autocomplete attrs, and password Show/Hide toggle 443ms
-     ✓ validates client fields and maps server details[], 429 wait, and pending state 1276ms
- ✓ tests/AdminEventsAddEdit.test.tsx (2 tests) 2241ms
-   ✓ AdminPage add and edit event (2)
-     ✓ prefills Edit dialog from Events tab and sends only changed fields on PUT 869ms
-     ✓ validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN 1369ms
- ✓ tests/AppShellAndGuards.test.tsx (3 tests) 1408ms
+ ✓ tests/AppShellAndGuards.test.tsx (3 tests) 1241ms
    ✓ AppShell and route guards (3)
-     ✓ hides Admin nav, blocks /admin for user role, toggles theme, and signs out 841ms
-     ✓ denies /admin for regular user and allows /admin + Admin nav for admin role 371ms
- ✓ tests/BookDialog.test.tsx (2 tests) 1183ms
+     ✓ hides Admin nav, blocks /admin for user role, toggles theme, and signs out 726ms
+     ✓ denies /admin for regular user and allows /admin + Admin nav for admin role 343ms
+ ✓ tests/AdminEventsAddEdit.test.tsx (2 tests) 2013ms
+   ✓ AdminPage add and edit event (2)
+     ✓ prefills Edit dialog from Events tab and sends only changed fields on PUT 727ms
+     ✓ validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN 1284ms
+ ✓ tests/SignedOutPage.test.tsx (2 tests) 1555ms
+   ✓ SignedOutPage (2)
+     ✓ validates client fields and maps server details[], 429 wait, and pending state 1283ms
+ ✓ tests/BookDialog.test.tsx (2 tests) 952ms
    ✓ BookEventDialog and printed TicketStub (2)
-     ✓ opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref 651ms
-     ✓ refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED 529ms
- ✓ tests/EventsSearchFilters.test.tsx (2 tests) 1064ms
+     ✓ opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref 457ms
+     ✓ refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED 493ms
+ ✓ tests/EventsSearchFilters.test.tsx (2 tests) 936ms
    ✓ EventsPage search and filters (2)
-     ✓ hydrates URL filters into /api/events/search and supports Past events + Clear filters 423ms
-     ✓ debounces text filters, syncs URL query string, and blocks invalid minPrice > maxPrice 638ms
- ✓ tests/GlobalStates.test.tsx (3 tests) 938ms
-   ✓ Global states and route recovery (3)
-     ✓ shows offline banner on network drop and removes it when back online 528ms
- ✓ tests/AdminDeleteEvent.test.tsx (1 test) 797ms
+     ✓ hydrates URL filters into /api/events/search and supports Past events + Clear filters 352ms
+     ✓ debounces text filters, syncs URL query string, and blocks invalid minPrice > maxPrice 581ms
+ ✓ tests/AdminDeleteEvent.test.tsx (1 test) 790ms
    ✓ AdminPage delete event (1)
-     ✓ requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete 794ms
- ✓ tests/BookingsPage.test.tsx (2 tests) 865ms
-   ✓ BookingsPage (2)
-     ✓ shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm 760ms
- ✓ tests/AdminAddSeats.test.tsx (1 test) 873ms
+     ✓ requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete 788ms
+ ✓ tests/GlobalStates.test.tsx (3 tests) 750ms
+   ✓ Global states and route recovery (3)
+     ✓ shows offline banner on network drop and removes it when back online 467ms
+ ✓ tests/AdminAddSeats.test.tsx (1 test) 769ms
    ✓ AdminPage add seats (1)
-     ✓ shows current and projected seats before confirming, validates input, and updates split-flap after POST 868ms
- ✓ tests/EventsPage.test.tsx (2 tests) 714ms
+     ✓ shows current and projected seats before confirming, validates input, and updates split-flap after POST 767ms
+ ✓ tests/EventsPage.test.tsx (2 tests) 556ms
    ✓ EventsPage programme (2)
-     ✓ shows skeleton while loading, renders month groups, INR prices, seat states, and Show more 592ms
- ✓ tests/authSession.test.ts (2 tests) 48ms
- ✓ tests/App.test.tsx (1 test) 222ms
- ✓ tests/eventPlate.test.ts (4 tests) 29ms
- ✓ tests/apiErrors.test.ts (2 tests) 7ms
+     ✓ shows skeleton while loading, renders month groups, INR prices, seat states, and Show more 445ms
+ ✓ tests/BookingsPage.test.tsx (2 tests) 781ms
+   ✓ BookingsPage (2)
+     ✓ shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm 673ms
+ ✓ tests/authSession.test.ts (2 tests) 39ms
+ ✓ tests/App.test.tsx (1 test) 167ms
+ ✓ tests/eventPlate.test.ts (4 tests) 21ms
+ ✓ tests/apiErrors.test.ts (2 tests) 5ms
 
  Test Files  14 passed (14)
       Tests  29 passed (29)
-   Start at  16:17:12
-   Duration  37.90s (environment 52%, tests 17%, import 16%, setup 13%, transform 1%)
+   Start at  22:44:43
+   Duration  29.00s (environment 51%, tests 20%, import 15%, setup 13%, transform 1%)
 
-Environment  jsdom was created 14 times · 36.75s total, 52% of tracked time
+Environment  jsdom was created 14 times · 27.36s total, 51% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

@@ -1,6 +1,6 @@
 # Seatcraft Test Report
 
-Verified test, coverage, security, concurrency, property, mutation, accessibility, query-plan, and load-benchmark results recorded on commit `fe9cefa` (Node `v24.20.0`, PostgreSQL 16).
+Verified test, coverage, security, concurrency, property, mutation, accessibility, query-plan, and load-benchmark results recorded in `reports/test-run/` (full Docker/Vitest baseline captured at `fe9cefa`, `e2e-axe` captured at `b556d1d`, and all `8` Playwright E2E specs verified in CI `#90` at `42f7687`, Node `v24.20.0`, PostgreSQL 16; subsequent commits are docs/config only).
 
 ## 1. Automated Suite Summary (`reports/test-run/`)
 
@@ -17,7 +17,7 @@ Verified test, coverage, security, concurrency, property, mutation, accessibilit
 | **Frontend V8 Coverage** | `npx vitest run --coverage` | 14 | 29 | Passed (`0`) | [`frontend-coverage.txt`](test-run/frontend-coverage.txt) |
 | **Frontend Axe Accessibility Sweep** | `npx playwright test e2e/axe-all-routes.spec.ts` | 1 | 1 | Passed (`0`) | [`e2e-axe.txt`](test-run/e2e-axe.txt) |
 
-- Static checks run on `fe9cefa`: `backend` (`lint`, `typecheck`, `build`) -> exit `0`; `frontend` (`lint`, `typecheck`, `build`) -> exit `0`.
+- Static checks (`lint`, `typecheck`, `build`) passed on `42f7687` (`CI #90`, backend & frontend).
 - Live full 8-spec `npm run test:e2e` suite (`frontend/e2e/`): passed across all `8` specs in Milestone 7 and verified green in GitHub Actions Run `#90` (`42f7687`, `.github/workflows/ci.yml` `frontend-e2e` job).
 
 ---

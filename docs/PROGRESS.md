@@ -1,8 +1,8 @@
 # Progress
 
 Current milestone: 9 (Final Hardening & Release)
-Current slice: T11 complete — T12 manual submission checklist & v1.0.0 release
-Last milestone tag: m8 (`832c95b` on `main`, merged through `aa536c1`)
+Current slice: Final docs polish (`D1`–`D8`) complete on `feature`; human submission checklist remaining
+Last milestone tag: m9 (`e1d76e5` on `main`; `feature` ahead with D1–D8 doc polish)
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -34,10 +34,9 @@ Last milestone tag: m8 (`832c95b` on `main`, merged through `aa536c1`)
 ## Milestone 8 - Reliability and performance (Tier 1, `m8`)
 - [x] `M8.1`–`M8.4` complete (`tests/security/api-security-sweep.test.ts`, enforced coverage thresholds in `reports/coverage-summary.md`, `k6` `smoke`, `booking-contention`, and `ramp` benchmarks recorded in `reports/perf/k6-benchmark.md`).
 
-## Milestone 9 - Final Hardening (`T1`–`T11` complete; `T12` human checklist remaining)
-- [x] `T1`–`T3`: Cleaned draft/local-path markers across docs, added `scripts/list-untrailered-commits.sh` & untrailered disclosure in `docs/ai-usage-log.md`, saved raw `reports/test-run/*` logs + JUnit XML + frontend V8 coverage (`86.45%` stmts / `89.33%` lines).
-- [x] `T4`–`T6`: Added `TRUST_PROXY` (`RED`->`GREEN`), per-user `BOOKING_RATE_LIMIT_MAX` write throttling (`RED`->`GREEN`), and `bookings.repository.ts` `mapBookingRow` + helper `REFACTOR` (`45` backend files / `216` tests passing, `90.30%` stmts / `92.78%` lines).
-- [x] `T7`–`T10`: Completed Linux `node:24-slim` StrykerJS run across 4 pure modules (`57.47%` overall, `money.ts` `88.89%`, `bookings.schema.ts` `0` non-string survivors), authored `ADR-0010`, captured filtered Events / Book dialog / `320px` screenshots + `reports/test-run/e2e-axe.txt`, and extended `.github/workflows/ci.yml` (`frontend-e2e` + backend coverage + manual `mutation-pure`).
-- [x] `T11`: Created `reports/test-report.md` and aligned `PROGRESS.md`, `00-requirements-matrix.md`, `07-submission-checklist.md`, `coverage-summary.md`, `04-adversarial-matrix.md`, `deployment-guide.md`, and `README.md` against the final verified run.
+## Milestone 9 - Final Hardening (`m9` + Docs Polish)
+- [x] Proxy-safe rate limiting (`TRUST_PROXY` RED->GREEN), per-user write throttling (`BOOKING_RATE_LIMIT_MAX` RED->GREEN), `bookings.repository.ts` `mapBookingRow` & cancel helper `REFACTOR` (`45` backend files / `216` tests passing, `90.30%` stmts / `92.78%` lines).
+- [x] Linux `node:24-slim` StrykerJS run across 4 pure modules (`57.47%` overall, `money.ts` `88.89%`, `bookings.schema.ts` `0` non-string survivors), `ADR-0010`, Playwright screenshots + `reports/test-run/e2e-axe.txt`, `.github/workflows/ci.yml` (`frontend-e2e` passing in CI `#90` on `42f7687`), and `reports/test-report.md`.
+- [x] Governance & README polish: quoted `ADMIN_NAME` in `backend/.env.example`, added `Quick Start` + `Deployment` + `Known Limitations`, reconciled `My AI Usage` counts (`22 / 184` untrailered across branches) and `prompts/` inventory, and untracked `docs/interview-notes.md` & `docs/deployment-guide.md` from `HEAD` via `.gitignore`.
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)
