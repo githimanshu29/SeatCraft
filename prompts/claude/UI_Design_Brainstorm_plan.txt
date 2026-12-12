@@ -1,5 +1,8 @@
 
 
-This was supposed to commit way before......................
+
 
 https://claude.ai/share/861223dd-6653-4a3b-a905-7db85274d2cb
+
+
+tool-> claude-chat(sonnet5.5 + efforts High)
