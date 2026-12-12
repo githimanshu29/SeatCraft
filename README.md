@@ -85,7 +85,7 @@ Enforced in TypeScript/Zod and PostgreSQL constraints ([`docs/02-business-rules.
 
 - **Node.js `>= 24.0.0`** and `npm`
 - **Docker** (used for local PostgreSQL 16 via Docker Compose and Testcontainers backend integration tests)
-- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (for example `C:\path\to\SeatCraft`), not a lowercase drive letter (`c:\...`).
+- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (`<DRIVE>:/path/to/SeatCraft`), not a lowercase drive letter.
 
 ### 1. Start PostgreSQL 16
 
@@ -271,7 +271,7 @@ cd ../frontend && npm run lint && npm run format:check && npm run typecheck && n
 - **Local-only load benchmarks**: `k6` profiles ([`reports/perf/k6-benchmark.md`](reports/perf/k6-benchmark.md)) measured local Docker PostgreSQL throughput only (`BOOKING_RATE_LIMIT_MAX=0` required post-T5 for single-token contention runs).
 - **Not deployed live yet**: Live Deployment Status stays local-only; cross-origin deployment still requires reading `VITE_API_BASE_URL` in [`frontend/src/app/api.ts`](frontend/src/app/api.ts) or configuring a same-origin proxy.
 - **Docker dependency for DB suites**: Backend integration, security, concurrency, and stateful property suites require a running Docker daemon for Testcontainers.
-- **Windows drive-letter sensitivity**: Vitest 5 module resolution on Windows requires running commands from an uppercase drive path (`E:\...`, not `e:\...`).
+- **Windows drive-letter sensitivity**: Vitest 5 module resolution on Windows requires running commands from an uppercase Windows drive letter rather than lowercase.
 
 ---
 

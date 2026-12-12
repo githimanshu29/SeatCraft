@@ -4,14 +4,14 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 
 ## Gate: non-negotiable (from the PDF)
 - [x] New repository; first commit dated after the assessment was received (date: `2026-12-10`). `node scripts/audit-history.mjs --received-on 2026-12-10` confirms author and committer metadata (`0850ca0` created `2026-12-11T05:22:21+05:30`).
-- [x] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository. All code reviewed and understood.
+- [ ] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository; all code reviewed and understood. *(Human attestation required before submission.)*
 - [x] Red-Green-Refactor visible: audit shows RED before GREEN for every backend behaviour; RED commits quote real failures (`docs/tdd-evidence/` + commit history).
-- [x] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; commits without a trailer are disclosed and confirmed in `docs/ai-usage-log.md`.
+- [x] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; untrailered merges, prompt exports, and bootstrap commits are disclosed in `docs/ai-usage-log.md`.
 - [x] README has a detailed section titled exactly `My AI Usage`: tools, how each was used, review of generated code, wrong suggestions handled, TDD kept under control, benefits/limits, reflection (`README.md`).
-- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(M0–M6 Antigravity, ChatGPT, and Claude committed; Milestones 7–9 Antigravity exports pending before `main` merge.)*
+- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(M0–M6 Antigravity, ChatGPT, and Claude share links committed; Milestones 7–9 & final docs-pass Antigravity exports not yet exported.)*
 - [x] Test report present (`reports/test-report.md`) with real results (`reports/test-run/*`).
 - [x] README: project explanation, backend setup, frontend setup, screenshots of the final app (`README.md`, `reports/screenshots/`).
-- [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay. *(Human executes in T12.)*
+- [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay. *(Human executes on final `main` tip.)*
 
 ## Functional (PDF requirements)
 - [x] All 11 endpoints exist with the exact routes; behaviour matches `docs/02-business-rules.md`.
@@ -21,7 +21,7 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] PostgreSQL is a real database in dev, test, CI. No in-memory DB (`docker-compose.yml`, Testcontainers, `.github/workflows/ci.yml`).
 
 ## Quality
-- [x] Backend: lint, typecheck, unit, integration, concurrency, property all pass (`45` files, `216` tests, `reports/test-run/backend-*.txt`). *(Clean-clone final verification happens on CI / T12 push.)*
+- [x] Backend: lint, typecheck, unit, integration, concurrency, property all pass (`45` files, `216` tests, `reports/test-run/backend-*.txt`). *(Verified in GitHub Actions Run `#90` on `42f7687`.)*
 - [x] Frontend: lint, typecheck, component tests (`14` files, `29` tests), build, and live `axe-all-routes` pass (`reports/test-run/frontend.txt`, `reports/test-run/e2e-axe.txt`); `frontend-e2e` job wired in `.github/workflows/ci.yml`.
 - [x] Coverage numbers recorded (`reports/coverage-summary.md`: backend `90.30%` stmts / `92.78%` lines; frontend `86.45%` stmts / `89.33%` lines).
 - [x] Mutation report for 4 pure modules (`money.ts`, `bookings.schema.ts`, `events.schema.ts`, `auth.schema.ts`) with survivor notes and DB/HTTP review mapping (`reports/mutation/notes.md`, `mutation.json`, `index.html`).

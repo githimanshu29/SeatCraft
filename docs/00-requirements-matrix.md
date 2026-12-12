@@ -47,7 +47,7 @@ Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). *
 | E-DEL-03 | "A test report showing the results of your test suite." | PDF p3 | reports | `reports/test-report.md` from real runs | Vitest / Playwright / Stryker / k6 | `reports/test-report.md`, `reports/test-run/*` | done |
 | E-DEL-04 | "AI chat history in a prompts/ folder... exactly as your tool exports... Every session... Do not summarise, edit or convert... redact credentials, personal information and local file paths... If a tool cannot export... paste a complete copy... name the tool." | PDF p3-4 | human | M0–M6 Antigravity, ChatGPT, Claude present; M7–M9 pending final export | provenance checklist | `prompts/` (`m0`–`m6` + Claude/ChatGPT; `m7`–`m9` pending) | todo |
 | E-DEL-05 | "Fresh submission: Start a new repository... first commit must be dated after you received this assessment... not reused" | PDF p4 | git | first commit (`0850ca0`, `2026-12-11`) > receipt date (`2026-12-10`) | audit-history | `node scripts/audit-history.mjs --received-on 2026-12-10` | done |
-| E-DEL-06 | "Plagiarism is strictly forbidden... submitting code copied from other repositories" | PDF p4 | human | all code reviewed and understood; no pasted repos | interview readiness | Human-reviewed code & third-party skill notice in `.gitignore` / `README.md` | done |
+| E-DEL-06 | "Plagiarism is strictly forbidden... submitting code copied from other repositories" | PDF p4 | human | all code reviewed and understood; no pasted repos | interview readiness | Human attestation required (third-party skill paths excluded in `.gitignore`) | todo |
 
 ## B. Necessary technical decisions (not in the PDF)
 | ID | Decision | Where recorded |

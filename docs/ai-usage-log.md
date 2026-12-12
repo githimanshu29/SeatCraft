@@ -23,7 +23,7 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Reorganized local setup/prompt guides into gitignored `setup/`, created `prompts/` exports, installed hooks, created `feature` branch, reviewed diffs, and executed M0/M1 commits onto `feature` and `main` (tag `m1`).
 - Wrong or rejected suggestions (with what was wrong):
   - Initial `START_HERE.md` commit instructions had indented `MSG` inside a markdown list causing bash heredoc paste issues; fixed to column-0 blocks.
-  - Vitest 5.1.2 hit a Windows drive-letter casing error when invoked from lowercase `e:\`; resolved by running from uppercase `E:\`.
+  - Vitest 5.1.2 hit a Windows drive-letter casing error when invoked from a lowercase drive path; resolved by running from an uppercase Windows drive letter.
   - Prettier caught formatting issues in `src/config/env.ts` (`F-05` GREEN) and `tests/integration/db-constraints.test.ts` (`F-07b` GREEN) before commit; fixed with Prettier without altering logic/assertions.
   - `.gitleaks.toml` initially missed `seatcraft` as a localhost dev password and `.env.example`'s placeholder string inside `prompts/antigravity/2026-12-11_01_m0-m1.jsonl`, causing the first CI run to fail until fixed in `Fix .gitleaks.toml`.
   - Milestone 1 originally omitted `src/server.ts` startup/shutdown, used generic `.toThrow()` in `db-constraints.test.ts`, allowed `--passWithNoTests` on empty test scripts, placed Supertest HTTP tests in `tests/unit/`, and had `engines.node >=22.0.0`; all caught in foundation audit and corrected before finishing Milestone 2.
