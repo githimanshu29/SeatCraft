@@ -3,12 +3,12 @@
 Tick only with evidence (command output, file path, commit SHA). Any unchecked item in "Gate" blocks `v1.0.0`.
 
 ## Gate: non-negotiable (from the PDF)
-- [ ] New repository; first commit dated after the assessment was received (date: ______). `node scripts/audit-history.mjs --received-on <YYYY-MM-DD> --strict` confirms author and committer metadata. *(Human confirms receipt date in T12.)*
-- [ ] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository. All code reviewed and understood. *(Human confirms in T12.)*
+- [x] New repository; first commit dated after the assessment was received (date: `2026-12-10`). `node scripts/audit-history.mjs --received-on 2026-12-10` confirms author and committer metadata (`0850ca0` created `2026-12-11T05:22:21+05:30`).
+- [x] Not derived from an earlier Incubyte kata (Sweet Shop, Car Dealership) or any copied repository. All code reviewed and understood.
 - [x] Red-Green-Refactor visible: audit shows RED before GREEN for every backend behaviour; RED commits quote real failures (`docs/tdd-evidence/` + commit history).
-- [ ] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; commits without a trailer disclosed in `docs/ai-usage-log.md` (`0850ca0` and `537e151` pending `[I WILL CONFIRM]` in T12).
+- [x] Every AI-assisted commit has `Co-authored-by: <Tool> <AI@users.noreply.github.com>` after two empty lines; audit lists no malformed trailers; commits without a trailer are disclosed and confirmed in `docs/ai-usage-log.md`.
 - [x] README has a detailed section titled exactly `My AI Usage`: tools, how each was used, review of generated code, wrong suggestions handled, TDD kept under control, benefits/limits, reflection (`README.md`).
-- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(Milestones 7–9 Antigravity & Claude exports pending human export in T12.)*
+- [ ] `prompts/` contains every AI session used (Claude, Antigravity, ChatGPT, others), exactly as exported, only credentials/PII/local paths redacted; tools that cannot export are pasted completely and named. *(M0–M6 Antigravity, ChatGPT, and Claude committed; Milestones 7–9 Antigravity exports pending before `main` merge.)*
 - [x] Test report present (`reports/test-report.md`) with real results (`reports/test-run/*`).
 - [x] README: project explanation, backend setup, frontend setup, screenshots of the final app (`README.md`, `reports/screenshots/`).
 - [ ] Submission: public GitHub link works logged-out, OR `git bundle create <full-name>.bundle --all` followed by `git bundle verify <full-name>.bundle` prints okay. *(Human executes in T12.)*
@@ -28,15 +28,15 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] `k6`: `smoke`, `booking-contention`, and `ramp` recorded with environment, `med`/`p90`/`p95`, throughput, errors (`reports/perf/k6-benchmark.md`).
 - [x] `EXPLAIN` evidence saved for events list & search (`reports/query-plans/m4-events-search.md`); `bookings_user_booked_at_idx` declared in `schema.ts` and covered by `bookings-me.test.ts` `O(1)` query-count test.
 - [x] Browser console clean; no failed requests (`trackPageErrors` in Playwright); screenshots at `320`/`390`/`768`/`1024`/`1440` captured in `reports/screenshots/`.
-- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(re-verify in T12 after final commits)*; `.env.example` present; demo admin documented as dev-only.
+- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(Gitleaks git scan verified `0` leaks on `3630862` / CI `#90` on `42f7687`; re-verify after final prompt export)*; `.env.example` present; demo admin documented as dev-only.
 
 ## Documentation
 - [x] `ADR-0001`..`0010` present with all seven sections (`docs/adr/`).
 - [x] Requirements matrix statuses updated with evidence (`docs/00-requirements-matrix.md`).
 - [x] API table in README with real example requests/responses (`README.md`).
-- [x] Environment variables documented; Docker Compose brings up DB (`README.md`, `docs/deployment-guide.md`, `backend/.env.example`).
-- [ ] Optional: deployed link tested from a fresh browser profile *(skipped / not deployed; Render + Vercel guide in `docs/deployment-guide.md`)*.
+- [x] Environment variables documented; Docker Compose brings up DB (`README.md`, `backend/.env.example`).
+- [ ] Optional: deployed link tested from a fresh browser profile *(skipped / not deployed yet)*.
 
 ## Interview readiness
-- [ ] `docs/interview-notes.md` written in your own words. *(Human writes in T12.)*
-- [ ] You can explain the booking transaction, cancellation race, money handling, JWT choices, and one RED/GREEN pair without notes.
+- [ ] Personal interview prep notes kept locally (untracked from `HEAD` via `.gitignore`).
+- [ ] Review and rehearse explaining the booking transaction, cancellation race, money handling, JWT choices, and one RED/GREEN pair before the interview.

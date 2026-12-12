@@ -53,4 +53,4 @@ Note: `audit-history.mjs` checks recorded Git `author` and `committer` metadata 
 - Gravitas, impeccable, unslop and similar are workflow aids. They do not change model quality; do not claim they do. Review a skill's files (and any hooks or install scripts) before installing; install nothing you did not read. Record each installed external skill with its source URL and commit in `docs/ai-usage-log.md`.
 
 ## Interview readiness
-Keep `docs/interview-notes.md`: for each ADR one paragraph in your own words; three bugs AI introduced or missed; the concurrency story (why a single conditional UPDATE is enough); what you would change with more time. Rehearse explaining one RED/GREEN pair from `git show`.
+Keep personal prep notes locally (gitignored from `HEAD`): for each ADR one paragraph in your own words; three bugs AI introduced or missed; the concurrency story (why a single conditional UPDATE is enough); what you would change with more time. Rehearse explaining one RED/GREEN pair from `git show`.

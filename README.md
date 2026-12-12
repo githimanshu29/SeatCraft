@@ -2,7 +2,7 @@
 
 Seatcraft is a full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)** for the Incubyte TDD Kata assessment (`docs/source/Event_Ticket_Booking_System_Incubyte_Assessment.pdf`). It models a real box-office ticketing domain where concurrency correctness, transactional seat conservation, strict input validation, role-based access control, and responsive accessibility are verified end to end against real PostgreSQL.
 
-> **Live Deployment Status (Optional PDF Deliverable):** Not deployed live. A step-by-step **Render (PostgreSQL 16 + Node API) + Vercel (Vite React SPA)** guide is documented in [`docs/deployment-guide.md`](docs/deployment-guide.md), noting the two frontend environment-wiring items (`VITE_API_BASE_URL` and `frontend/vercel.json`) to add before pushing for live cross-origin hosting.
+> **Live Deployment Status (Optional PDF Deliverable):** Not deployed live. Full local setup and verification instructions are below (when deploying cross-origin with Render + Vercel, wire `VITE_API_BASE_URL` and SPA rewrite rules in `frontend/vercel.json`).
 
 ---
 
@@ -420,7 +420,7 @@ I treated AI tools as pair programmers working inside strict process guardrails 
 
 - **ChatGPT**: Used in the initial brainstorming phase for architecture trade-offs, judging workflow pacing, and evaluating intermediate repository readiness ([`prompts/chatgpt/`](prompts/chatgpt/)).
 - **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, and the "Box Office" visual direction plan ([`prompts/claude/`](prompts/claude/)).
-- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 8 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks. Raw JSONL session exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) are `2026-12-11_01_m0-m1.jsonl`, `2026-12-11_01_m0-m2.jsonl`, `2026-12-11_02_m3.jsonl`, `2026-12-11_03_m4.jsonl`, `2026-12-11_04_m5.jsonl`, and `2026-12-11_05_m6.jsonl`.
+- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 9 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks. Raw JSONL session exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) cover Milestones 0–6 (`2026-12-11_01_m0-m1.jsonl` through `2026-12-11_05_m6.jsonl`); Milestones 7–9 exports are pending final submission export before merging to `main`.
 
 ### How Generated Code and Tests Were Reviewed
 

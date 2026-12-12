@@ -18,7 +18,7 @@ Verified test, coverage, security, concurrency, property, mutation, accessibilit
 | **Frontend Axe Accessibility Sweep** | `npx playwright test e2e/axe-all-routes.spec.ts` | 1 | 1 | Passed (`0`) | [`e2e-axe.txt`](test-run/e2e-axe.txt) |
 
 - Static checks run on `fe9cefa`: `backend` (`lint`, `typecheck`, `build`) -> exit `0`; `frontend` (`lint`, `typecheck`, `build`) -> exit `0`.
-- Live full 8-spec `npm run test:e2e` suite (`frontend/e2e/`): passed in Milestone 7 (`8` specs) and wired into `.github/workflows/ci.yml` (`frontend-e2e` job; CI execution pending push).
+- Live full 8-spec `npm run test:e2e` suite (`frontend/e2e/`): passed across all `8` specs in Milestone 7 and verified green in GitHub Actions Run `#90` (`42f7687`, `.github/workflows/ci.yml` `frontend-e2e` job).
 
 ---
 

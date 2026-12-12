@@ -187,6 +187,6 @@ a82e248 | 2026-12-11T08:19:37+05:30 | commit | docs(prompts): add ChatGPT discus
 | `4a20aee` | `2026-12-11T12:14:29+05:30` | `prompt export` | Raw Antigravity M0-M2 transcript export into `prompts/antigravity/` |
 | `a6376e9` | `2026-12-11T08:19:49+05:30` | `merge` | Human `--no-ff` milestone 1 merge into `main` |
 | `a82e248` | `2026-12-11T08:19:37+05:30` | `prompt export` | Raw ChatGPT discussions and Antigravity M0-M1 transcript into `prompts/` |
-| `537e151` | `2026-12-11T06:21:39+05:30` | `docs` | Marked Milestone 0 complete in `docs/PROGRESS.md` and normalised PDF filenames — AI involvement: [I WILL CONFIRM] |
+| `537e151` | `2026-12-11T06:21:39+05:30` | `docs` | Marked Milestone 0 complete in `docs/PROGRESS.md` and normalised PDF filenames — AI involvement: Human commit of Milestone 0 progress checklist and filename cleanup using AI-drafted docs. |
 | `0dbe4a7` | `2026-12-11T05:51:01+05:30` | `prompt export` | Added raw ChatGPT and Claude planning transcripts into `prompts/` |
-| `0850ca0` | `2026-12-11T05:22:21+05:30` | `other` | Initialized repository charter, governance scripts, hooks, skills, and assessment PDFs — AI involvement: [I WILL CONFIRM] |
+| `0850ca0` | `2026-12-11T05:22:21+05:30` | `other` | Initialized repository charter, governance scripts, hooks, skills, and assessment PDFs — AI involvement: Human bootstrap commit of governance scripts, hooks, skills, and charter drafted with Claude/ChatGPT. |
