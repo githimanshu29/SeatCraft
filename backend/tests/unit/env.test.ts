@@ -68,4 +68,17 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...validBaseEnv, AUTH_RATE_LIMIT_MAX: '-1' })).toThrow();
     expect(() => parseEnv({ ...validBaseEnv, AUTH_RATE_LIMIT_MAX: '1001' })).toThrow();
   });
+
+  it('validates TRUST_PROXY default (0), integer hops, and rejects negative or non-integer values', () => {
+    const defaulted = parseEnv({ ...validBaseEnv, TRUST_PROXY: undefined });
+    expect(defaulted.TRUST_PROXY).toBe(0);
+
+    expect(parseEnv({ ...validBaseEnv, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+    expect(parseEnv({ ...validBaseEnv, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
+
+    expect(() => parseEnv({ ...validBaseEnv, TRUST_PROXY: '-1' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, TRUST_PROXY: '1.5' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, TRUST_PROXY: 'true' })).toThrow();
+    expect(() => parseEnv({ ...validBaseEnv, TRUST_PROXY: '11' })).toThrow();
+  });
 });

@@ -42,4 +42,59 @@ describe('/api/auth rate limiting (A-17, C-01)', () => {
       expect(res.status).not.toBe(429);
     }
   });
+
+  it('gives distinct X-Forwarded-For clients separate buckets when TRUST_PROXY=1', async () => {
+    const app = createApp({
+      env: createTestEnv('postgresql://localhost:5432/unused', {
+        AUTH_RATE_LIMIT_MAX: 1,
+        TRUST_PROXY: 1,
+      }),
+    });
+
+    const firstClient = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .send({ email: 'user@example.com', password: 'wrong-password' });
+    expect(firstClient.status).not.toBe(429);
+
+    const firstClientBlocked = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .send({ email: 'user@example.com', password: 'wrong-password' });
+    expect(firstClientBlocked.status).toBe(429);
+
+    const secondClient = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.11')
+      .send({ email: 'user@example.com', password: 'wrong-password' });
+    expect(secondClient.status).not.toBe(429);
+  });
+
+  it('ignores X-Forwarded-For spoofing when TRUST_PROXY=0', async () => {
+    const app = createApp({
+      env: createTestEnv('postgresql://localhost:5432/unused', {
+        AUTH_RATE_LIMIT_MAX: 1,
+        TRUST_PROXY: 0,
+      }),
+    });
+
+    const firstAttempt = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.20')
+      .send({ email: 'user@example.com', password: 'wrong-password' });
+    expect(firstAttempt.status).not.toBe(429);
+
+    const spoofedAttempt = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.21')
+      .send({ email: 'user@example.com', password: 'wrong-password' });
+    expect(spoofedAttempt.status).toBe(429);
+    expect(spoofedAttempt.body).toEqual({
+      error: {
+        code: 'RATE_LIMITED',
+        message: expect.any(String),
+        requestId: spoofedAttempt.headers['x-request-id'],
+      },
+    });
+  });
 });
