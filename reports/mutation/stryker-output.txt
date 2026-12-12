@@ -1,0 +1,1110 @@
+Date: 2026-12-12T10:04:06Z | Node: v24.24.0 | Container: node:24-slim (Linux) | HEAD: unknown | Cmd: npm run mutation
+
+
+> seatcraft-backend@0.1.0 mutation
+> stryker run
+
+[32m10:04:16 (228) INFO ProjectReader[39m Found 4 of 52 file(s) to be mutated.
+[32m10:04:17 (228) INFO Instrumenter[39m Instrumented 4 source file(s) with 310 mutant(s)
+[32m10:04:18 (228) INFO ConcurrencyTokenProvider[39m Creating 4 test runner process(es).
+[32m10:04:20 (228) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m10:04:28 (228) INFO DryRunExecutor[39m Initial test run succeeded. Ran 82 tests in 5 seconds (net 138.73700200000167 ms, overhead 5075.262997999998 ms).
+[33m10:04:28 (228) WARN MutantTestPlanner[39m Detected 140 static mutants (45% of total) that are estimated to take 78% of the time running the tests!
+  You might want to enable "ignoreStatic" to ignore these static mutants for your next run. 
+  For more information about static mutants visit: https://stryker-mutator.io/docs/mutation-testing-elements/static-mutants
+  (disable "warnings.slow" to ignore this warning)
+
+All tests
+  auth-schema.test.ts
+    ✓ auth schemas (A-01..A-09) > trims name/email and lowercases email in registerBodySchema [line 5] (killed 11)
+    ~ auth schemas (A-01..A-09) > rejects invalid registration payload: blank name [line 28] (covered 1)
+    ~ auth schemas (A-01..A-09) > rejects invalid registration payload: name > 80 chars [line 28] (covered 1)
+    ✘ auth schemas (A-01..A-09) > rejects invalid registration payload: invalid email [line 28] (covered 0)
+    ~ auth schemas (A-01..A-09) > rejects invalid registration payload: password < 8 chars [line 28] (covered 1)
+    ~ auth schemas (A-01..A-09) > rejects invalid registration payload: password > 128 chars [line 28] (covered 1)
+    ✓ auth schemas (A-01..A-09) > lowercases email and validates login credentials [line 32] (killed 2)
+  bookings-schema.test.ts
+    ✓ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > accepts valid positive safe-integer tickets [line 8] (killed 3)
+    ✓ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > validates bookingIdParamSchema UUID params [line 16] (killed 1)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: missing field [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: zero [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: negative [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: float [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: string [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: null [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: boolean [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: array [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: object [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: Infinity (1e309) [line 35] (covered 0)
+    ✘ bookTicketsBodySchema — tickets validation matrix (B-01, BK-01) > rejects invalid tickets input: unsafe integer (2^53) [line 35] (covered 0)
+  events-schema.test.ts
+    ✓ createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code [line 19] (killed 37)
+    ~ createEventBodySchema (E-01, E-05) > rejects too short code [line 54] (covered 59)
+    ✓ createEventBodySchema (E-01, E-05) > rejects code > 32 chars [line 54] (killed 2)
+    ~ createEventBodySchema (E-01, E-05) > rejects leading dash [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects space in code [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects cyrillic lookalike in code [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects blank name [line 54] (covered 59)
+    ✓ createEventBodySchema (E-01, E-05) > rejects control char in name [line 54] (killed 9)
+    ~ createEventBodySchema (E-01, E-05) > rejects name > 120 chars [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects blank venue [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects control char in venue [line 54] (covered 61)
+    ~ createEventBodySchema (E-01, E-05) > rejects venue > 120 chars [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects unknown category [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects category wrong case [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects startsAt missing offset [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects startsAt invalid calendar [line 54] (covered 59)
+    ✓ createEventBodySchema (E-01, E-05) > rejects 3dp price [line 54] (killed 7)
+    ~ createEventBodySchema (E-01, E-05) > rejects float artifact price [line 54] (covered 53)
+    ~ createEventBodySchema (E-01, E-05) > rejects negative price [line 54] (covered 42)
+    ~ createEventBodySchema (E-01, E-05) > rejects string price [line 54] (covered 18)
+    ✓ createEventBodySchema (E-01, E-05) > rejects price above max [line 54] (killed 6)
+    ✓ createEventBodySchema (E-01, E-05) > rejects negative seats [line 54] (killed 1)
+    ~ createEventBodySchema (E-01, E-05) > rejects decimal seats [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects string seats [line 54] (covered 59)
+    ~ createEventBodySchema (E-01, E-05) > rejects seats above max [line 54] (covered 59)
+    ✓ createEventBodySchema (E-01, E-05) > lists allowed categories in category validation message [line 59] (killed 1)
+    ✓ createEventBodySchema (E-01, E-05) > accepts partial updates in updateEventBodySchema and rejects empty objects [line 70] (killed 5)
+  events-search-schema.test.ts
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults [line 5] (killed 37)
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars [line 54] (killed 1)
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name [line 54] (killed 1)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: venue > 100 chars [line 54] (covered 49)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: unknown category [line 54] (covered 5)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: capitalized category [line 54] (covered 5)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: category with trailing space [line 54] (covered 5)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: negative minPrice [line 54] (covered 55)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: 3dp maxPrice [line 54] (covered 64)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: non-numeric minPrice [line 54] (covered 14)
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: blank minPrice [line 54] (killed 2)
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice [line 54] (killed 5)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom missing offset [line 54] (covered 23)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: malformed dateTo [line 54] (covered 21)
+    ✓ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones [line 54] (killed 4)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: pageSize = 0 [line 54] (covered 20)
+    ~ searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: pageSize = 51 [line 54] (covered 20)
+  money.test.ts
+    ✓ money conversion (E-04, T-06) > converts valid 0..1,000,000 prices with up to 2 decimals to exact minor units [line 10] (killed 7)
+    ✓ money conversion (E-04, T-06) > converts minor units back to 2-decimal major numbers cleanly [line 19] (killed 8)
+    ~ money conversion (E-04, T-06) > rejects invalid major price negative number with RangeError in toMinorUnits [line 38] (covered 18)
+    ~ money conversion (E-04, T-06) > rejects invalid major price negative fraction with RangeError in toMinorUnits [line 38] (covered 18)
+    ✓ money conversion (E-04, T-06) > rejects invalid major price negative zero with RangeError in toMinorUnits [line 38] (killed 5)
+    ✓ money conversion (E-04, T-06) > rejects invalid major price 3 decimal places with RangeError in toMinorUnits [line 38] (killed 3)
+    ~ money conversion (E-04, T-06) > rejects invalid major price float addition artifact (0.1 + 0.2) with RangeError in toMinorUnits [line 38] (covered 29)
+    ~ money conversion (E-04, T-06) > rejects invalid major price above max price with RangeError in toMinorUnits [line 38] (covered 40)
+    ~ money conversion (E-04, T-06) > rejects invalid major price NaN with RangeError in toMinorUnits [line 38] (covered 14)
+    ~ money conversion (E-04, T-06) > rejects invalid major price Infinity with RangeError in toMinorUnits [line 38] (covered 14)
+    ~ money conversion (E-04, T-06) > rejects invalid major price negative Infinity with RangeError in toMinorUnits [line 38] (covered 14)
+    ✓ money conversion (E-04, T-06) > rejects invalid major price non-number string with RangeError in toMinorUnits [line 38] (killed 1)
+    ✓ money conversion (E-04, T-06) > rejects invalid minor units -1 with RangeError in toMajorPrice [line 42] (killed 6)
+    ~ money conversion (E-04, T-06) > rejects invalid minor units 1.5 with RangeError in toMajorPrice [line 42] (covered 9)
+    ✓ money conversion (E-04, T-06) > rejects invalid minor units 100000001 with RangeError in toMajorPrice [line 42] (killed 1)
+    ~ money conversion (E-04, T-06) > rejects invalid minor units NaN with RangeError in toMajorPrice [line 42] (covered 9)
+    ~ money conversion (E-04, T-06) > rejects invalid minor units Infinity with RangeError in toMajorPrice [line 42] (covered 9)
+    ✓ money conversion (E-04, T-06) > converts non-negative total minor units and rejects negative or unsafe totals [line 49] (killed 10)
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:4:11
+-     .string({ error: 'Email must be a string' })
++     .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:4:20
+-     .string({ error: 'Email must be a string' })
++     .string({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:6:11
+-     .min(1, { error: 'Email is required' })
++     .min(1, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:6:20
+-     .min(1, { error: 'Email is required' })
++     .min(1, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:7:13
+-     .max(254, { error: 'Email must be at most 254 characters' })
++     .max(254, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:7:22
+-     .max(254, { error: 'Email must be at most 254 characters' })
++     .max(254, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:8:10
+-     .email({ error: 'Must be a valid email address' })
++     .email({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:8:19
+-     .email({ error: 'Must be a valid email address' })
++     .email({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:15:13
+-       .min(1, { error: 'Name is required' })
++       .min(1, {})
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:13:13
+-       .string({ error: 'Name must be a string' })
++       .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:13:22
+-       .string({ error: 'Name must be a string' })
++       .string({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:15:22
+-       .min(1, { error: 'Name is required' })
++       .min(1, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:16:14
+-       .max(80, { error: 'Name must be at most 80 characters' }),
++       .max(80, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:16:23
+-       .max(80, { error: 'Name must be at most 80 characters' }),
++       .max(80, { error: "" }),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:19:13
+-       .string({ error: 'Password must be a string' })
++       .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:19:22
+-       .string({ error: 'Password must be a string' })
++       .string({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:20:13
+-       .min(8, { error: 'Password must be at least 8 characters' })
++       .min(8, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:20:22
+-       .min(8, { error: 'Password must be at least 8 characters' })
++       .min(8, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:21:15
+-       .max(128, { error: 'Password must be at most 128 characters' }),
++       .max(128, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:21:24
+-       .max(128, { error: 'Password must be at most 128 characters' }),
++       .max(128, { error: "" }),
+Ran all tests for this mutant.
+
+[Survived] MethodExpression
+src/modules/auth/auth.schema.ts:26:13
+-     password: z
+-       .string({ error: 'Password must be a string' })
+-       .min(1, { error: 'Password is required' })
++     password: z.string({
++     error: 'Password must be a string'
++   }).max(1, {
++     error: 'Password is required'
++   })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:27:13
+-       .string({ error: 'Password must be a string' })
++       .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:27:22
+-       .string({ error: 'Password must be a string' })
++       .string({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:28:13
+-       .min(1, { error: 'Password is required' })
++       .min(1, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:28:22
+-       .min(1, { error: 'Password is required' })
++       .min(1, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/auth/auth.schema.ts:29:15
+-       .max(128, { error: 'Password must be at most 128 characters' }),
++       .max(128, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/auth/auth.schema.ts:29:24
+-       .max(128, { error: 'Password must be at most 128 characters' }),
++       .max(128, { error: "" }),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/bookings/bookings.schema.ts:6:13
+-       .number({ error: 'tickets must be a whole number' })
++       .number({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/bookings/bookings.schema.ts:6:22
+-       .number({ error: 'tickets must be a whole number' })
++       .number({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/bookings/bookings.schema.ts:7:10
+-       .int({ error: 'tickets must be a whole number' })
++       .int({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/bookings/bookings.schema.ts:7:19
+-       .int({ error: 'tickets must be a whole number' })
++       .int({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/bookings/bookings.schema.ts:8:53
+-       .refine((value) => Number.isSafeInteger(value), {
+-         error: 'tickets must be a safe whole number',
+-       })
++       .refine((value) => Number.isSafeInteger(value), {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/bookings/bookings.schema.ts:9:14
+-         error: 'tickets must be a safe whole number',
++         error: "",
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/bookings/bookings.schema.ts:11:13
+-       .min(1, { error: 'tickets must be at least 1' }),
++       .min(1, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/bookings/bookings.schema.ts:11:22
+-       .min(1, { error: 'tickets must be at least 1' }),
++       .min(1, { error: "" }),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/bookings/bookings.schema.ts:15:23
+-     id: z.string().uuid({ error: 'Invalid booking ID format' }),
++     id: z.string().uuid({}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/bookings/bookings.schema.ts:15:32
+-     id: z.string().uuid({ error: 'Invalid booking ID format' }),
++     id: z.string().uuid({ error: "" }),
+Ran all tests for this mutant.
+
+[NoCoverage] StringLiteral
+src/modules/events/events.schema.ts:71:55
+-           message: err instanceof Error ? err.message : `Invalid ${fieldName}`,
++           message: err instanceof Error ? err.message : ``,
+
+[Survived] EqualityOperator
+src/modules/events/events.schema.ts:13:19
+-     for (let i = 0; i < value.length; i += 1) {
++     for (let i = 0; i <= value.length; i += 1) {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code
+    createEventBodySchema (E-01, E-05) > rejects too short code
+    createEventBodySchema (E-01, E-05) > rejects code > 32 chars
+  and 28 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:15:25
+-       if (code <= 0x1f || code === 0x7f) {
++       if (code <= 0x1f || false) {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code
+    createEventBodySchema (E-01, E-05) > rejects too short code
+    createEventBodySchema (E-01, E-05) > rejects code > 32 chars
+  and 28 more tests!
+
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:69:20
+-         ctx.addIssue({
+-           code: 'custom',
+-           message: err instanceof Error ? err.message : `Invalid ${fieldName}`,
+-         });
++         ctx.addIssue({});
+Tests ran:
+    createEventBodySchema (E-01, E-05) > rejects 3dp price
+    createEventBodySchema (E-01, E-05) > rejects float artifact price
+    createEventBodySchema (E-01, E-05) > rejects negative price
+  and 3 more tests!
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:70:15
+-           code: 'custom',
++           code: "",
+Tests ran:
+    createEventBodySchema (E-01, E-05) > rejects 3dp price
+    createEventBodySchema (E-01, E-05) > rejects float artifact price
+    createEventBodySchema (E-01, E-05) > rejects negative price
+  and 3 more tests!
+
+
+[Survived] BlockStatement
+src/modules/events/events.schema.ts:79:30
+-       if (value === undefined) {
+-         return undefined;
+-       }
++       if (value === undefined) {}
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 13 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:79:9
+-       if (value === undefined) {
++       if (false) {
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 14 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:82:9
+-       if (typeof value === 'string') {
++       if (true) {
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: negative minPrice
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: 3dp maxPrice
+  and 3 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:122:59
+-     .refine((value) => Object.values(value).some((field) => field !== undefined), {
++     .refine((value) => Object.values(value).some((field) => true), {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts partial updates in updateEventBodySchema and rejects empty objects
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:151:7
+-         data.minPrice !== undefined &&
+-         data.maxPrice !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] LogicalOperator
+src/modules/events/events.schema.ts:151:7
+-         data.minPrice !== undefined &&
+-         data.maxPrice !== undefined &&
++         data.minPrice !== undefined || data.maxPrice !== undefined &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:151:7
+-         data.minPrice !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:152:7
+-         data.maxPrice !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: negative minPrice
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:155:20
+-         ctx.addIssue({
+-           code: 'custom',
+-           path: ['minPrice'],
+-           message: 'minPrice must not exceed maxPrice',
+-         });
++         ctx.addIssue({});
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:156:15
+-           code: 'custom',
++           code: "",
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] ArrayDeclaration
+src/modules/events/events.schema.ts:157:15
+-           path: ['minPrice'],
++           path: [],
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:157:16
+-           path: ['minPrice'],
++           path: [""],
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:158:18
+-           message: 'minPrice must not exceed maxPrice',
++           message: "",
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: minPrice > maxPrice
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:162:7
+-         data.dateFrom !== undefined &&
+-         data.dateTo !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] LogicalOperator
+src/modules/events/events.schema.ts:162:7
+-         data.dateFrom !== undefined &&
+-         data.dateTo !== undefined &&
++         data.dateFrom !== undefined || data.dateTo !== undefined &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:162:7
+-         data.dateFrom !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: name > 100 chars
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: control char 0x1f in name
+  and 9 more tests!
+
+
+[Survived] ConditionalExpression
+src/modules/events/events.schema.ts:163:7
+-         data.dateTo !== undefined &&
++         true &&
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > normalizes optional text filters, treats whitespace-only as undefined, and sets pagination defaults
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom missing offset
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:166:20
+-         ctx.addIssue({
+-           code: 'custom',
+-           path: ['dateFrom'],
+-           message: 'dateFrom must not be after dateTo',
+-         });
++         ctx.addIssue({});
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] ArrayDeclaration
+src/modules/events/events.schema.ts:168:15
+-           path: ['dateFrom'],
++           path: [],
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:167:15
+-           code: 'custom',
++           code: "",
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:168:16
+-           path: ['dateFrom'],
++           path: [""],
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:169:18
+-           message: 'dateFrom must not be after dateTo',
++           message: "",
+Tests ran:
+    searchEventsQuerySchema (S-04, S-05, S-06, S-10) > rejects invalid query filter: dateFrom > dateTo across timezones
+
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:24:13
+-       .string({ error: `${fieldName} must be a string` })
++       .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:24:22
+-       .string({ error: `${fieldName} must be a string` })
++       .string({ error: `` })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:25:49
+-       .refine((value) => !hasControlChars(value), {
+-         error: `${fieldName} must not contain control characters`,
+-       })
++       .refine((value) => !hasControlChars(value), {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:26:14
+-         error: `${fieldName} must not contain control characters`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:29:13
+-       .min(1, { error: `${fieldName} is required` })
++       .min(1, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:29:22
+-       .min(1, { error: `${fieldName} is required` })
++       .min(1, { error: `` })
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:30:30
+-       .max(maxLength, { error: `${fieldName} must be at most ${maxLength} characters` });
++       .max(maxLength, { error: `` });
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:30:21
+-       .max(maxLength, { error: `${fieldName} must be at most ${maxLength} characters` });
++       .max(maxLength, {});
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:35:13
+-       .string({ error: `${fieldName} must be a string` })
++       .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:35:22
+-       .string({ error: `${fieldName} must be a string` })
++       .string({ error: `` })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:36:49
+-       .refine((value) => !hasControlChars(value), {
+-         error: `${fieldName} must not contain control characters`,
+-       })
++       .refine((value) => !hasControlChars(value), {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:37:14
+-         error: `${fieldName} must not contain control characters`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:43:87
+-       .refine((value) => value === undefined || value.length <= MAX_SEARCH_TEXT_LENGTH, {
+-         error: `${fieldName} must be at most ${MAX_SEARCH_TEXT_LENGTH} characters`,
+-       })
++       .refine((value) => value === undefined || value.length <= MAX_SEARCH_TEXT_LENGTH, {})
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:49:49
+-   const categorySchema = z.enum(EVENT_CATEGORIES, {
+-     error: `category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+-   });
++   const categorySchema = z.enum(EVENT_CATEGORIES, {});
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:44:14
+-         error: `${fieldName} must be at most ${MAX_SEARCH_TEXT_LENGTH} characters`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:50:60
+-     error: `category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
++     error: `category must be one of: ${EVENT_CATEGORIES.join("")}`,
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:57:14
+-         error: `${fieldName} must be an ISO-8601 datetime with timezone offset`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:59:58
+-       .refine((value) => !Number.isNaN(Date.parse(value)), {
+-         error: `${fieldName} must be a valid calendar datetime`,
+-       });
++       .refine((value) => !Number.isNaN(Date.parse(value)), {});
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:60:14
+-         error: `${fieldName} must be a valid calendar datetime`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:65:19
+-     return z.number({ error: `${fieldName} must be a finite number` }).superRefine((val, ctx) => {
++     return z.number({}).superRefine((val, ctx) => {
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:65:28
+-     return z.number({ error: `${fieldName} must be a finite number` }).superRefine((val, ctx) => {
++     return z.number({ error: `` }).superRefine((val, ctx) => {
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:91:11
+-     .string({ error: 'Event code must be a string' })
++     .string({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:91:20
+-     .string({ error: 'Event code must be a string' })
++     .string({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:95:52
+-       z.string().regex(/^[A-Z0-9][A-Z0-9_-]{2,31}$/, {
+-         error:
+-           'Event code must be 3-32 characters starting with A-Z or 0-9 (only A-Z, 0-9, _ and - allowed)',
+-       }),
++       z.string().regex(/^[A-Z0-9][A-Z0-9_-]{2,31}$/, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:97:9
+-           'Event code must be 3-32 characters starting with A-Z or 0-9 (only A-Z, 0-9, _ and - allowed)',
++           "",
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:103:26
+-     name: cleanLabelSchema('name'),
++     name: cleanLabelSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:104:27
+-     venue: cleanLabelSchema('venue'),
++     venue: cleanLabelSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:106:41
+-     startsAt: isoDateTimeWithOffsetSchema('startsAt'),
++     startsAt: isoDateTimeWithOffsetSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:107:34
+-     ticketPrice: finitePriceSchema('ticketPrice'),
++     ticketPrice: finitePriceSchema(""),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:112:13
+-       .number({ error: 'seatsAvailable must be a whole number' })
++       .number({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:112:22
+-       .number({ error: 'seatsAvailable must be a whole number' })
++       .number({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:113:10
+-       .int({ error: 'seatsAvailable must be a whole number' })
++       .int({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:113:19
+-       .int({ error: 'seatsAvailable must be a whole number' })
++       .int({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:114:13
+-       .min(0, { error: 'seatsAvailable must be at least 0' })
++       .min(0, {})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:114:22
+-       .min(0, { error: 'seatsAvailable must be at least 0' })
++       .min(0, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:115:31
+-       .max(MAX_SEATS_AVAILABLE, {
+-         error: `seatsAvailable must be at most ${MAX_SEATS_AVAILABLE}`,
+-       }),
++       .max(MAX_SEATS_AVAILABLE, {}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:116:14
+-         error: `seatsAvailable must be at most ${MAX_SEATS_AVAILABLE}`,
++         error: ``,
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:122:81
+-     .refine((value) => Object.values(value).some((field) => field !== undefined), {
+-       error: 'At least one updatable field is required',
+-     });
++     .refine((value) => Object.values(value).some((field) => field !== undefined), {});
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:123:12
+-       error: 'At least one updatable field is required',
++       error: "",
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:126:44
+-   export const addSeatsBodySchema = z.object({
+-     seats: z
+-       .number({ error: 'seats must be a whole number' })
+-       .int({ error: 'seats must be a whole number' })
+-       .min(1, { error: 'seats must be at least 1' })
+-       .max(MAX_ADD_SEATS, { error: `seats must be at most ${MAX_ADD_SEATS}` }),
+-   });
++   export const addSeatsBodySchema = z.object({});
+Ran all tests for this mutant.
+
+[Survived] MethodExpression
+src/modules/events/events.schema.ts:127:10
+-     seats: z
+-       .number({ error: 'seats must be a whole number' })
+-       .int({ error: 'seats must be a whole number' })
+-       .min(1, { error: 'seats must be at least 1' })
+-       .max(MAX_ADD_SEATS, { error: `seats must be at most ${MAX_ADD_SEATS}` }),
++     seats: z.number({
++     error: 'seats must be a whole number'
++   }).int({
++     error: 'seats must be a whole number'
++   }).min(1, {
++     error: 'seats must be at least 1'
++   }).min(MAX_ADD_SEATS, {
++     error: `seats must be at most ${MAX_ADD_SEATS}`
++   }),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:128:13
+-       .number({ error: 'seats must be a whole number' })
++       .number({})
+Ran all tests for this mutant.
+
+[Survived] MethodExpression
+src/modules/events/events.schema.ts:127:10
+-     seats: z
+-       .number({ error: 'seats must be a whole number' })
+-       .int({ error: 'seats must be a whole number' })
+-       .min(1, { error: 'seats must be at least 1' })
++     seats: z.number({
++     error: 'seats must be a whole number'
++   }).int({
++     error: 'seats must be a whole number'
++   }).max(1, {
++     error: 'seats must be at least 1'
++   })
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:128:22
+-       .number({ error: 'seats must be a whole number' })
++       .number({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:129:10
+-       .int({ error: 'seats must be a whole number' })
++       .int({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:130:22
+-       .min(1, { error: 'seats must be at least 1' })
++       .min(1, { error: "" })
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:129:19
+-       .int({ error: 'seats must be a whole number' })
++       .int({ error: "" })
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:130:13
+-       .min(1, { error: 'seats must be at least 1' })
++       .min(1, {})
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:131:25
+-       .max(MAX_ADD_SEATS, { error: `seats must be at most ${MAX_ADD_SEATS}` }),
++       .max(MAX_ADD_SEATS, {}),
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:134:44
+-   export const eventIdParamSchema = z.object({
+-     id: z.string().uuid({ error: 'Invalid event ID format' }),
+-   });
++   export const eventIdParamSchema = z.object({});
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/modules/events/events.schema.ts:135:23
+-     id: z.string().uuid({ error: 'Invalid event ID format' }),
++     id: z.string().uuid({}),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:131:34
+-       .max(MAX_ADD_SEATS, { error: `seats must be at most ${MAX_ADD_SEATS}` }),
++       .max(MAX_ADD_SEATS, { error: `` }),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:135:32
+-     id: z.string().uuid({ error: 'Invalid event ID format' }),
++     id: z.string().uuid({ error: "" }),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:140:36
+-       name: optionalSearchTextSchema('name'),
++       name: optionalSearchTextSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:141:37
+-       venue: optionalSearchTextSchema('venue'),
++       venue: optionalSearchTextSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:143:40
+-       minPrice: optionalQueryPriceSchema('minPrice'),
++       minPrice: optionalQueryPriceSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:144:40
+-       maxPrice: optionalQueryPriceSchema('maxPrice'),
++       maxPrice: optionalQueryPriceSchema(""),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:146:41
+-       dateTo: isoDateTimeWithOffsetSchema('dateTo').optional(),
++       dateTo: isoDateTimeWithOffsetSchema("").optional(),
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/modules/events/events.schema.ts:145:43
+-       dateFrom: isoDateTimeWithOffsetSchema('dateFrom').optional(),
++       dateFrom: isoDateTimeWithOffsetSchema("").optional(),
+Ran all tests for this mutant.
+
+[Survived] LogicalOperator
+src/shared/money.ts:8:7
+-     if (typeof major !== 'number' || !Number.isFinite(major) || Object.is(major, -0) || major < 0) {
++     if (typeof major !== 'number' && !Number.isFinite(major) || Object.is(major, -0) || major < 0) {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code
+    createEventBodySchema (E-01, E-05) > rejects too short code
+    createEventBodySchema (E-01, E-05) > rejects code > 32 chars
+  and 37 more tests!
+
+
+[Survived] ConditionalExpression
+src/shared/money.ts:8:7
+-     if (typeof major !== 'number' || !Number.isFinite(major) || Object.is(major, -0) || major < 0) {
++     if (false || !Number.isFinite(major) || Object.is(major, -0) || major < 0) {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code
+    createEventBodySchema (E-01, E-05) > rejects too short code
+    createEventBodySchema (E-01, E-05) > rejects code > 32 chars
+  and 37 more tests!
+
+
+[Survived] ConditionalExpression
+src/shared/money.ts:8:87
+-     if (typeof major !== 'number' || !Number.isFinite(major) || Object.is(major, -0) || major < 0) {
++     if (typeof major !== 'number' || !Number.isFinite(major) || Object.is(major, -0) || false) {
+Tests ran:
+    createEventBodySchema (E-01, E-05) > accepts valid payload, trims strings, and uppercases event code
+    createEventBodySchema (E-01, E-05) > rejects too short code
+    createEventBodySchema (E-01, E-05) > rejects code > 32 chars
+  and 32 more tests!
+
+
+[Survived] StringLiteral
+src/shared/money.ts:9:26
+-       throw new RangeError('Ticket price must be a non-negative finite number');
++       throw new RangeError("");
+Tests ran:
+    createEventBodySchema (E-01, E-05) > rejects negative price
+    money conversion (E-04, T-06) > rejects invalid major price negative number with RangeError in toMinorUnits
+    money conversion (E-04, T-06) > rejects invalid major price negative fraction with RangeError in toMinorUnits
+  and 6 more tests!
+
+
+[Survived] StringLiteral
+src/shared/money.ts:14:26
+-       throw new RangeError('Ticket price must have at most 2 decimal places');
++       throw new RangeError("");
+Tests ran:
+    createEventBodySchema (E-01, E-05) > rejects 3dp price
+    createEventBodySchema (E-01, E-05) > rejects float artifact price
+    money conversion (E-04, T-06) > rejects invalid major price 3 decimal places with RangeError in toMinorUnits
+  and 2 more tests!
+
+
+[Survived] StringLiteral
+src/shared/money.ts:22:26
+-       throw new RangeError('Ticket price exceeds maximum supported value');
++       throw new RangeError("");
+Tests ran:
+    createEventBodySchema (E-01, E-05) > rejects price above max
+    money conversion (E-04, T-06) > rejects invalid major price above max price with RangeError in toMinorUnits
+
+
+[Survived] StringLiteral
+src/shared/money.ts:31:26
+-       throw new RangeError('Minor price units must be an integer between 0 and 100000000');
++       throw new RangeError("");
+Tests ran:
+    money conversion (E-04, T-06) > rejects invalid minor units -1 with RangeError in toMajorPrice
+    money conversion (E-04, T-06) > rejects invalid minor units 1.5 with RangeError in toMajorPrice
+    money conversion (E-04, T-06) > rejects invalid minor units 100000001 with RangeError in toMajorPrice
+  and 2 more tests!
+
+
+[Survived] StringLiteral
+src/shared/money.ts:40:26
+-       throw new RangeError('Total minor price units must be a non-negative safe integer');
++       throw new RangeError("");
+Tests ran:
+    money conversion (E-04, T-06) > converts non-negative total minor units and rejects negative or unsafe totals
+
+
+Ran 14.01 tests per mutant on average.
+----------------------|------------------|----------|-----------|------------|----------|----------|
+                      | % Mutation score |          |           |            |          |          |
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files             |  57.47 |   57.65 |      176 |         1 |        130 |        1 |        2 |
+ modules              |  47.88 |   48.09 |      112 |         1 |        122 |        1 |        2 |
+  auth                |  32.50 |   32.50 |       13 |         0 |         27 |        0 |        0 |
+   auth.schema.ts     |  32.50 |   32.50 |       13 |         0 |         27 |        0 |        0 |
+  bookings            |  28.57 |   28.57 |        4 |         0 |         10 |        0 |        0 |
+   bookings.schema.ts |  28.57 |   28.57 |        4 |         0 |         10 |        0 |        0 |
+  events              |  52.75 |   53.04 |       95 |         1 |         85 |        1 |        2 |
+   events.schema.ts   |  52.75 |   53.04 |       95 |         1 |         85 |        1 |        2 |
+ shared               |  88.89 |   88.89 |       64 |         0 |          8 |        0 |        0 |
+  money.ts            |  88.89 |   88.89 |       64 |         0 |          8 |        0 |        0 |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m10:06:01 (228) INFO JsonReporter[39m Your report can be found at: file:///tmp/reports/mutation/mutation.json
+[32m10:06:01 (228) INFO HtmlReporter[39m Your report can be found at: file:///tmp/reports/mutation/index.html
+[32m10:06:01 (228) INFO MutationTestExecutor[39m Done in 1 minute and 45 seconds.

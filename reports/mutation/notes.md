@@ -1,11 +1,45 @@
-# Mutation Testing Notes (`C-04` — StrykerJS Verdict & Boundary Coverage Map)
+# Mutation Testing Report (`C-04` — StrykerJS on Pure Modules)
 
-## Execution Verdict (`@stryker-mutator/vitest-runner` + Vitest 5.1.2 on Windows)
-- Automated `stryker run` was attempted (`@stryker-mutator/core` + `@stryker-mutator/vitest-runner`) and hung during dry-run/worker execution on Windows (`threads` rejected `process.chdir()`, while `forks` timed out at `360s` even with a scoped `vitest.stryker.config.ts` and single-file `--mutate src/shared/money.ts`).
-- Per [`AGENTS.md`](../../AGENTS.md) rule 4 and [`docs/00-requirements-matrix.md`](../../docs/00-requirements-matrix.md) (`C-04` is an optional engineering improvement, not a mandatory PDF requirement), automated Stryker packages were removed to avoid keeping broken/unused dependencies in `backend/package.json`.
+## Execution Environment & Verdict
+- **Native Windows attempt**: `stryker run` with `@stryker-mutator/vitest-runner` and `commandRunner` against Vitest 5.1.2 timed out (`180s`–`360s`) on Windows NTFS/worker setup (`threads` rejected `process.chdir()`).
+- **Linux container run (`node:24-slim` + `procps`)**: Running `@stryker-mutator/core@^10.1.1` + `@stryker-mutator/vitest-runner@^10.1.1` (`backend/stryker.config.mjs` with `backend/vitest.unit.config.ts`) inside Linux Docker completed cleanly in `1m 45s` (`EXIT: 0`), scoped to the 4 pure modules that require no database:
+  - `src/shared/money.ts`
+  - `src/modules/bookings/bookings.schema.ts`
+  - `src/modules/events/events.schema.ts`
+  - `src/modules/auth/auth.schema.ts`
+- **Artifacts**: [`reports/mutation/stryker-output.txt`](stryker-output.txt), [`reports/mutation/mutation.json`](mutation.json), and [`reports/mutation/index.html`](index.html).
 
-## Verification of Listed Critical Operators (`docs/04-adversarial-matrix.md`)
-Each operator flagged for mutation verification in `docs/04-adversarial-matrix.md` is already guarded by explicit boundary, concurrency, property, and security tests:
+## Real StrykerJS Scores (Post-Hardening Run)
+
+| File | Total % | Covered % | Killed | Timeout | Survived | No Cov | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All 4 pure modules** | **57.47%** | **57.65%** | **176** | **1** | **130** | **1** | **2** |
+| `src/shared/money.ts` | **88.89%** | 88.89% | 64 | 0 | 8 | 0 | 0 |
+| `src/modules/events/events.schema.ts` | **52.75%** | 53.04% | 95 | 1 | 85 | 1 | 2 |
+| `src/modules/auth/auth.schema.ts` | **32.50%** | 32.50% | 13 | 0 | 27 | 0 | 0 |
+| `src/modules/bookings/bookings.schema.ts` | **28.57%** | 28.57% | 4 | 0 | 10 | 0 | 0 |
+
+*(Baseline score before T7 unit-test hardening was `45.78%` total: `140` killed, `1` timeout, `110` survived, `57` no cov, `2` errors.)*
+
+### Real Gaps Caught & Killed by Hardening Tests (`tests/unit/`)
+1. `src/modules/bookings/bookings.schema.ts` (`L8:13` `() => undefined` on `.refine(Number.isSafeInteger)`): Survived baseline because `bookings-schema.test.ts` tested only invalid payloads (`expect(parsed.success).toBe(false)`). Added valid-ticket and UUID assertions (`tests/unit/bookings-schema.test.ts`); `bookings.schema.ts` now has **0 non-string survivors**.
+2. `src/shared/money.ts` (`totalMinorToMajor` `11` `NoCoverage` + `L13` `if (!match?.[1])` `TypeError` leak): Tightened `toMinorUnits` / `toMajorPrice` assertions to `toThrow(RangeError)`, added non-number input rejection, and added unit boundary tests for `totalMinorToMajor` (`tests/unit/money.test.ts`).
+3. `src/modules/events/events.schema.ts` (`L43:47` `<= 100` vs `< 100`, `L15:9` `0x1f`, and `updateEventBodySchema` `NoCoverage`): Added exact 100-char valid query test, `\u001f` control-char rejection, and `updateEventBodySchema` partial/empty tests (`tests/unit/events-search-schema.test.ts`, `tests/unit/events-schema.test.ts`).
+4. `src/modules/auth/auth.schema.ts` (`40` `NoCoverage`): Added `tests/unit/auth-schema.test.ts` covering email normalization, trims, length boundaries, and login credentials (`NoCoverage` reduced `40 -> 0`).
+
+### Remaining Surviving Mutants (`130` Total)
+- **108 Zod / `RangeError` message string and option-object literals** (`StringLiteral` -> `""`, `ObjectLiteral` -> `{}`): Error text phrasing intentionally excluded from brittle unit assertions.
+- **22 remaining non-string survivors**:
+  - `src/modules/bookings/bookings.schema.ts`: **0** non-string survivors.
+  - `src/shared/money.ts` (**3**): `L8` `typeof major !== 'number'` and `major < 0` guards (semantically redundant with `!Number.isFinite(major)` and `/^\d+.../` regex; still throw `RangeError`).
+  - `src/modules/auth/auth.schema.ts` (**1**): `L26` `loginBodySchema` `.min(1)` -> `.max(1)` survived because `auth-schema.test.ts` used single-character password `'x'`.
+  - `src/modules/events/events.schema.ts` (**18**): `L127` `addSeatsBodySchema` tested in `tests/integration/events-add-seats.test.ts` (outside `tests/unit`), `L151`/`L162` `minPrice`/`dateFrom` comparison guards (where `undefined` operands evaluate `false` equivalently in JS), `L79`–`L82` `undefined` query preprocessing shortcuts, `L157`/`L168` Zod `path` metadata arrays, and `L13`/`L15` `charCodeAt(length)` `NaN` loop guard.
+
+---
+
+## Review Mapping (DB/HTTP Guards — Not Mutation Evidence)
+
+The transactional SQL, database-clock, ownership, and RBAC guards below live in DB-backed repositories and HTTP routes excluded from this unit-only Stryker scope. **This table is a test-review mapping, not a mutation score.**
 
 | Target Guard / Operator | Expected Mutant (`bad change`) | Proving Test Evidence (Already Passing) |
 |---|---|---|
