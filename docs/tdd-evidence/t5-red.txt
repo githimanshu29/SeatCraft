@@ -1,0 +1,109 @@
+Date: 2026-12-12T09:25:20Z | Node: v24.20.0 | HEAD: 206e36a5f9687ea756964f9c8ae3b81d6d76161a | Cmd: npx vitest run tests/unit/env.test.ts tests/http/booking-rate-limit.test.ts
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ❯ tests/unit/env.test.ts (11 tests | 1 failed) 34ms
+   ❯ parseEnv (11)
+     ✓ parses valid environment configuration and splits CORS_ORIGINS 9ms
+     ✓ throws when JWT_SECRET is missing or shorter than 32 bytes 3ms
+     ✓ throws when DATABASE_URL is missing or invalid 1ms
+     ✓ throws when PG_POOL_MAX or PORT is out of valid bounds 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin * 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin not-a-url 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin ftp://localhost:5173 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin http://localhost:5173/path 1ms
+     ✓ validates AUTH_RATE_LIMIT_MAX defaults, bounds, test override, and forbids 0 in production 2ms
+     ✓ validates TRUST_PROXY default (0), integer hops, and rejects negative or non-integer values 2ms
+     × validates BOOKING_RATE_LIMIT_MAX default (30), bounds, non-prod 0 override, and forbids 0 in production 10ms
+ ❯ tests/http/booking-rate-limit.test.ts (4 tests | 3 failed) 129ms
+   ❯ Authenticated booking & cancellation per-user rate limiting (T5) (4)
+     × returns 429 RATE_LIMITED on (N+1)th POST /api/events/:id/book for same user while another user succeeds 79ms
+     × returns 429 RATE_LIMITED on (N+1)th POST /api/bookings/:id/cancel for same user while another user succeeds 14ms
+     × keys per authenticated user id regardless of X-Forwarded-For spoofing 10ms
+     ✓ disables write throttling when BOOKING_RATE_LIMIT_MAX is 0 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/http/booking-rate-limit.test.ts > Authenticated booking & cancellation per-user rate limiting (T5) > returns 429 RATE_LIMITED on (N+1)th POST /api/events/:id/book for same user while another user succeeds
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ tests/http/booking-rate-limit.test.ts:56:28
+     54|       .send({ tickets: 1 });
+     55|
+     56|     expect(blocked.status).toBe(429);
+       |                            ^
+     57|     expect(blocked.body).toEqual({
+     58|       error: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/http/booking-rate-limit.test.ts > Authenticated booking & cancellation per-user rate limiting (T5) > returns 429 RATE_LIMITED on (N+1)th POST /api/bookings/:id/cancel for same user while another user succeeds
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ tests/http/booking-rate-limit.test.ts:86:28
+     84|       .set('x-test-user-id', 'user-gamma');
+     85|
+     86|     expect(blocked.status).toBe(429);
+       |                            ^
+     87|     expect(blocked.body).toEqual({
+     88|       error: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/http/booking-rate-limit.test.ts > Authenticated booking & cancellation per-user rate limiting (T5) > keys per authenticated user id regardless of X-Forwarded-For spoofing
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ tests/http/booking-rate-limit.test.ts:116:42
+    114|       .set('X-Forwarded-For', '198.51.100.2')
+    115|       .send({ tickets: 1 });
+    116|     expect(secondWithDifferentIp.status).toBe(429);
+       |                                          ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/env.test.ts > parseEnv > validates BOOKING_RATE_LIMIT_MAX default (30), bounds, non-prod 0 override, and forbids 0 in production
+AssertionError: expected -1 to be 30 // Object.is equality
+
+- Expected
++ Received
+
+- 30
++ -1
+
+ ❯ tests/unit/env.test.ts:87:46
+     85|   it('validates BOOKING_RATE_LIMIT_MAX default (30), bounds, non-prod …
+     86|     const defaulted = parseEnv({ ...validBaseEnv, BOOKING_RATE_LIMIT_M…
+     87|     expect(defaulted.BOOKING_RATE_LIMIT_MAX).toBe(30);
+       |                                              ^
+     88|
+     89|     const highLimit = parseEnv({ ...validBaseEnv, BOOKING_RATE_LIMIT_M…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 11 passed (15)
+   Start at  14:55:24
+   Duration  3.82s (import 81%, transform 11%, tests 6%, worker 1%)
+

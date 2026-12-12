@@ -58,6 +58,8 @@ const envSchema = z
           'CORS_ORIGINS must be comma-separated http:// or https:// origins without paths or wildcards',
       }),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(0).max(1000).default(10),
+    // Compile-only stub for T5 RED (real validation added in GREEN).
+    BOOKING_RATE_LIMIT_MAX: z.unknown().optional().transform(() => -1),
     TRUST_PROXY: z.preprocess((value) => {
       if (value === undefined) return 0;
       if (typeof value === 'string') {
