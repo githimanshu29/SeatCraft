@@ -4,7 +4,7 @@
 
 Seatcraft is a full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)** for the Incubyte TDD Kata assessment (`docs/source/Event_Ticket_Booking_System_Incubyte_Assessment.pdf`). It models a real box-office ticketing domain where concurrency correctness, transactional seat conservation, strict input validation, role-based access control, and responsive accessibility are verified end to end against real PostgreSQL.
 
-> **Live Deployment Status (Optional PDF Deliverable):** Not deployed live. Full local setup and verification instructions are below (when deploying cross-origin with Render + Vercel, wire `VITE_API_BASE_URL` and SPA rewrite rules in `frontend/vercel.json`).
+> **Live Deployment Status (Optional PDF Deliverable):** Deployed live — **Frontend (Vercel):** https://seatcraft-frontend.vercel.app/ | **Backend API (Render):** https://seatcraft-vifq.onrender.com (PostgreSQL on Neon). *(Free Render instances sleep after inactivity and wake in ~30–50s on the first request.)*
 
 ---
 
@@ -181,11 +181,11 @@ Defined and Zod-validated on startup in [`backend/src/config/env.ts`](backend/sr
 
 ### Deployment
 
-Not deployed live (`Live Deployment Status`: none published yet). For production hosting, set these critical variables:
+Live on **Vercel** (https://seatcraft-frontend.vercel.app/) and **Render** (https://seatcraft-vifq.onrender.com). Required production variables:
 - `NODE_ENV=production` with `JWT_SECRET` (`>= 32` UTF-8 bytes) and non-zero `AUTH_RATE_LIMIT_MAX >= 1` + `BOOKING_RATE_LIMIT_MAX >= 1`.
 - `TRUST_PROXY=1` behind a single reverse proxy (e.g. Render) so `/api/auth` rate limits key by client IP.
 - `CORS_ORIGINS` set to the exact deployed frontend `https://` origin(s) without `*` or paths.
-- `VITE_API_BASE_URL` (needs wiring in [`frontend/src/app/api.ts`](frontend/src/app/api.ts)) and SPA rewrite rules when hosting UI and API on different origins.
+- `VITE_API_BASE_URL` (read by [`frontend/src/app/api.ts`](frontend/src/app/api.ts), falling back to `${window.location.origin}/api`) alongside [`frontend/vercel.json`](frontend/vercel.json) SPA rewrites when hosting UI and API on different origins.
 
 ---
 
@@ -269,7 +269,7 @@ cd ../frontend && npm run lint && npm run format:check && npm run typecheck && n
 - **Event deletion restricted (`ADR-0005`)**: `DELETE /api/events/:id` returns `409 EVENT_HAS_BOOKINGS` whenever any confirmed or cancelled booking history exists.
 - **Scoped mutation testing**: StrykerJS ran in Linux Docker only on 4 pure modules (`57.47%` total, `money.ts` `88.89%`; [`reports/mutation/notes.md`](reports/mutation/notes.md)); SQL locks and routes rely on integration and concurrency suites instead.
 - **Local-only load benchmarks**: `k6` profiles ([`reports/perf/k6-benchmark.md`](reports/perf/k6-benchmark.md)) measured local Docker PostgreSQL throughput only (`BOOKING_RATE_LIMIT_MAX=0` required post-T5 for single-token contention runs).
-- **Not deployed live yet**: Live Deployment Status stays local-only; cross-origin deployment still requires reading `VITE_API_BASE_URL` in [`frontend/src/app/api.ts`](frontend/src/app/api.ts) or configuring a same-origin proxy.
+- **Free-tier hosting cold starts**: Live deployment on Vercel (`https://seatcraft-frontend.vercel.app/`) and Render (`https://seatcraft-vifq.onrender.com`) + Neon sleeps after idle (~30–50s wake-up on the first request).
 - **Docker dependency for DB suites**: Backend integration, security, concurrency, and stateful property suites require a running Docker daemon for Testcontainers.
 - **Windows drive-letter sensitivity**: Vitest 5 module resolution on Windows requires running commands from an uppercase Windows drive letter rather than lowercase.
 
@@ -281,15 +281,15 @@ I treated AI tools as pair programmers working inside strict process guardrails 
 
 ### Tools Used and What Each Handled
 
-- **ChatGPT**: Used in initial brainstorming, workflow pacing, repository evaluation, and final hardening prep — saved in [`prompts/chatgpt/`](prompts/chatgpt/) (`Initial_brainstorming.txt`, `brainstorming_with_chatgpt_judging_flow.txt`, `discusing_development_speed.txt`, `Repo_Evaluation_by_chatgpt.txt`, `Brainstorming_for_final_touches.txt`).
-- **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, UI design direction, and final audit pass — recorded via Claude public share links (`claude.ai/share/...`) inside [`prompts/claude/`](prompts/claude/) (`final_planning.txt`, `UI_Design_Brainstorm_plan.txt`, `Final_touches.txt`).
+- **ChatGPT**: Used in initial brainstorming, workflow pacing, repository evaluation, and final hardening prep — saved in [`prompts/chatgpt/`](prompts/chatgpt/) (`Initial_brainstorming.txt`, `brainstorming_with_chatgpt_judging_flow.txt`, `discusing_development_speed.txt`, `Repo_Evaluation_by_chatgpt.txt`, `Brainstorming_for_final_touches.txt`, `final_evals.txt`).
+- **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, UI design direction, and final evaluation/audit passes — recorded via Claude public share links (`claude.ai/share/...`) inside [`prompts/claude/`](prompts/claude/) (`final_planning.txt`, `UI_Design_Brainstorm_plan.txt`, `Final_touches.txt`, `repo_evaluation.txt`).
 - **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 9 for `RED`->`GREEN`->`REFACTOR` implementation, ADRs, Playwright accessibility/E2E suites, `k6` scripts, and doc cleanup. Raw JSONL exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) cover Milestones 0–6 only: `2026-12-11_01_m0-m1.jsonl`, `2026-12-11_01_m0-m2.jsonl`, `2026-12-11_02_m3.jsonl`, `2026-12-11_03_m4.jsonl`, `2026-12-11_04_m5.jsonl`, and `2026-12-11_05_m6.jsonl` (**Milestones 7–9 sessions are not yet exported**).
 
 ### How Generated Code and Tests Were Reviewed
 
 - I kept commits strictly under human execution via [`scripts/commit.sh`](scripts/commit.sh), inspecting `git diff --staged`, reading every schema constraint, SQL lock query, and test assertion before staging.
 - For backend mutations, I enforced strict `RED` -> `GREEN` separation: test suites had to run and fail for the intended behavioural assertion (quoted in the `RED` commit message) before any production implementation was accepted, verified against real PostgreSQL 16 via Testcontainers rather than mocks.
-- Every AI-assisted commit carries the `Co-authored-by: Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>` trailer except the `10` `--no-ff` release merges, `10` prompt-export commits, and `2` human bootstrap commits (`22` untrailered out of `184` commits scanned across branches via [`scripts/list-untrailered-commits.sh`](scripts/list-untrailered-commits.sh)), all listed and classified in [`docs/ai-usage-log.md`](docs/ai-usage-log.md). Validated by `scripts/hooks/commit-msg`, `scripts/audit-history.mjs`, and `scripts/scan-secrets.sh`.
+- Every AI-assisted commit carries the `Co-authored-by: Google Antigravity (Gemini 4 Hydrogen) <AI@users.noreply.github.com>` trailer except the `12` `--no-ff` release merges, `11` committed prompt-export commits, and `2` human bootstrap commits (`25` untrailered out of `195` commits scanned across branches via [`scripts/list-untrailered-commits.sh`](scripts/list-untrailered-commits.sh)), all listed and classified in [`docs/ai-usage-log.md`](docs/ai-usage-log.md). Validated by `scripts/hooks/commit-msg`, `scripts/audit-history.mjs`, and `scripts/scan-secrets.sh`.
 
 ### Concrete Bugs and Rejected AI Suggestions Caught Along the Way
 

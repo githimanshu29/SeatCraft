@@ -21,21 +21,21 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] PostgreSQL is a real database in dev, test, CI. No in-memory DB (`docker-compose.yml`, Testcontainers, `.github/workflows/ci.yml`).
 
 ## Quality
-- [x] Backend: lint, typecheck, unit, integration, concurrency, property all pass (`45` files, `216` tests, `reports/test-run/backend-*.txt`). *(Verified in GitHub Actions Run `#90` on `42f7687`.)*
-- [x] Frontend: lint, typecheck, component tests (`14` files, `29` tests), build, and live `axe-all-routes` pass (`reports/test-run/frontend.txt`, `reports/test-run/e2e-axe.txt`); `frontend-e2e` job wired in `.github/workflows/ci.yml`.
+- [x] Backend: lint, typecheck, unit, integration, concurrency, property all pass (`45` files, `216` tests, `reports/test-run/backend-*.txt`). *(Verified on `5f097a4` in GitHub Actions Run [`#97`](https://github.com/githimanshu29/SeatCraft/actions/runs/49017756790) on `main` & [`#98`](https://github.com/githimanshu29/SeatCraft/actions/runs/49018116782) on `feature`.)*
+- [x] Frontend: lint, typecheck, component tests (`14` files, `29` tests), build, `frontend-e2e` (`8` specs), and `axe-all-routes` pass (`reports/test-run/frontend.txt`, `reports/test-run/e2e-axe.txt`, CI `#97`/`#98`).
 - [x] Coverage numbers recorded (`reports/coverage-summary.md`: backend `90.30%` stmts / `92.78%` lines; frontend `86.45%` stmts / `89.33%` lines).
 - [x] Mutation report for 4 pure modules (`money.ts`, `bookings.schema.ts`, `events.schema.ts`, `auth.schema.ts`) with survivor notes and DB/HTTP review mapping (`reports/mutation/notes.md`, `mutation.json`, `index.html`).
 - [x] `k6`: `smoke`, `booking-contention`, and `ramp` recorded with environment, `med`/`p90`/`p95`, throughput, errors (`reports/perf/k6-benchmark.md`).
 - [x] `EXPLAIN` evidence saved for events list & search (`reports/query-plans/m4-events-search.md`); `bookings_user_booked_at_idx` declared in `schema.ts` and covered by `bookings-me.test.ts` `O(1)` query-count test.
 - [x] Browser console clean; no failed requests (`trackPageErrors` in Playwright); screenshots at `320`/`390`/`768`/`1024`/`1440` captured in `reports/screenshots/`.
-- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(Gitleaks git scan verified `0` leaks on `3630862` / CI `#90` on `42f7687`; re-verify after final prompt export)*; `.env.example` present; demo admin documented as dev-only.
+- [ ] No secrets in working tree or git history (`./scripts/scan-secrets.sh --all` passes with Gitleaks, redacted) on final release tip *(Gitleaks git scan passed `0` leaks on `5f097a4` in CI `#97`/`#98`; re-verify after final `prompts/` commit)*; `.env.example` present; demo admin documented as dev-only.
 
 ## Documentation
 - [x] `ADR-0001`..`0010` present with all seven sections (`docs/adr/`).
 - [x] Requirements matrix statuses updated with evidence (`docs/00-requirements-matrix.md`).
 - [x] API table in README with real example requests/responses (`README.md`).
 - [x] Environment variables documented; Docker Compose brings up DB (`README.md`, `backend/.env.example`).
-- [ ] Optional: deployed link tested from a fresh browser profile *(skipped / not deployed yet)*.
+- [x] Optional: deployed link verified (https://seatcraft-frontend.vercel.app/ and https://seatcraft-vifq.onrender.com/health HTTP `200` + SPA rewrite + CORS preflight `204`; verify fresh incognito UI sign-in before submission).
 
 ## Interview readiness
 - [ ] Personal interview prep notes kept locally (untracked from `HEAD` via `.gitignore`).
