@@ -1,6 +1,6 @@
 # Seatcraft Test Report
 
-Verified test, coverage, security, concurrency, property, mutation, accessibility, query-plan, and load-benchmark results recorded in `reports/test-run/` (full Docker/Vitest baseline captured at `fe9cefa`, `e2e-axe` captured at `b556d1d`, and all `8` Playwright E2E specs verified in CI `#90` at `42f7687`, Node `v24.20.0`, PostgreSQL 16; subsequent commits are docs/config only).
+Verified test, coverage, security, concurrency, property, mutation, accessibility, query-plan, and load-benchmark results recorded in `reports/test-run/` (full Docker/Vitest/coverage baseline at `fe9cefa`, `e2e-axe` at `b556d1d`, refreshed unit/frontend logs at `c3406b1`, and full CI including `8` Playwright E2E specs verified on `5f097a4` in GitHub Actions `#97` on `main` & `#98` on `feature`, Node `v24.20.0`, PostgreSQL 16).
 
 ## 1. Automated Suite Summary (`reports/test-run/`)
 
@@ -17,8 +17,8 @@ Verified test, coverage, security, concurrency, property, mutation, accessibilit
 | **Frontend V8 Coverage** | `npx vitest run --coverage` | 14 | 29 | Passed (`0`) | [`frontend-coverage.txt`](test-run/frontend-coverage.txt) |
 | **Frontend Axe Accessibility Sweep** | `npx playwright test e2e/axe-all-routes.spec.ts` | 1 | 1 | Passed (`0`) | [`e2e-axe.txt`](test-run/e2e-axe.txt) |
 
-- Static checks (`lint`, `typecheck`, `build`) passed on `42f7687` (`CI #90`, backend & frontend).
-- Live full 8-spec `npm run test:e2e` suite (`frontend/e2e/`): passed across all `8` specs in Milestone 7 and verified green in GitHub Actions Run `#90` (`42f7687`, `.github/workflows/ci.yml` `frontend-e2e` job).
+- Static checks (`lint`, `typecheck`, `build`) passed on `5f097a4` (`CI #97`/`#98`, backend & frontend).
+- Live full 8-spec `npm run test:e2e` suite (`frontend/e2e/`): passed across all `8` specs in Milestone 7 and verified green on `5f097a4` in GitHub Actions Runs `#97` (`main`) & `#98` (`feature`, `.github/workflows/ci.yml` `frontend-e2e` job).
 
 ---
 
@@ -52,5 +52,7 @@ Full output, survivor breakdown, and non-mutated DB/HTTP review mapping: [`repor
   - `smoke.js`: `303.14 req/s` (`3,044` reqs), `p95 32.70ms`, `0.00%` error rate.
   - `booking-contention.js` (`50` VUs x `150` `POST /book` for `50` seats): `131.97 req/s`, exact `50` x `201`, `100` x `409`, `0` x `5xx`; DB invariant `0` seats left, `50` confirmed tickets, `50` bookings (`0|50|50`). Note: post-T5 single-token runs require `BOOKING_RATE_LIMIT_MAX=0` in non-production.
   - `ramp.js` (`0 -> 15 -> 40 -> 0` VUs): `294.25 req/s` (`5,892` reqs), `p95 117.06ms`, `0.00%` errors.
+
+- **Scope note (local-only, not production benchmarks)**: Both the PostgreSQL `EXPLAIN` timings and `k6` profiles above were measured against local Docker PostgreSQL on localhost (`:4000`, `NODE_ENV=development`); they verify index usage, lock contention correctness, and local baseline latency, not hosted production capacity or cloud network RTT.
 
 See [`reports/perf/k6-benchmark.md`](perf/k6-benchmark.md).

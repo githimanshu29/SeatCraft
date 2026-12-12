@@ -1,8 +1,8 @@
 # Progress
 
 Current milestone: 9 (Final Hardening & Release)
-Current slice: Final docs polish (`D1`–`D8`) complete on `feature`; human submission checklist remaining
-Last milestone tag: m9 (`e1d76e5` on `main`; `feature` ahead with D1–D8 doc polish)
+Current slice: Synced `main` & `feature` at `5f097a4` (`CI #97`/`#98` green); final P0/P1 doc pass + pending `prompts/` export
+Last milestone tag: m9 (`main` and `feature` both at `5f097a4`, including `VITE_API_BASE_URL` + `frontend/vercel.json`)
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -36,7 +36,7 @@ Last milestone tag: m9 (`e1d76e5` on `main`; `feature` ahead with D1–D8 doc po
 
 ## Milestone 9 - Final Hardening (`m9` + Docs Polish)
 - [x] Proxy-safe rate limiting (`TRUST_PROXY` RED->GREEN), per-user write throttling (`BOOKING_RATE_LIMIT_MAX` RED->GREEN), `bookings.repository.ts` `mapBookingRow` & cancel helper `REFACTOR` (`45` backend files / `216` tests passing, `90.30%` stmts / `92.78%` lines).
-- [x] Linux `node:24-slim` StrykerJS run across 4 pure modules (`57.47%` overall, `money.ts` `88.89%`, `bookings.schema.ts` `0` non-string survivors), `ADR-0010`, Playwright screenshots + `reports/test-run/e2e-axe.txt`, `.github/workflows/ci.yml` (`frontend-e2e` passing in CI `#90` on `42f7687`), and `reports/test-report.md`.
-- [x] Governance & README polish: quoted `ADMIN_NAME` in `backend/.env.example`, added `Quick Start` + `Deployment` + `Known Limitations`, reconciled `My AI Usage` counts (`22 / 184` untrailered across branches) and `prompts/` inventory, and untracked `docs/interview-notes.md` & `docs/deployment-guide.md` from `HEAD` via `.gitignore`.
+- [x] Linux `node:24-slim` StrykerJS run across 4 pure modules (`57.47%` overall, `money.ts` `88.89%`, `bookings.schema.ts` `0` non-string survivors), `ADR-0010`, Playwright screenshots + `reports/test-run/e2e-axe.txt`, `.github/workflows/ci.yml` (`frontend-e2e`), `VITE_API_BASE_URL` + `frontend/vercel.json` (`5f097a4` passing in CI `#97`/`#98`), and `reports/test-report.md`.
+- [x] Governance & README polish: quoted `ADMIN_NAME` in `backend/.env.example`, added `Quick Start` + `Deployment` + `Known Limitations`, reconciled `My AI Usage` counts (`24 / 193` untrailered across `--all`) and `prompts/` inventory, and untracked `docs/interview-notes.md` & `docs/deployment-guide.md` from `HEAD` via `.gitignore`.
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)

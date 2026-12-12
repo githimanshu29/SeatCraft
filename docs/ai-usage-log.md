@@ -141,9 +141,11 @@ Append one entry per working session. Be specific and true: include what the AI 
 
 ## Commits without an AI trailer
 
-Output of `./scripts/list-untrailered-commits.sh` (run against `--all`, 22 / 184 commits):
+Output of `./scripts/list-untrailered-commits.sh` (run against `--all`, 24 / 193 commits):
 
 ```text
+cb4d358 | 2026-12-13T00:53:52+05:30 | merge  | chore(release): merge vercel deployment config into main
+c81194a | 2026-12-12T22:58:30+05:30 | merge  | chore(release): merge milestone 9 hardening into main
 e1d76e5 | 2026-12-12T21:43:05+05:30 | merge  | chore(release): merge milestone 9 hardening into main
 b556d1d | 2026-12-12T15:41:50+05:30 | commit | docs(prompts): add ChatGPT and Claude final hardening conversations
 aa536c1 | 2026-12-12T13:11:06+05:30 | merge  | chore(release): merge readme, deploy guide and favicon into main
@@ -172,6 +174,8 @@ a82e248 | 2026-12-11T08:19:37+05:30 | commit | docs(prompts): add ChatGPT discus
 
 | SHA | Date | Classification | Notes |
 |---|---|---|---|
+| `cb4d358` | `2026-12-13T00:53:52+05:30` | `merge` | Human `--no-ff` merge of Vercel deployment wiring into `main` |
+| `c81194a` | `2026-12-12T22:58:30+05:30` | `merge` | Human `--no-ff` milestone 9 hardening & docs pass merge into `main` |
 | `e1d76e5` | `2026-12-12T21:43:05+05:30` | `merge` | Human `--no-ff` milestone 9 hardening merge into `main` |
 | `b556d1d` | `2026-12-12T15:41:50+05:30` | `prompt export` | Raw ChatGPT and Claude final hardening exports into `prompts/` |
 | `aa536c1` | `2026-12-12T13:11:06+05:30` | `merge` | Human `--no-ff` merge of README, deployment guide, and favicon into `main` |
