@@ -1,5 +1,7 @@
 # Seatcraft — Event Ticket Booking System
 
+[![CI](https://github.com/githimanshu29/SeatCraft/actions/workflows/ci.yml/badge.svg)](https://github.com/githimanshu29/SeatCraft/actions/workflows/ci.yml)
+
 Seatcraft is a full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)** for the Incubyte TDD Kata assessment (`docs/source/Event_Ticket_Booking_System_Incubyte_Assessment.pdf`). It models a real box-office ticketing domain where concurrency correctness, transactional seat conservation, strict input validation, role-based access control, and responsive accessibility are verified end to end against real PostgreSQL.
 
 > **Live Deployment Status (Optional PDF Deliverable):** Not deployed live. Full local setup and verification instructions are below (when deploying cross-origin with Render + Vercel, wire `VITE_API_BASE_URL` and SPA rewrite rules in `frontend/vercel.json`).
@@ -35,7 +37,8 @@ cd frontend && npm ci && npm run dev
 7. [REST API Reference](#rest-api-reference)
 8. [Application Screenshots](#application-screenshots)
 9. [Testing, Coverage, Query Plans & Performance](#testing-coverage-query-plans--performance)
-10. [My AI Usage](#my-ai-usage)
+10. [Known Limitations & Trade-offs](#known-limitations--trade-offs)
+11. [My AI Usage](#my-ai-usage)
 
 ---
 
@@ -176,6 +179,14 @@ Defined and Zod-validated on startup in [`backend/src/config/env.ts`](backend/sr
 | `ADMIN_EMAIL` | `admin@seatcraft.local` | Seed script | Admin login email for `npm run seed:admin` |
 | `ADMIN_PASSWORD` | `ChangeMeDevAdmin123!` | Seed script | Admin password (`8`–`128` chars) for `npm run seed:admin` |
 
+### Deployment
+
+Not deployed live (`Live Deployment Status`: none published yet). For production hosting, set these critical variables:
+- `NODE_ENV=production` with `JWT_SECRET` (`>= 32` UTF-8 bytes) and non-zero `AUTH_RATE_LIMIT_MAX >= 1` + `BOOKING_RATE_LIMIT_MAX >= 1`.
+- `TRUST_PROXY=1` behind a single reverse proxy (e.g. Render) so `/api/auth` rate limits key by client IP.
+- `CORS_ORIGINS` set to the exact deployed frontend `https://` origin(s) without `*` or paths.
+- `VITE_API_BASE_URL` (needs wiring in [`frontend/src/app/api.ts`](frontend/src/app/api.ts)) and SPA rewrite rules when hosting UI and API on different origins.
+
 ---
 
 ## REST API Reference
@@ -249,6 +260,18 @@ cd ../frontend && npm run lint && npm run format:check && npm run typecheck && n
 | **Query Plans** | `EXPLAIN ANALYZE` (`2,000` rows) | `0.264 ms`–`2.318 ms` index scan | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
 | **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | `303.14` / `131.97` (`50x201,100x409`) / `294.25 req/s` | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
 | **Mutation (Pure Modules)** | `npm run mutation` (Docker Linux) | `57.47%` total (`176` killed, `130` survived); `money.ts` `88.89%` | [`stryker-output.txt`](reports/mutation/stryker-output.txt) |
+
+---
+
+## Known Limitations & Trade-offs
+
+- **Token storage (`sessionStorage` + 1h JWT, no refresh)**: Chosen over cross-origin `HttpOnly` cookies + CSRF for separate SPA/API hosting ([`ADR-0010`](docs/adr/0010-session-token-storage.md)); XSS exposure is mitigated with Helmet, strict `CORS_ORIGINS`, and zero `dangerouslySetInnerHTML`.
+- **Event deletion restricted (`ADR-0005`)**: `DELETE /api/events/:id` returns `409 EVENT_HAS_BOOKINGS` whenever any confirmed or cancelled booking history exists.
+- **Scoped mutation testing**: StrykerJS ran in Linux Docker only on 4 pure modules (`57.47%` total, `money.ts` `88.89%`; [`reports/mutation/notes.md`](reports/mutation/notes.md)); SQL locks and routes rely on integration and concurrency suites instead.
+- **Local-only load benchmarks**: `k6` profiles ([`reports/perf/k6-benchmark.md`](reports/perf/k6-benchmark.md)) measured local Docker PostgreSQL throughput only (`BOOKING_RATE_LIMIT_MAX=0` required post-T5 for single-token contention runs).
+- **Not deployed live yet**: Live Deployment Status stays local-only; cross-origin deployment still requires reading `VITE_API_BASE_URL` in [`frontend/src/app/api.ts`](frontend/src/app/api.ts) or configuring a same-origin proxy.
+- **Docker dependency for DB suites**: Backend integration, security, concurrency, and stateful property suites require a running Docker daemon for Testcontainers.
+- **Windows drive-letter sensitivity**: Vitest 5 module resolution on Windows requires running commands from an uppercase drive path (`E:\...`, not `e:\...`).
 
 ---
 
