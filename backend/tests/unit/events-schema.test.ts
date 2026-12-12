@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createEventBodySchema, EVENT_CATEGORIES } from '../../src/modules/events/events.schema.js';
+import {
+  createEventBodySchema,
+  EVENT_CATEGORIES,
+  updateEventBodySchema,
+} from '../../src/modules/events/events.schema.js';
 
 const validPayload = {
   code: '  sc-001 ',
@@ -61,5 +65,13 @@ describe('createEventBodySchema (E-01, E-05)', () => {
         expect(msg).toContain(category);
       }
     }
+  });
+
+  it('accepts partial updates in updateEventBodySchema and rejects empty objects', () => {
+    expect(updateEventBodySchema.safeParse({ name: '  Updated Show  ' })).toEqual({
+      success: true,
+      data: { name: 'Updated Show' },
+    });
+    expect(updateEventBodySchema.safeParse({}).success).toBe(false);
   });
 });

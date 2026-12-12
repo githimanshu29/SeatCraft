@@ -1,0 +1,32 @@
+Date: 2026-12-12T10:02:52Z | Node: v24.20.0 | HEAD: 6a2949a064669e23907e39c93321133d11e799dd | Cmd: npm run lint && npx prettier --check tests/unit/money.test.ts tests/unit/bookings-schema.test.ts tests/unit/events-schema.test.ts tests/unit/events-search-schema.test.ts tests/unit/auth-schema.test.ts stryker.config.mjs vitest.unit.config.ts && npm run typecheck && npm run test:unit
+
+
+> seatcraft-backend@0.1.0 lint
+> eslint .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> seatcraft-backend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> seatcraft-backend@0.1.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/unit/money.test.ts (18 tests) 31ms
+ ✓ tests/unit/env.test.ts (11 tests) 74ms
+ ✓ tests/unit/events-search-schema.test.ts (17 tests) 61ms
+ ✓ tests/unit/events-schema.test.ts (27 tests) 67ms
+ ✓ tests/unit/bookings-schema.test.ts (13 tests) 41ms
+ ✓ tests/unit/auth-schema.test.ts (7 tests) 30ms
+ ✓ tests/unit/db-reliability.test.ts (2 tests) 11ms
+
+ Test Files  7 passed (7)
+      Tests  95 passed (95)
+   Start at  15:33:12
+   Duration  4.76s (import 83%, transform 10%, tests 4%, worker 3%)
+
