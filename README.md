@@ -205,6 +205,7 @@ Defined and Zod-validated on startup in [`backend/src/config/env.ts`](backend/sr
 | `JWT_EXPIRES_IN` | `1h` | No | JWT expiration duration passed to `jsonwebtoken` |
 | `CORS_ORIGINS` | `http://localhost:5173` | No | Comma-separated `http(s)://host[:port]` allowlist (rejects `*` and paths) |
 | `AUTH_RATE_LIMIT_MAX` | `10` | No | Max auth requests/min/IP (`0` disables in tests; `>= 1` required when `NODE_ENV=production`) |
+| `BOOKING_RATE_LIMIT_MAX` | `30` | No | Max `/book` & `/cancel` requests/min per authenticated user (`0` disables in non-prod; `>= 1` required when `NODE_ENV=production`) |
 | `TRUST_PROXY` | `0` | No | Express `trust proxy` hop count (`0`–`10` whole integer; `0` ignores `X-Forwarded-For`, set `1` behind Render/reverse proxy) |
 | `ADMIN_NAME` | `Seatcraft Admin` | Seed script | Admin display name (`1`–`80` chars) for `npm run seed:admin` |
 | `ADMIN_EMAIL` | `admin@seatcraft.local` | Seed script | Admin login email for `npm run seed:admin` |

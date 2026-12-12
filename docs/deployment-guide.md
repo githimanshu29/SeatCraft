@@ -72,6 +72,7 @@ Browser (HTTPS)
    | `JWT_SECRET` | Generate a real random 48+ byte secret locally via `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` — **never** reuse the dev `.env.example` string |
    | `JWT_EXPIRES_IN` | `1h` |
    | `AUTH_RATE_LIMIT_MAX` | `10` *(must be >= `1` in `production`; `0` is rejected at startup!)* |
+| `BOOKING_RATE_LIMIT_MAX` | `30` *(per-user `/book` + `/cancel` requests/min; must be >= `1` in `production`!)* |
 | `TRUST_PROXY` | `1` *(trusts Render's 1 reverse-proxy hop so `express-rate-limit` isolates client IPs cleanly)* |
    | `CORS_ORIGINS` | Temporarily set `http://localhost:5173` (you will replace this with your exact Vercel `https://...vercel.app` URL in Step 4!) — **no trailing slash, no `*`** |
    | `ADMIN_NAME` | `Seatcraft Admin` *(Render UI handles spaces safely)* |

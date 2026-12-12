@@ -1,7 +1,7 @@
 # Performance & Contention Benchmarks (`k6`)
 
 ## Environment
-- **Target API**: Local Seatcraft Express 5 server on Node.js (`http://localhost:4000`, `PG_POOL_MAX=10`, dev `AUTH_RATE_LIMIT_MAX=10`, `NODE_ENV=development`)
+- **Target API**: Local Seatcraft Express 5 server on Node.js (`http://localhost:4000`, `PG_POOL_MAX=10`, dev `AUTH_RATE_LIMIT_MAX=10`, `NODE_ENV=development`; note for runs after T5 write throttling, set non-production `BOOKING_RATE_LIMIT_MAX=0` when running the 150-request single-user `booking-contention.js` burst so PostgreSQL lock contention is measured without altering script semantics)
 - **Database**: Docker `postgres:16-alpine` (`seatcraft-postgres` container)
 - **Load Generator**: `grafana/k6:latest` (`k6 v2.4.0`) running in Docker over `host.docker.internal:4000`
 - **Synthetic Data Cleanup**: Load user and contention event (`K6-RACE-*`) were deleted from `seatcraft-postgres` immediately after measurement.

@@ -16,6 +16,7 @@ import { createEventsService } from '../../modules/events/events.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 import { paginationQuerySchema } from '../../shared/pagination.js';
 import { getRequestId } from '../middleware/request-id.js';
+import { createBookingWriteRateLimiter } from '../middleware/rate-limit.js';
 import { createRequireAuth } from '../middleware/require-auth.js';
 import { requireRole } from '../middleware/require-role.js';
 
@@ -23,6 +24,7 @@ export interface EventsRouterDeps {
   pool?: Pool;
   env?: AppEnv;
   authMiddlewares?: RequestHandler[];
+  writeRateLimiter?: RequestHandler;
 }
 
 function parseEventId(idParam: unknown): string {
@@ -56,6 +58,7 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
   const adminGuards: RequestHandler[] =
     deps?.authMiddlewares ??
     (deps?.pool && deps?.env ? [...userGuards, requireRole('admin')] : [failClosed]);
+  const writeRateLimiter = deps?.writeRateLimiter ?? createBookingWriteRateLimiter(deps?.env);
 
   router.get('/', ...userGuards, async (req, res) => {
     const queryParsed = paginationQuerySchema.safeParse(req.query);
@@ -134,7 +137,7 @@ export function createEventsRouter(deps?: EventsRouterDeps): Router {
     res.status(200).json(updated);
   });
 
-  router.post('/:id/book', ...userGuards, async (req, res) => {
+  router.post('/:id/book', ...userGuards, writeRateLimiter, async (req, res) => {
     const id = parseEventId(req.params.id);
     const bodyParsed = bookTicketsBodySchema.safeParse(req.body ?? {});
     if (!bodyParsed.success) {
