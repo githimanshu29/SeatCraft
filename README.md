@@ -6,17 +6,36 @@ Seatcraft is a full-stack **Event Ticket Booking System** built with **Test-Driv
 
 ---
 
+## Quick Start
+
+Requires Node.js `>= 24.0.0` and Docker. See [Local Setup & Running the Application](#local-setup--running-the-application) for PowerShell syntax and full prerequisites.
+
+```bash
+docker compose up -d
+cd backend && npm ci && cp .env.example .env
+set -a && source .env && set +a
+npm run db:migrate && npm run seed:admin && npm run dev
+# In a second terminal from repo root:
+cd frontend && npm ci && npm run dev
+# App: http://localhost:5173 (API: http://localhost:4000)
+```
+
+- **Demo accounts**: Dev admin from `backend/.env.example` (`admin@seatcraft.local` / `ChangeMeDevAdmin123!`, local dev only); regular users register directly in the UI.
+
+---
+
 ## Table of Contents
 
-1. [Project Overview & Architecture](#project-overview--architecture)
-2. [Core Business Rules & Concurrency Design](#core-business-rules--concurrency-design)
-3. [Repository Layout](#repository-layout)
-4. [Local Setup & Running the Application](#local-setup--running-the-application)
-5. [Environment Variables](#environment-variables)
-6. [REST API Reference](#rest-api-reference)
-7. [Application Screenshots](#application-screenshots)
-8. [Testing, Coverage, Query Plans & Performance](#testing-coverage-query-plans--performance)
-9. [My AI Usage](#my-ai-usage)
+1. [Quick Start](#quick-start)
+2. [Project Overview & Architecture](#project-overview--architecture)
+3. [Core Business Rules & Concurrency Design](#core-business-rules--concurrency-design)
+4. [Repository Layout](#repository-layout)
+5. [Local Setup & Running the Application](#local-setup--running-the-application)
+6. [Environment Variables](#environment-variables)
+7. [REST API Reference](#rest-api-reference)
+8. [Application Screenshots](#application-screenshots)
+9. [Testing, Coverage, Query Plans & Performance](#testing-coverage-query-plans--performance)
+10. [My AI Usage](#my-ai-usage)
 
 ---
 
