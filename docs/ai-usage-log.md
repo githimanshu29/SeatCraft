@@ -138,3 +138,55 @@ Append one entry per working session. Be specific and true: include what the AI 
   - Installed `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` to run mutation testing on Windows against `vitest 5.1.2`; `threads` failed on `process.chdir()` and `forks` hung past 360s even with `vitest.stryker.config.ts` and single-file `money.ts`. Uninstalled Stryker packages cleanly, removed `.stryker-tmp/` and temporary Stryker configs, and recorded the factual verdict + operator proof table in `reports/mutation/notes.md`.
 - Export file in prompts/: `prompts/antigravity/2026-12-12_07_m8.jsonl` (human to export at M8 exit)
 - Commits (SHAs or subjects): `ded3426` (`M8.1` security sweep), `6cf68d3` (`M8.2` coverage thresholds & report), plus `M8.3`/`M8.4`/M8 Exit docs proposed below.
+
+## Commits without an AI trailer
+
+Output of `./scripts/list-untrailered-commits.sh` (run against `--all`, 20 / 165 commits):
+
+```text
+aa536c1 | 2026-12-12T13:11:06+05:30 | merge  | chore(release): merge readme, deploy guide and favicon into main
+02167de | 2026-12-12T01:51:30+05:30 | commit | docs(prompts): add Claude UI design brainstorm chat export
+832c95b | 2026-12-12T01:38:22+05:30 | merge  | chore(release): merge milestone 8 reliability into main
+0430aa8 | 2026-12-11T23:18:53+05:30 | merge  | chore(release): merge milestone 7 frontend into main
+21d4b4a | 2026-12-11T16:59:39+05:30 | merge  | chore(release): merge milestone 6 cancellation into main
+368cea9 | 2026-12-11T16:59:14+05:30 | commit | docs(prompts): export Antigravity Milestone 6 conversation transcript
+68b6def | 2026-12-11T16:21:47+05:30 | merge  | chore(release): merge milestone 5 booking engine into main
+b9a9ffd | 2026-12-11T16:21:22+05:30 | commit | docs(prompts): export Antigravity Milestone 5 conversation transcript
+f91a2e1 | 2026-12-11T15:13:17+05:30 | merge  | chore(release): merge milestone 4 search into main
+b5c99a4 | 2026-12-11T15:12:55+05:30 | commit | docs(prompts): export Antigravity M3 quality-gate and M4 transcript
+c9b5129 | 2026-12-11T13:46:45+05:30 | commit | docs(prompts): add ChatGPT repository quality-gate evaluation
+cc408cb | 2026-12-11T13:19:27+05:30 | merge  | chore(release): merge milestone 3 events into main
+68ca81c | 2026-12-11T13:18:55+05:30 | commit | docs(prompts): export Antigravity M3 conversation transcript
+498a3d0 | 2026-12-11T12:15:15+05:30 | merge  | chore(release): merge milestone 2 auth into main
+4a20aee | 2026-12-11T12:14:29+05:30 | commit | docs(prompts): export Antigravity M0-M2 conversation transcript
+a6376e9 | 2026-12-11T08:19:49+05:30 | merge  | chore(release): merge milestone 1 foundation into main
+a82e248 | 2026-12-11T08:19:37+05:30 | commit | docs(prompts): add ChatGPT discussions and Antigravity M0-M1 transcript
+537e151 | 2026-12-11T06:21:39+05:30 | commit | docs: mark milestone 0 complete and normalise PDF filenames
+0dbe4a7 | 2026-12-11T05:51:01+05:30 | commit | updated chatgpt and claude conversations
+0850ca0 | 2026-12-11T05:22:21+05:30 | commit | chore: initialise repository with commit and audit tooling
+```
+
+### Classification (`merge` / `prompt export` / `docs` / `other`)
+
+| SHA | Date | Classification | Notes |
+|---|---|---|---|
+| `aa536c1` | `2026-12-12T13:11:06+05:30` | `merge` | Human `--no-ff` merge of README, deployment guide, and favicon into `main` |
+| `02167de` | `2026-12-12T01:51:30+05:30` | `prompt export` | Raw Claude UI design brainstorm export into `prompts/claude/` |
+| `832c95b` | `2026-12-12T01:38:22+05:30` | `merge` | Human `--no-ff` milestone 8 merge into `main` |
+| `0430aa8` | `2026-12-11T23:18:53+05:30` | `merge` | Human `--no-ff` milestone 7 merge into `main` |
+| `21d4b4a` | `2026-12-11T16:59:39+05:30` | `merge` | Human `--no-ff` milestone 6 merge into `main` |
+| `368cea9` | `2026-12-11T16:59:14+05:30` | `prompt export` | Raw Antigravity Milestone 6 transcript export into `prompts/antigravity/` |
+| `68b6def` | `2026-12-11T16:21:47+05:30` | `merge` | Human `--no-ff` milestone 5 merge into `main` |
+| `b9a9ffd` | `2026-12-11T16:21:22+05:30` | `prompt export` | Raw Antigravity Milestone 5 transcript export into `prompts/antigravity/` |
+| `f91a2e1` | `2026-12-11T15:13:17+05:30` | `merge` | Human `--no-ff` milestone 4 merge into `main` |
+| `b5c99a4` | `2026-12-11T15:12:55+05:30` | `prompt export` | Raw Antigravity M3 quality-gate and M4 transcript export into `prompts/antigravity/` |
+| `c9b5129` | `2026-12-11T13:46:45+05:30` | `prompt export` | Raw ChatGPT evaluation export into `prompts/chatgpt/` |
+| `cc408cb` | `2026-12-11T13:19:27+05:30` | `merge` | Human `--no-ff` milestone 3 merge into `main` |
+| `68ca81c` | `2026-12-11T13:18:55+05:30` | `prompt export` | Raw Antigravity M3 transcript export into `prompts/antigravity/` |
+| `498a3d0` | `2026-12-11T12:15:15+05:30` | `merge` | Human `--no-ff` milestone 2 merge into `main` |
+| `4a20aee` | `2026-12-11T12:14:29+05:30` | `prompt export` | Raw Antigravity M0-M2 transcript export into `prompts/antigravity/` |
+| `a6376e9` | `2026-12-11T08:19:49+05:30` | `merge` | Human `--no-ff` milestone 1 merge into `main` |
+| `a82e248` | `2026-12-11T08:19:37+05:30` | `prompt export` | Raw ChatGPT discussions and Antigravity M0-M1 transcript into `prompts/` |
+| `537e151` | `2026-12-11T06:21:39+05:30` | `docs` | Marked Milestone 0 complete in `docs/PROGRESS.md` and normalised PDF filenames — AI involvement: [I WILL CONFIRM] |
+| `0dbe4a7` | `2026-12-11T05:51:01+05:30` | `prompt export` | Added raw ChatGPT and Claude planning transcripts into `prompts/` |
+| `0850ca0` | `2026-12-11T05:22:21+05:30` | `other` | Initialized repository charter, governance scripts, hooks, skills, and assessment PDFs — AI involvement: [I WILL CONFIRM] |
