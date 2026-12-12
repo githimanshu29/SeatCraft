@@ -21,8 +21,10 @@ paths = [
   '''(^|/)\.env\.example$''',
 ]
 regexes = [
-  '''postgres(?:ql)?://(?:postgres|user|seatcraft):(?:postgres|password|pass|seatcraft)@(?:localhost|127\.0\.0\.1)(?::5432)?/(?:seatcraft(?:_test)?|unused)''',
-  '''postgresql://seatcraft:\.\.\.@dpg-xxxxx-a/seatcraft''',
+  '''postgres(?:ql)?://(?:postgres|user|seatcraft):(?:postgres|password|pass|seatcraft)@(?:localhost|127\.0\.0\.1)(?::5432)?/(?:seatcraft(?:_test)?|postgres|unused)''',
+  '''postgresql://seatcraft:[^@\s]*@dpg-xxxxx-a/seatcraft''',
+  '''postgresql://neondb_owner:[^@\s]*@ep-(?:x+|x\+)''',
+  '''postgres(?:ql)?://<USER>:(?:<REAL_PWD>|\*\*\*)@''',
   '''JWT_SECRET\s*=\s*replace-with-at-least-32-bytes-random-dev-secret''',
   '''^JWT_SECRET=replace-with-$''',
 ]
