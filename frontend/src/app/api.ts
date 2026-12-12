@@ -7,10 +7,20 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { markSessionExpired, type AuthState } from '../features/auth/authSlice';
 
-const apiBaseUrl =
-  typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
-    ? `${window.location.origin}/api`
-    : 'http://localhost:5173/api';
+function resolveApiBaseUrl(configuredUrl: unknown): string {
+  if (typeof configuredUrl === 'string') {
+    const normalized = configuredUrl.trim().replace(/\/+$/, '');
+    if (normalized.length > 0) {
+      return normalized;
+    }
+  }
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    return `${window.location.origin}/api`;
+  }
+  return 'http://localhost:5173/api';
+}
+
+const apiBaseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: apiBaseUrl,
