@@ -13,6 +13,10 @@ setup/
 
 explain/
 
+# Personal interview prep notes and local deployment notes (kept locally, untracked from HEAD)
+docs/interview-notes.md
+docs/deployment-guide.md
+
 # Third-party AI skills installed locally (not authored by Seatcraft; cited in README "My AI Usage")
 .agents/skills/frontend-design/
 .agents/skills/impeccable/

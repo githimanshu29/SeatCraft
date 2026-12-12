@@ -2,7 +2,7 @@
 
 Seatcraft is a full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)** for the Incubyte TDD Kata assessment (`docs/source/Event_Ticket_Booking_System_Incubyte_Assessment.pdf`). It models a real box-office ticketing domain where concurrency correctness, transactional seat conservation, strict input validation, role-based access control, and responsive accessibility are verified end to end against real PostgreSQL.
 
-> **Live Deployment Status (Optional PDF Deliverable):** Not yet deployed. A step-by-step **Render (PostgreSQL 16 + Node API) + Vercel (Vite React SPA)** guide is documented in [`docs/deployment-guide.md`](docs/deployment-guide.md), including the three environment-wiring items to complete before pushing for live cross-origin hosting.
+> **Live Deployment Status (Optional PDF Deliverable):** Not deployed live. Full local setup and verification instructions are below (when deploying cross-origin with Render + Vercel, wire `VITE_API_BASE_URL` and SPA rewrite rules in `frontend/vercel.json`).
 
 ---
 
@@ -48,6 +48,7 @@ Architectural decisions are recorded in [`docs/adr/`](docs/adr/):
 - [`ADR-0007`](docs/adr/0007-no-idempotency-keys.md) — Explicit omission of idempotency keys
 - [`ADR-0008`](docs/adr/0008-closed-event-categories.md) — Closed event categories enforced in Zod and PostgreSQL `CHECK`
 - [`ADR-0009`](docs/adr/0009-search-started-events-visibility.md) — Upcoming-only default search vs explicit `dateFrom` historical queries
+- [`ADR-0010`](docs/adr/0010-session-token-storage.md) — Client session storage in `sessionStorage` + in-memory fallback, 1h JWT, and XSS trade-offs
 
 ---
 
@@ -115,7 +116,7 @@ Seatcraft resolves this across all event-scoped mutations:
 
 - **Node.js `>= 24.0.0`** and `npm`
 - **Docker** (used for local PostgreSQL 16 via Docker Compose and Testcontainers backend integration tests)
-- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (`cd E:\Incubyte\SeatCraft`), not lowercase `e:\`.
+- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (for example `C:\path\to\SeatCraft`), not a lowercase drive letter (`c:\...`).
 
 ### 1. Start PostgreSQL 16
 
@@ -205,6 +206,8 @@ Defined and Zod-validated on startup in [`backend/src/config/env.ts`](backend/sr
 | `JWT_EXPIRES_IN` | `1h` | No | JWT expiration duration passed to `jsonwebtoken` |
 | `CORS_ORIGINS` | `http://localhost:5173` | No | Comma-separated `http(s)://host[:port]` allowlist (rejects `*` and paths) |
 | `AUTH_RATE_LIMIT_MAX` | `10` | No | Max auth requests/min/IP (`0` disables in tests; `>= 1` required when `NODE_ENV=production`) |
+| `BOOKING_RATE_LIMIT_MAX` | `30` | No | Max `/book` & `/cancel` requests/min per authenticated user (`0` disables in non-prod; `>= 1` required when `NODE_ENV=production`) |
+| `TRUST_PROXY` | `0` | No | Express `trust proxy` hop count (`0`–`10` whole integer; `0` ignores `X-Forwarded-For`, set `1` behind Render/reverse proxy) |
 | `ADMIN_NAME` | `Seatcraft Admin` | Seed script | Admin display name (`1`–`80` chars) for `npm run seed:admin` |
 | `ADMIN_EMAIL` | `admin@seatcraft.local` | Seed script | Admin login email for `npm run seed:admin` |
 | `ADMIN_PASSWORD` | `ChangeMeDevAdmin123!` | Seed script | Admin password (`8`–`128` chars) for `npm run seed:admin` |
@@ -339,7 +342,14 @@ All UI views implement the **Box Office** design system (`Matinee` light and `Ho
 ![Seatcraft Upcoming Events Light](reports/screenshots/events-1440-light.png)
 ![Seatcraft Upcoming Events Dark](reports/screenshots/events-1440-dark.png)
 
-### Mobile Schedule View (`390px` Light)
+### Search & Filter Bar Applied (`1440px` Light)
+![Seatcraft Events With Category Filter Applied](reports/screenshots/events-filters-1440-light.png)
+
+### Book Tickets Dialog with Quantity Chooser (`1440px` Light)
+![Seatcraft Book Tickets Dialog With Quantity 2](reports/screenshots/book-dialog-1440-light.png)
+
+### Mobile Schedule View (`320px` & `390px` Light)
+![Seatcraft Upcoming Events Mobile 320px](reports/screenshots/events-320-light.png)
 ![Seatcraft Upcoming Events Mobile 390px](reports/screenshots/events-390-light.png)
 
 ### My Bookings — Perforated Ticket Stubs (`1440px` Light)
@@ -357,7 +367,7 @@ All UI views implement the **Box Office** design system (`Matinee` light and `Ho
 Requires Docker running for Testcontainers PostgreSQL integration/security/concurrency/property suites. On Windows, invoke commands from an uppercase drive path (`E:\...`).
 
 ```bash
-# Backend checks & full automated suite (43 files, 195 tests)
+# Backend checks & full automated suite (45 files, 216 tests)
 cd backend
 npm run lint
 npm run format:check
@@ -384,20 +394,21 @@ npm run test:e2e
 
 ### Observed Verification Summary
 
-| Check | Command | Verified Result |
-|---|---|---|
-| **Backend Unit** | `npm run test:unit` | **6 files, 80 tests passed** (`money`, Zod schemas, env validation, DB pool listener) |
-| **Backend HTTP Contracts** | `npm run test:http` | **11 files, 39 tests passed** (Supertest request ID, validation envelopes, rate limit, error logging) |
-| **Backend Integration (PostgreSQL 16)** | `npm run test:integration` | **17 files, 57 tests passed** (Testcontainers PG migrations, constraints, auth, CRUD, booking lock-wait, cancel, `GET /bookings/me`) |
-| **Backend Security Sweep** | `npm run test:security` | **2 files, 8 tests passed** (`cors`/`helmet`, mass assignment, forged JWT `alg:none`/admin claims, `ILIKE` safety, cross-user isolation) |
-| **Backend Concurrency Races** | `npm run test:concurrency` | **4 files, 8 tests passed** (`50x`/`30x` booking contention, `20x` cancel race, `30x` `add-seats`, `20x` code-uniqueness race, `add-seats` vs `book` race, `delete` vs `book` race) |
-| **Backend Property Invariants** | `npm run test:property` | **3 files, 3 tests passed** (`fast-check` minor-unit round-trip, SQL filter subset invariants, stateful book/cancel/add-seats `I1`–`I5` conservation in PostgreSQL) |
-| **Backend V8 Coverage** | `npm run coverage` | **89.26% Stmts / 87.19% Branch / 85.31% Funcs / 91.83% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` ([`reports/coverage-summary.md`](reports/coverage-summary.md)) |
-| **Frontend Lint, Types, RTL & Build** | `lint`, `typecheck`, `test`, `build` | **`eslint .` 0**, **`tsc --noEmit` 0**, **14 files / 29 RTL tests passed**, Vite production bundle `189.05 kB` gzip |
-| **Frontend E2E + Axe Accessibility** | `npm run test:e2e` | **8 Playwright journey specs** in [`frontend/e2e/`](frontend/e2e/) (verified against live PostgreSQL + Express during Milestone 7) |
-| **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` ([`reports/query-plans/m4-events-search.md`](reports/query-plans/m4-events-search.md)) |
-| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-request contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) ([`reports/perf/k6-benchmark.md`](reports/perf/k6-benchmark.md)) |
-| **Mutation Analysis Note** | StrykerJS verdict + operator proofs | StrykerJS worker hung on Windows + Vitest 5.1.2 (`threads` `chdir()` failure / `forks` 360s timeout); uninstalled cleanly and mapped boundary/operator proofs ([`reports/mutation/notes.md`](reports/mutation/notes.md)) |
+| Check | Command | Verified Result | Raw Log / Report |
+|---|---|---|---|
+| **Backend Unit** | `npm run test:unit` | **7 files, 95 tests passed** (`money`, Zod schemas, auth schemas, env validation, DB pool listener) | [`backend-unit.txt`](reports/test-run/backend-unit.txt) ([JUnit](reports/test-run/backend-unit.junit.xml)) |
+| **Backend HTTP Contracts** | `npm run test:http` | **12 files, 45 tests passed** (Supertest request ID, validation envelopes, IP & per-user rate limits, error logging) | [`backend-http.txt`](reports/test-run/backend-http.txt) ([JUnit](reports/test-run/backend-http.junit.xml)) |
+| **Backend Integration (PostgreSQL 16)** | `npm run test:integration` | **17 files, 57 tests passed** (Testcontainers PG migrations, constraints, auth, CRUD, booking lock-wait, cancel, `GET /bookings/me`) | [`backend-integration.txt`](reports/test-run/backend-integration.txt) ([JUnit](reports/test-run/backend-integration.junit.xml)) |
+| **Backend Security Sweep** | `npm run test:security` | **2 files, 8 tests passed** (`cors`/`helmet`, mass assignment, forged JWT `alg:none`/admin claims, `ILIKE` safety, cross-user isolation) | [`backend-security.txt`](reports/test-run/backend-security.txt) ([JUnit](reports/test-run/backend-security.junit.xml)) |
+| **Backend Concurrency Races** | `npm run test:concurrency` | **4 files, 8 tests passed** (`50x`/`30x` booking contention, `20x` cancel race, `30x` `add-seats`, `20x` code-uniqueness race, `add-seats` vs `book`, `delete` vs `book`) | [`backend-concurrency.txt`](reports/test-run/backend-concurrency.txt) ([JUnit](reports/test-run/backend-concurrency.junit.xml)) |
+| **Backend Property Invariants** | `npm run test:property` | **3 files, 3 tests passed** (`fast-check` minor-unit round-trip, SQL filter subset invariants, stateful book/cancel/add-seats `I1`–`I5` conservation in PostgreSQL) | [`backend-property.txt`](reports/test-run/backend-property.txt) ([JUnit](reports/test-run/backend-property.junit.xml)) |
+| **Backend V8 Coverage** | `npm run coverage` | **45 files, 216 tests passed**; **90.30% Stmts / 87.84% Branch / 86.92% Funcs / 92.78% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` | [`backend-coverage.txt`](reports/test-run/backend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
+| **Frontend Unit & RTL** | `npm test` | **14 files, 29 tests passed** (app shell, route guards, auth, search filters, booking dialog, ticket stubs, admin CRUD, global offline/401/404) | [`frontend.txt`](reports/test-run/frontend.txt) ([JUnit](reports/test-run/frontend.junit.xml)) |
+| **Frontend V8 Coverage** | `npx vitest run --coverage` | **14 files, 29 tests passed**; **86.45% Stmts (`734/849`) / 77.52% Branch (`590/761`) / 87.14% Funcs (`217/249`) / 89.33% Lines (`670/750`)** | [`frontend-coverage.txt`](reports/test-run/frontend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
+| **Frontend E2E + Axe Accessibility** | `npx playwright test e2e/axe-all-routes.spec.ts` | **`axe-all-routes` passed (`0` violations across `/login`, `/`, `/bookings`, `/admin`, `/404` in Light & Dark)**; `8` E2E journey specs in [`frontend/e2e/`](frontend/e2e/) (full consolidated evidence in [`test-report.md`](reports/test-report.md)) | [`e2e-axe.txt`](reports/test-run/e2e-axe.txt), [`test-report.md`](reports/test-report.md) |
+| **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
+| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-req contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
+| **Mutation Testing (StrykerJS Pure Modules)** | Linux Docker `node:24-slim` (`npm run mutation`) | **57.47% total (`57.65%` covered)** across 4 pure modules (`176` killed, `130` survived, `1` no cov); **`money.ts` `88.89%`** (`0` non-string logic leaks); **`bookings.schema.ts` `28.57%` (`0` non-string survivors)** | [`stryker-output.txt`](reports/mutation/stryker-output.txt), [`notes.md`](reports/mutation/notes.md), [`mutation.json`](reports/mutation/mutation.json) |
 
 ---
 
@@ -409,7 +420,7 @@ I treated AI tools as pair programmers working inside strict process guardrails 
 
 - **ChatGPT**: Used in the initial brainstorming phase for architecture trade-offs, judging workflow pacing, and evaluating intermediate repository readiness ([`prompts/chatgpt/`](prompts/chatgpt/)).
 - **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, and the "Box Office" visual direction plan ([`prompts/claude/`](prompts/claude/)).
-- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 8 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks ([`prompts/antigravity/`](prompts/antigravity/) — `m0`–`m6` JSONL logs committed; `m7`–`m8` session exports to be added before final release tagging `[HUMAN TO CONFIRM]`).
+- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 9 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks. Raw JSONL session exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) cover Milestones 0–6 (`2026-12-11_01_m0-m1.jsonl` through `2026-12-11_05_m6.jsonl`); Milestones 7–9 exports are pending final submission export before merging to `main`.
 
 ### How Generated Code and Tests Were Reviewed
 
@@ -425,8 +436,8 @@ AI accelerated boilerplate and edge-case brainstorming, but reviewing live runs 
 2. **Express 5 startup & rate-limiter bugs (Milestones 2–4)**: AI initially imported `express-rate-limit` as a default export (triggering Vitest warnings) and used Express 5's `app.listen(port, cb)`, which silently swallowed `EADDRINUSE` instead of rejecting `startServer()`, until rewritten cleanly with `http.createServer(app)`.
 3. **API contract drift caught at `GREEN` (Milestone 4)**: The initial `M4-2` search integration test asserted `pageSize: 20` instead of the documented `DEFAULT_PAGE_SIZE = 12` in [`docs/01-architecture.md`](docs/01-architecture.md); flagged and corrected to align with the spec.
 4. **Frontend accessibility & DOM test traps (Milestone 7)**: AI applied `opacity-65` across the entire cancelled `TicketStub`, dropping dark-mode contrast to `4.2:1` in `@axe-core/playwright`, skipped heading levels (`h1` -> `h3`), omitted `<main>` landmarks on fallback views, and initially tripped over Windows NTFS case-insensitivity (`EventPlate.tsx` vs `eventPlate.ts`) and Radix `data-aria-hidden` focus scopes (`within(dialog)`). In E2E runs, 8 Playwright specs triggered `429 RATE_LIMITED` against live `AUTH_RATE_LIMIT_MAX=10` until login tokens were cached cleanly per run.
-5. **StrykerJS tooling incompatibility on Windows (Milestone 8)**: Attempting to run `@stryker-mutator/vitest-runner` against Vitest 5.1.2 on Windows hung past timeouts (`threads` failed `process.chdir()`, `forks` timed out at `360s`). Rather than keeping unstable dev dependencies, I directed removing Stryker packages, documenting the factual verdict alongside explicit boundary/concurrency operator proofs ([`reports/mutation/notes.md`](reports/mutation/notes.md)), and verifying contention directly via `k6`.
+5. **StrykerJS mutation run across OSes (Milestones 8–9)**: Native Windows `vitest`/`command` Stryker runs hung or timed out (`180s`–`360s`) against Vitest 5.1.2. After initially removing Stryker in Milestone 8, in Milestone 9 I scoped StrykerJS to the 4 pure unit-testable modules (`money.ts`, `bookings.schema.ts`, `events.schema.ts`, `auth.schema.ts`) and ran it cleanly inside a Linux `node:24-slim` container (`1m 45s`, `57.47%` overall / `88.89%` `money.ts`), which caught real missing positive/RangeError unit tests (such as `bookings.schema.ts`'s `.refine(() => undefined)` survivor) while honestly scoping DB/HTTP guards to integration/concurrency mapping ([`reports/mutation/notes.md`](reports/mutation/notes.md)).
 
 ### Reflection on How AI Impacted My Workflow
 
-Using AI inside a disciplined TDD harness dramatically compressed feedback cycles on repetitive scaffolding, Zod boundary cases, property-based generators (`fast-check`), and cross-viewport Playwright assertions, freeing my attention for transaction isolation (`FOR UPDATE` + post-lock `clock_timestamp()`), API contract consistency, and UX craft. At the same time, AI confidently introduced subtle runtime mismatches—especially around framework upgrades (Express 5, Vitest 5 on Windows), `node-postgres` type coercions, and accessibility contrast—confirming that fast AI output only translates into reliable software when paired with real databases, strict pre-commit failure evidence, and deliberate human code review. `[HUMAN TO CONFIRM]`
+Using AI inside a disciplined TDD harness dramatically compressed feedback cycles on repetitive scaffolding, Zod boundary cases, property-based generators (`fast-check`), and cross-viewport Playwright assertions, freeing my attention for transaction isolation (`FOR UPDATE` + post-lock `clock_timestamp()`), API contract consistency, and UX craft. At the same time, AI confidently introduced subtle runtime mismatches—especially around framework upgrades (Express 5, Vitest 5 on Windows), `node-postgres` type coercions, and accessibility contrast—confirming that fast AI output only translates into reliable software when paired with real databases, strict pre-commit failure evidence, and deliberate human code review.

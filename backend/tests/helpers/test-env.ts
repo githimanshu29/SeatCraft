@@ -11,6 +11,8 @@ export function createTestEnv(databaseUrl: string, overrides?: Partial<AppEnv>):
     JWT_EXPIRES_IN: '1h',
     CORS_ORIGINS: ['http://localhost:5173'],
     AUTH_RATE_LIMIT_MAX: 0,
+    BOOKING_RATE_LIMIT_MAX: 0,
+    TRUST_PROXY: 0,
     ...overrides,
   };
 }

@@ -28,6 +28,6 @@ Should `GET /api/events/search` hide started events unconditionally, return star
 - Always hiding started events or always including them when `dateFrom` is omitted.
 
 ## 7. Validation strategy
-- Integration tests in [events-search.test.ts](file:///e:/Incubyte/SeatCraft/backend/tests/integration/events-search.test.ts) verify `dateFrom` omitted exclusion vs explicit `dateFrom` past results (`status: "started"`, `bookable: false`) and inclusive UTC-offset `dateTo`.
-- Seeded PostgreSQL `fast-check` runs in [search-filters.property.test.ts](file:///e:/Incubyte/SeatCraft/backend/tests/property/search-filters.property.test.ts) verify `AND`-composition and subset monotonicity across random `dateFrom`/`dateTo`/filter combinations.
-- Query plans in [m4-events-search.md](file:///e:/Incubyte/SeatCraft/reports/query-plans/m4-events-search.md) verify `events_starts_at_idx` index usage (`0.264 ms`–`2.318 ms`).
+- Integration tests in [events-search.test.ts](../../backend/tests/integration/events-search.test.ts) verify `dateFrom` omitted exclusion vs explicit `dateFrom` past results (`status: "started"`, `bookable: false`) and inclusive UTC-offset `dateTo`.
+- Seeded PostgreSQL `fast-check` runs in [search-filters.property.test.ts](../../backend/tests/property/search-filters.property.test.ts) verify `AND`-composition and subset monotonicity across random `dateFrom`/`dateTo`/filter combinations.
+- Query plans in [m4-events-search.md](../../reports/query-plans/m4-events-search.md) verify `events_starts_at_idx` index usage (`0.264 ms`–`2.318 ms`).

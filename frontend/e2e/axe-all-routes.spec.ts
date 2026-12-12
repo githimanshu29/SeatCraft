@@ -10,6 +10,10 @@ test('axe accessibility sweep passes with zero violations across every live rout
 
   const scan = async (label: string) => {
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+    });
     const res = await new AxeBuilder({ page }).analyze();
     expect(res.violations, `${label} axe violations`).toEqual([]);
   };
@@ -37,6 +41,7 @@ test('axe accessibility sweep passes with zero violations across every live rout
 
   await page.getByRole('button', { name: /seatcraft admin/i }).click();
   await page.getByRole('menuitem', { name: 'House lights down' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await scan('/admin dark');
 
   await page.getByRole('link', { name: 'Events' }).click();

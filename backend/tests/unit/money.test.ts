@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TICKET_PRICE_MINOR, toMajorPrice, toMinorUnits } from '../../src/shared/money.js';
+import {
+  MAX_TICKET_PRICE_MINOR,
+  toMajorPrice,
+  toMinorUnits,
+  totalMinorToMajor,
+} from '../../src/shared/money.js';
 
 describe('money conversion (E-04, T-06)', () => {
   it('converts valid 0..1,000,000 prices with up to 2 decimals to exact minor units', () => {
@@ -29,14 +34,26 @@ describe('money conversion (E-04, T-06)', () => {
     ['NaN', Number.NaN],
     ['Infinity', Number.POSITIVE_INFINITY],
     ['negative Infinity', Number.NEGATIVE_INFINITY],
-  ])('rejects invalid major price %s in toMinorUnits', (_label, input) => {
-    expect(() => toMinorUnits(input)).toThrow();
+    ['non-number string', '10' as unknown as number],
+  ])('rejects invalid major price %s with RangeError in toMinorUnits', (_label, input) => {
+    expect(() => toMinorUnits(input)).toThrow(RangeError);
   });
 
   it.each([-1, 1.5, MAX_TICKET_PRICE_MINOR + 1, Number.NaN, Number.POSITIVE_INFINITY])(
-    'rejects invalid minor units %s in toMajorPrice',
+    'rejects invalid minor units %s with RangeError in toMajorPrice',
     (input) => {
-      expect(() => toMajorPrice(input)).toThrow();
+      expect(() => toMajorPrice(input)).toThrow(RangeError);
     },
   );
+
+  it('converts non-negative total minor units and rejects negative or unsafe totals', () => {
+    expect(totalMinorToMajor(0)).toBe(0);
+    expect(totalMinorToMajor(149997)).toBe(1499.97);
+    expect(totalMinorToMajor(MAX_TICKET_PRICE_MINOR * 10)).toBe(10_000_000);
+
+    expect(() => totalMinorToMajor(-1)).toThrow(RangeError);
+    expect(() => totalMinorToMajor(1.5)).toThrow(RangeError);
+    expect(() => totalMinorToMajor(Number.MAX_SAFE_INTEGER + 1)).toThrow(RangeError);
+    expect(() => totalMinorToMajor(Number.NaN)).toThrow(RangeError);
+  });
 });

@@ -6,6 +6,7 @@ import { bookingIdParamSchema } from '../../modules/bookings/bookings.schema.js'
 import { createBookingsService } from '../../modules/bookings/bookings.service.js';
 import { AppError, formatErrorEnvelope } from '../../shared/errors.js';
 import { paginationQuerySchema } from '../../shared/pagination.js';
+import { createBookingWriteRateLimiter } from '../middleware/rate-limit.js';
 import { createRequireAuth } from '../middleware/require-auth.js';
 import { getRequestId } from '../middleware/request-id.js';
 
@@ -13,6 +14,7 @@ export interface BookingsRouterDeps {
   pool?: Pool;
   env?: AppEnv;
   authMiddlewares?: RequestHandler[];
+  writeRateLimiter?: RequestHandler;
 }
 
 /** Creates the /api/bookings router. */
@@ -32,6 +34,7 @@ export function createBookingsRouter(deps?: BookingsRouterDeps): Router {
     (deps?.pool && deps?.env
       ? [createRequireAuth({ pool: deps.pool, env: deps.env })]
       : [failClosed]);
+  const writeRateLimiter = deps?.writeRateLimiter ?? createBookingWriteRateLimiter(deps?.env);
 
   router.get('/me', ...userGuards, async (req, res) => {
     const queryParsed = paginationQuerySchema.safeParse(req.query);
@@ -48,7 +51,7 @@ export function createBookingsRouter(deps?: BookingsRouterDeps): Router {
     res.status(200).json(result);
   });
 
-  router.post('/:id/cancel', ...userGuards, async (req, res) => {
+  router.post('/:id/cancel', ...userGuards, writeRateLimiter, async (req, res) => {
     const paramParsed = bookingIdParamSchema.safeParse({ id: req.params.id });
     if (!paramParsed.success) {
       throw AppError.fromZod(paramParsed.error);

@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import type { Pool } from 'pg';
 import type { AppEnv } from './config/env.js';
 import { createErrorHandler } from './http/middleware/error-handler.js';
+import { createBookingWriteRateLimiter } from './http/middleware/rate-limit.js';
 import { getRequestId, requestIdMiddleware } from './http/middleware/request-id.js';
 import { createAuthRouter } from './http/routes/auth.routes.js';
 import { createBookingsRouter } from './http/routes/bookings.routes.js';
@@ -21,6 +22,7 @@ export interface CreateAppOptions {
 /** Creates the Express application instance without binding a network port. */
 export function createApp(options?: CreateAppOptions): Express {
   const app = express();
+  app.set('trust proxy', options?.env?.TRUST_PROXY ?? 0);
 
   app.use(requestIdMiddleware);
   app.use(
@@ -45,8 +47,15 @@ export function createApp(options?: CreateAppOptions): Express {
 
   options?.registerRoutes?.(app);
 
-  app.use('/api/events', createEventsRouter({ pool: options?.pool, env: options?.env }));
-  app.use('/api/bookings', createBookingsRouter({ pool: options?.pool, env: options?.env }));
+  const writeRateLimiter = createBookingWriteRateLimiter(options?.env);
+  app.use(
+    '/api/events',
+    createEventsRouter({ pool: options?.pool, env: options?.env, writeRateLimiter }),
+  );
+  app.use(
+    '/api/bookings',
+    createBookingsRouter({ pool: options?.pool, env: options?.env, writeRateLimiter }),
+  );
 
   app.use((_req, res) => {
     res.status(404).json(formatErrorEnvelope('NOT_FOUND', 'Route not found', getRequestId(res)));

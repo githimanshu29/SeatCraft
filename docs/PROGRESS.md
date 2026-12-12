@@ -1,8 +1,8 @@
 # Progress
 
-Current milestone: 9 (Release)
-Current slice: Milestone 9 (README, test-report.md, final audit & v1.0.0 release)
-Last milestone tag: m7 (M8 exit ready for m8 tag)
+Current milestone: 9 (Final Hardening & Release)
+Current slice: T11 complete — T12 manual submission checklist & v1.0.0 release
+Last milestone tag: m8 (`832c95b` on `main`, merged through `aa536c1`)
 
 ## Milestone 0 sequence (complete in order before Slice 0.4)
 - [x] `0.1` `chore: initialise repository with commit tooling`
@@ -31,7 +31,13 @@ Last milestone tag: m7 (M8 exit ready for m8 tag)
 ## Milestone 7 - Frontend (`frontend/` Box Office SPA)
 - [x] `P1`–`P12.8` complete (Vite 8 + React 19 + Tailwind v4 `oklch` Light/Dark tokens, Fontsource typography, RTK Query + `401` expiry, Signed-out auth forms, AppShell + mobile bottom tabs + role guards, deterministic category SVG plates, monthly programme + `Show more` + `seed-demo.mjs`, URL-synced debounced filters + `Past events`, Book dialog + `SplitFlapCounter` + perforated `TicketStub` + `409` recovery, My bookings + Cancel confirm + tear keyframe, Admin Events/Add/Edit diff/Add seats/Code-confirmed Delete, Offline/Session-Expired/`/events`/`404`/ErrorBoundary + `320`–`1440px` responsive/axe/impeccable audit, and all 8 live Playwright E2E specs passing against PostgreSQL + backend).
 
-## Milestone 8 - Reliability and performance (Tier 1)
-- [x] `M8.1`–`M8.4` complete (`tests/security/api-security-sweep.test.ts` 8 security tests passing; `npm run coverage` 89.26% stmts / 91.83% lines with enforced per-module thresholds in `reports/coverage-summary.md`; honest StrykerJS/Vitest 5.1.2 verdict & operator guard proof in `reports/mutation/notes.md`; live `k6` `smoke`, `booking-contention` 50/150 `0|50|50`, and `ramp` 294.25 req/s benchmarks recorded in `reports/perf/k6-benchmark.md`).
+## Milestone 8 - Reliability and performance (Tier 1, `m8`)
+- [x] `M8.1`–`M8.4` complete (`tests/security/api-security-sweep.test.ts`, enforced coverage thresholds in `reports/coverage-summary.md`, `k6` `smoke`, `booking-contention`, and `ramp` benchmarks recorded in `reports/perf/k6-benchmark.md`).
+
+## Milestone 9 - Final Hardening (`T1`–`T11` complete; `T12` human checklist remaining)
+- [x] `T1`–`T3`: Cleaned draft/local-path markers across docs, added `scripts/list-untrailered-commits.sh` & untrailered disclosure in `docs/ai-usage-log.md`, saved raw `reports/test-run/*` logs + JUnit XML + frontend V8 coverage (`86.45%` stmts / `89.33%` lines).
+- [x] `T4`–`T6`: Added `TRUST_PROXY` (`RED`->`GREEN`), per-user `BOOKING_RATE_LIMIT_MAX` write throttling (`RED`->`GREEN`), and `bookings.repository.ts` `mapBookingRow` + helper `REFACTOR` (`45` backend files / `216` tests passing, `90.30%` stmts / `92.78%` lines).
+- [x] `T7`–`T10`: Completed Linux `node:24-slim` StrykerJS run across 4 pure modules (`57.47%` overall, `money.ts` `88.89%`, `bookings.schema.ts` `0` non-string survivors), authored `ADR-0010`, captured filtered Events / Book dialog / `320px` screenshots + `reports/test-run/e2e-axe.txt`, and extended `.github/workflows/ci.yml` (`frontend-e2e` + backend coverage + manual `mutation-pure`).
+- [x] `T11`: Created `reports/test-report.md` and aligned `PROGRESS.md`, `00-requirements-matrix.md`, `07-submission-checklist.md`, `coverage-summary.md`, `04-adversarial-matrix.md`, `deployment-guide.md`, and `README.md` against the final verified run.
 
 Notes: (human updates this at each milestone exit; the agent reads it at the start of each session and must not advance past unfinished slices.)

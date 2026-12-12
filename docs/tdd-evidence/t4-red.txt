@@ -1,0 +1,87 @@
+Date: 2026-12-12T09:18:11Z | Node: v24.20.0 | HEAD: 1a2795a9984255d9cfcad0366c98a3766ba9d9f6 | Cmd: npx vitest run tests/unit/env.test.ts tests/http/auth-rate-limit.test.ts
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ❯ tests/unit/env.test.ts (10 tests | 1 failed) 49ms
+   ❯ parseEnv (10)
+     ✓ parses valid environment configuration and splits CORS_ORIGINS 14ms
+     ✓ throws when JWT_SECRET is missing or shorter than 32 bytes 3ms
+     ✓ throws when DATABASE_URL is missing or invalid 4ms
+     ✓ throws when PG_POOL_MAX or PORT is out of valid bounds 2ms
+     ✓ throws when CORS_ORIGINS contains invalid origin * 2ms
+     ✓ throws when CORS_ORIGINS contains invalid origin not-a-url 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin ftp://localhost:5173 1ms
+     ✓ throws when CORS_ORIGINS contains invalid origin http://localhost:5173/path 0ms
+     ✓ validates AUTH_RATE_LIMIT_MAX defaults, bounds, test override, and forbids 0 in production 2ms
+     × validates TRUST_PROXY default (0), integer hops, and rejects negative or non-integer values 17ms
+stderr | tests/http/auth-rate-limit.test.ts > /api/auth rate limiting (A-17, C-01) > gives distinct X-Forwarded-For clients separate buckets when TRUST_PROXY=1
+ValidationError: The 'X-Forwarded-For' header is set but the Express 'trust proxy' setting is false (default). This could indicate a misconfiguration which would prevent express-rate-limit from accurately identifying users. See https://express-rate-limit.github.io/ERR_ERL_UNEXPECTED_X_FORWARDED_FOR/ for more information.
+    at Object.xForwardedForHeader (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:368:13)
+    at wrappedValidations.<computed> [as xForwardedForHeader] (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:699:22)
+    at Object.keyGenerator (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:809:20)
+    at file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:901:32
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:854:5 {
+  code: 'ERR_ERL_UNEXPECTED_X_FORWARDED_FOR',
+  help: 'https://express-rate-limit.github.io/ERR_ERL_UNEXPECTED_X_FORWARDED_FOR/'
+}
+
+stderr | tests/http/auth-rate-limit.test.ts > /api/auth rate limiting (A-17, C-01) > ignores X-Forwarded-For spoofing when TRUST_PROXY=0
+ValidationError: The 'X-Forwarded-For' header is set but the Express 'trust proxy' setting is false (default). This could indicate a misconfiguration which would prevent express-rate-limit from accurately identifying users. See https://express-rate-limit.github.io/ERR_ERL_UNEXPECTED_X_FORWARDED_FOR/ for more information.
+    at Object.xForwardedForHeader (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:368:13)
+    at wrappedValidations.<computed> [as xForwardedForHeader] (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:699:22)
+    at Object.keyGenerator (file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:809:20)
+    at file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:901:32
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///E:/Incubyte/SeatCraft/backend/node_modules/express-rate-limit/dist/index.mjs:854:5 {
+  code: 'ERR_ERL_UNEXPECTED_X_FORWARDED_FOR',
+  help: 'https://express-rate-limit.github.io/ERR_ERL_UNEXPECTED_X_FORWARDED_FOR/'
+}
+
+ ❯ tests/http/auth-rate-limit.test.ts (4 tests | 1 failed) 203ms
+   ❯ /api/auth rate limiting (A-17, C-01) (4)
+     ✓ returns 429 RATE_LIMITED with error envelope on 11th request when max is 10 129ms
+     ✓ disables rate limiting when AUTH_RATE_LIMIT_MAX is 0 43ms
+     × gives distinct X-Forwarded-For clients separate buckets when TRUST_PROXY=1 17ms
+     ✓ ignores X-Forwarded-For spoofing when TRUST_PROXY=0 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/http/auth-rate-limit.test.ts > /api/auth rate limiting (A-17, C-01) > gives distinct X-Forwarded-For clients separate buckets when TRUST_PROXY=1
+AssertionError: expected 429 not to be 429 // Object.is equality
+ ❯ tests/http/auth-rate-limit.test.ts:70:37
+     68|       .set('X-Forwarded-For', '203.0.113.11')
+     69|       .send({ email: 'user@example.com', password: 'wrong-password' });
+     70|     expect(secondClient.status).not.toBe(429);
+       |                                     ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/env.test.ts > parseEnv > validates TRUST_PROXY default (0), integer hops, and rejects negative or non-integer values
+AssertionError: expected -1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -1
+
+ ❯ tests/unit/env.test.ts:74:35
+     72|   it('validates TRUST_PROXY default (0), integer hops, and rejects neg…
+     73|     const defaulted = parseEnv({ ...validBaseEnv, TRUST_PROXY: undefin…
+     74|     expect(defaulted.TRUST_PROXY).toBe(0);
+       |                                   ^
+     75|
+     76|     expect(parseEnv({ ...validBaseEnv, TRUST_PROXY: '1' }).TRUST_PROXY…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 12 passed (14)
+   Start at  14:48:15
+   Duration  6.23s (import 85%, transform 8%, tests 6%, worker 1%)
+

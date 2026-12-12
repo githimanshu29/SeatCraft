@@ -27,10 +27,13 @@ describe('searchEventsQuerySchema (S-04, S-05, S-06, S-10)', () => {
         pageSize: 12,
       });
     }
+
+    expect(searchEventsQuerySchema.safeParse({ name: 'a'.repeat(100) }).success).toBe(true);
   });
 
   it.each([
     ['name > 100 chars', { name: 'a'.repeat(101) }],
+    ['control char 0x1f in name', { name: 'Jazz\u001fFest' }],
     ['venue > 100 chars', { venue: 'v'.repeat(101) }],
     ['unknown category', { category: 'workshop' }],
     ['capitalized category', { category: 'Concert' }],
