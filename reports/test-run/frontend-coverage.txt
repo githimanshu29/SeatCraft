@@ -1,0 +1,104 @@
+Date: 2026-12-12T09:01:25Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npx vitest run --coverage
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/frontend
+      Coverage enabled with v8
+
+ ✓ tests/AppShellAndGuards.test.tsx (3 tests) 1558ms
+   ✓ AppShell and route guards (3)
+     ✓ hides Admin nav, blocks /admin for user role, toggles theme, and signs out 886ms
+     ✓ denies /admin for regular user and allows /admin + Admin nav for admin role 377ms
+ ✓ tests/AdminEventsAddEdit.test.tsx (2 tests) 2247ms
+   ✓ AdminPage add and edit event (2)
+     ✓ prefills Edit dialog from Events tab and sends only changed fields on PUT 834ms
+     ✓ validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN 1409ms
+ ✓ tests/SignedOutPage.test.tsx (2 tests) 1585ms
+   ✓ SignedOutPage (2)
+     ✓ supports keyboard tab switch, autocomplete attrs, and password Show/Hide toggle 380ms
+     ✓ validates client fields and maps server details[], 429 wait, and pending state 1201ms
+ ✓ tests/EventsSearchFilters.test.tsx (2 tests) 1297ms
+   ✓ EventsPage search and filters (2)
+     ✓ hydrates URL filters into /api/events/search and supports Past events + Clear filters 669ms
+     ✓ debounces text filters, syncs URL query string, and blocks invalid minPrice > maxPrice 624ms
+ ✓ tests/BookDialog.test.tsx (2 tests) 1337ms
+   ✓ BookEventDialog and printed TicketStub (2)
+     ✓ opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref 731ms
+     ✓ refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED 603ms
+ ✓ tests/GlobalStates.test.tsx (3 tests) 1050ms
+   ✓ Global states and route recovery (3)
+     ✓ shows offline banner on network drop and removes it when back online 584ms
+ ✓ tests/AdminDeleteEvent.test.tsx (1 test) 932ms
+   ✓ AdminPage delete event (1)
+     ✓ requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete 929ms
+ ✓ tests/AdminAddSeats.test.tsx (1 test) 903ms
+   ✓ AdminPage add seats (1)
+     ✓ shows current and projected seats before confirming, validates input, and updates split-flap after POST 900ms
+ ✓ tests/EventsPage.test.tsx (2 tests) 730ms
+   ✓ EventsPage programme (2)
+     ✓ shows skeleton while loading, renders month groups, INR prices, seat states, and Show more 611ms
+ ✓ tests/BookingsPage.test.tsx (2 tests) 923ms
+   ✓ BookingsPage (2)
+     ✓ shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm 821ms
+ ✓ tests/authSession.test.ts (2 tests) 60ms
+ ✓ tests/App.test.tsx (1 test) 250ms
+ ✓ tests/eventPlate.test.ts (4 tests) 28ms
+ ✓ tests/apiErrors.test.ts (2 tests) 6ms
+
+ Test Files  14 passed (14)
+      Tests  29 passed (29)
+   Start at  14:31:29
+   Duration  39.84s (environment 51%, tests 18%, import 16%, setup 14%, worker 1%, transform 1%)
+
+Environment  jsdom was created 14 times · 36.29s total, 51% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   86.45 |    77.52 |   87.14 |   89.33 |                   
+ app               |   92.75 |    91.17 |   88.57 |   92.72 |                   
+  App.tsx          |     100 |      100 |     100 |     100 |                   
+  RouteGuards.tsx  |   87.17 |       80 |    82.6 |   85.71 | 14,51,101,155     
+  api.ts           |     100 |    92.85 |     100 |     100 | 11                
+  router.tsx       |     100 |      100 |     100 |     100 |                   
+  store.ts         |     100 |      100 |     100 |     100 |                   
+ components        |   95.12 |    82.35 |      95 |   97.14 |                   
+  AppShell.tsx     |     100 |       90 |     100 |     100 | 93                
+  ...atusLayer.tsx |   90.47 |    66.66 |   88.88 |   94.11 | 47                
+  ...apCounter.tsx |     100 |      100 |     100 |     100 |                   
+  icons.ts         |     100 |      100 |     100 |     100 |                   
+ features/admin    |   81.18 |    72.72 |   82.35 |   86.06 |                   
+  ...atsDialog.tsx |   84.09 |    80.85 |   85.71 |   86.84 | 48-52,167         
+  AdminPage.tsx    |   86.36 |    69.04 |   68.42 |   88.37 | 142,254-292       
+  ...entDialog.tsx |   83.33 |    72.22 |   83.33 |      95 | 98                
+  ...entDialog.tsx |   76.19 |    41.66 |      80 |   78.94 | 43-44,50,103      
+  ...ormFields.tsx |     100 |    93.93 |     100 |     100 | 66-67             
+  ...entSchemas.ts |   69.04 |       50 |     100 |   77.14 | 92,111-119        
+ features/auth     |      75 |    54.38 |    82.6 |   74.73 |                   
+  AuthForms.tsx    |   83.33 |    81.25 |   88.88 |   82.92 | 35-36,46,188-192  
+  ...edOutPage.tsx |     100 |      100 |     100 |     100 |                   
+  authApi.ts       |   63.63 |      100 |      60 |   63.63 | 36-40             
+  authSchemas.ts   |     100 |      100 |     100 |     100 |                   
+  authSlice.ts     |     100 |      100 |     100 |     100 |                   
+  tokenStorage.ts  |      48 |     4.76 |      75 |      48 | 13-24,37-40       
+ features/bookings |   85.48 |    83.83 |   84.21 |   89.09 |                   
+  ...entDialog.tsx |   71.73 |    82.45 |   55.55 |   76.74 | 35-40,68,85-174   
+  BookingsPage.tsx |   93.33 |     92.3 |    92.3 |   96.29 | 140               
+  ...ingDialog.tsx |   71.42 |    43.75 |      50 |      80 | 30                
+  TicketStub.tsx   |     100 |      100 |     100 |     100 |                   
+  bookingsApi.ts   |   96.29 |    64.28 |     100 |     100 | 28-32,44-58       
+ features/events   |   90.37 |     82.4 |   88.73 |   95.15 |                   
+  ...iltersBar.tsx |      60 |     87.5 |   45.45 |   64.28 | 49,87-103,162-175 
+  ...tPlateSvg.tsx |     100 |      100 |     100 |     100 |                   
+  EventsPage.tsx   |   94.59 |    93.65 |      96 |   98.41 | 259               
+  eventFilters.ts  |   75.51 |    71.91 |   83.33 |    87.5 | 84,90-95          
+  eventPlate.ts    |     100 |      100 |     100 |     100 |                   
+  eventsApi.ts     |   90.47 |    74.41 |     100 |     100 | ...23,52-59,69-78 
+ lib               |   92.06 |    70.12 |     100 |   92.06 |                   
+  apiErrors.ts     |    91.3 |    68.29 |     100 |    91.3 | 44,67             
+  format.ts        |     100 |    81.25 |     100 |     100 | 26-55             
+  theme.ts         |      85 |       65 |     100 |      85 | 10,16,23          
+  types.ts         |       0 |        0 |       0 |       0 |                   
+-------------------|---------|----------|---------|---------|-------------------

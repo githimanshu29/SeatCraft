@@ -1,0 +1,59 @@
+Date: 2026-12-12T09:00:43Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npm test -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/frontend.junit.xml
+
+
+> seatcraft-frontend@0.1.0 test
+> vitest run --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/frontend.junit.xml
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/frontend
+
+ ✓ tests/AppShellAndGuards.test.tsx (3 tests) 1628ms
+   ✓ AppShell and route guards (3)
+     ✓ hides Admin nav, blocks /admin for user role, toggles theme, and signs out 1057ms
+     ✓ denies /admin for regular user and allows /admin + Admin nav for admin role 373ms
+ ✓ tests/AdminEventsAddEdit.test.tsx (2 tests) 2274ms
+   ✓ AdminPage add and edit event (2)
+     ✓ prefills Edit dialog from Events tab and sends only changed fields on PUT 959ms
+     ✓ validates Add event, uppercases code, converts datetime-local to ISO, and maps EVENT_CODE_TAKEN 1309ms
+ ✓ tests/BookDialog.test.tsx (2 tests) 1178ms
+   ✓ BookEventDialog and printed TicketStub (2)
+     ✓ opens on quantity stepper, prevents double submit, and prints ticket with 8-char ref 667ms
+     ✓ refreshes event on 409 INSUFFICIENT_SEATS and disables on 409 EVENT_STARTED 508ms
+ ✓ tests/SignedOutPage.test.tsx (2 tests) 1602ms
+   ✓ SignedOutPage (2)
+     ✓ supports keyboard tab switch, autocomplete attrs, and password Show/Hide toggle 363ms
+     ✓ validates client fields and maps server details[], 429 wait, and pending state 1235ms
+ ✓ tests/BookingsPage.test.tsx (2 tests) 776ms
+   ✓ BookingsPage (2)
+     ✓ shows skeleton, paginates stubs, restricts Cancel by canCancel, and tears on confirm 702ms
+ ✓ tests/GlobalStates.test.tsx (3 tests) 990ms
+   ✓ Global states and route recovery (3)
+     ✓ shows offline banner on network drop and removes it when back online 617ms
+ ✓ tests/EventsPage.test.tsx (2 tests) 745ms
+   ✓ EventsPage programme (2)
+     ✓ shows skeleton while loading, renders month groups, INR prices, seat states, and Show more 621ms
+ ✓ tests/EventsSearchFilters.test.tsx (2 tests) 1259ms
+   ✓ EventsPage search and filters (2)
+     ✓ hydrates URL filters into /api/events/search and supports Past events + Clear filters 585ms
+     ✓ debounces text filters, syncs URL query string, and blocks invalid minPrice > maxPrice 668ms
+ ✓ tests/AdminDeleteEvent.test.tsx (1 test) 911ms
+   ✓ AdminPage delete event (1)
+     ✓ requires typing the event code, maps 409 EVENT_HAS_BOOKINGS, and closes on 204 delete 908ms
+ ✓ tests/AdminAddSeats.test.tsx (1 test) 827ms
+   ✓ AdminPage add seats (1)
+     ✓ shows current and projected seats before confirming, validates input, and updates split-flap after POST 825ms
+ ✓ tests/App.test.tsx (1 test) 201ms
+ ✓ tests/authSession.test.ts (2 tests) 49ms
+ ✓ tests/eventPlate.test.ts (4 tests) 24ms
+ ✓ tests/apiErrors.test.ts (2 tests) 9ms
+
+ Test Files  14 passed (14)
+      Tests  29 passed (29)
+   Start at  14:30:45
+   Duration  39.31s (environment 52%, tests 17%, import 16%, setup 13%, transform 2%)
+
+Environment  jsdom was created 14 times · 37.88s total, 52% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/frontend.junit.xml

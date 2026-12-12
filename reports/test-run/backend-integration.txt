@@ -1,0 +1,58 @@
+Date: 2026-12-12T09:02:50Z | Node: v24.20.0 | HEAD: dcffd1da09f245bb539d2b2afec984cedc92ef49 | Cmd: npm run test:integration -- --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-integration.junit.xml
+
+
+> seatcraft-backend@0.1.0 test:integration
+> vitest run tests/integration --fileParallelism=false --reporter=default --reporter=junit --outputFile.junit=../reports/test-run/backend-integration.junit.xml
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/integration/events-add-seats.test.ts (8 tests) 4036ms
+   ✓ POST /api/events/:id/add-seats — validation, guards & cap (E-13, E-14, E-16) (8)
+     ✓ rejects unauthenticated 401, non-admin 403, invalid UUID 400, and unknown event 404 (E-14) 503ms
+     ✓ rejects invalid seats=100001 with 400 VALIDATION_ERROR (E-13) 324ms
+     ✓ rejects invalid seats=null with 400 VALIDATION_ERROR (E-13) 392ms
+     ✓ increments seats atomically (200) and rejects overflow past 1,000,000 with 409 SEAT_LIMIT_EXCEEDED (E-14, E-16) 821ms
+ ✓ tests/integration/bookings-atomicity-lockwait.test.ts (4 tests) 2833ms
+   ✓ Booking atomicity rollback (B-08) & lock-wait start-time cutoff (B-15, BK-15) (4)
+     ✓ rejects a booking blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (B-15, BK-15) 1063ms
+     ✓ rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10) 1001ms
+ ✓ tests/integration/events-list-delete.test.ts (3 tests) 1579ms
+   ✓ DELETE /api/events/:id & GET /api/events — delete and upcoming list (E-17, E-19) (3)
+     ✓ DELETE enforces 401/403/400/404 and deletes event with 204 for admin (E-17) 342ms
+ ✓ tests/integration/events-create.test.ts (4 tests) 1121ms
+ ✓ tests/integration/auth-register.test.ts (3 tests) 2196ms
+   ✓ POST /api/auth/register — registration & invariants (A-02..A-06) (3)
+     ✓ handles 20 parallel duplicate registrations cleanly with 1x201 and 19x409 (A-05) 1255ms
+ ✓ tests/integration/bookings-create.test.ts (5 tests) 1200ms
+ ✓ tests/integration/events-search.test.ts (4 tests) 963ms
+ ✓ tests/integration/bookings-cancel.test.ts (5 tests) 1093ms
+ ✓ tests/integration/auth-middleware.test.ts (4 tests) 831ms
+ ✓ tests/integration/bookings-me.test.ts (2 tests) 949ms
+   ✓ GET /api/bookings/me — ownership, order, canCancel, pagination & no N+1 (B-13, BK-13, BK-14) (2)
+     ✓ requires auth, scopes to caller, sorts newest first, joins event info, and computes canCancel (B-13, BK-13) 307ms
+ ✓ tests/integration/seed-admin.test.ts (3 tests) 1023ms
+ ✓ tests/integration/server-boot.test.ts (1 test) 492ms
+ ✓ tests/integration/events-update.test.ts (3 tests) 1414ms
+   ✓ PUT /api/events/:id — update, guards, scoped uniqueness & mass-assignment strip (E-09..E-12) (3)
+     ✓ rejects missing token with 401 and regular user with 403 (E-12) 380ms
+     ✓ rejects bad UUID, empty/seats-only payload, and past startsAt with 400; unknown UUID with 404 (E-09) 341ms
+ ✓ tests/integration/auth-login.test.ts (3 tests) 1599ms
+   ✓ POST /api/auth/login — auth & JWT claims (A-07..A-09) (3)
+     ✓ returns identical 401 INVALID_CREDENTIALS and executes dummy verify for unknown email (A-07) 415ms
+ ✓ tests/integration/db-constraints.test.ts (3 tests) 1430ms
+   ✓ PostgreSQL schema constraints and indexes (F-07b) (3)
+     ✓ enforces booking invariants, FK RESTRICT SQLSTATEs, and required query indexes 344ms
+ ✓ tests/integration/migrations.test.ts (1 test) 444ms
+ ✓ tests/integration/db-health.test.ts (1 test) 271ms
+
+ Test Files  17 passed (17)
+      Tests  57 passed (57)
+   Start at  14:32:53
+   Duration  130.38s (import 78%, tests 21%)
+
+     Import  64 modules were evaluated 90 times · 86.86s total, 78% of tracked time
+             ~25.09s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+JUNIT report written to E:/Incubyte/SeatCraft/reports/test-run/backend-integration.junit.xml

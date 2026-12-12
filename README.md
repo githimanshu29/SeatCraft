@@ -384,20 +384,21 @@ npm run test:e2e
 
 ### Observed Verification Summary
 
-| Check | Command | Verified Result |
-|---|---|---|
-| **Backend Unit** | `npm run test:unit` | **6 files, 80 tests passed** (`money`, Zod schemas, env validation, DB pool listener) |
-| **Backend HTTP Contracts** | `npm run test:http` | **11 files, 39 tests passed** (Supertest request ID, validation envelopes, rate limit, error logging) |
-| **Backend Integration (PostgreSQL 16)** | `npm run test:integration` | **17 files, 57 tests passed** (Testcontainers PG migrations, constraints, auth, CRUD, booking lock-wait, cancel, `GET /bookings/me`) |
-| **Backend Security Sweep** | `npm run test:security` | **2 files, 8 tests passed** (`cors`/`helmet`, mass assignment, forged JWT `alg:none`/admin claims, `ILIKE` safety, cross-user isolation) |
-| **Backend Concurrency Races** | `npm run test:concurrency` | **4 files, 8 tests passed** (`50x`/`30x` booking contention, `20x` cancel race, `30x` `add-seats`, `20x` code-uniqueness race, `add-seats` vs `book` race, `delete` vs `book` race) |
-| **Backend Property Invariants** | `npm run test:property` | **3 files, 3 tests passed** (`fast-check` minor-unit round-trip, SQL filter subset invariants, stateful book/cancel/add-seats `I1`–`I5` conservation in PostgreSQL) |
-| **Backend V8 Coverage** | `npm run coverage` | **89.26% Stmts / 87.19% Branch / 85.31% Funcs / 91.83% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` ([`reports/coverage-summary.md`](reports/coverage-summary.md)) |
-| **Frontend Lint, Types, RTL & Build** | `lint`, `typecheck`, `test`, `build` | **`eslint .` 0**, **`tsc --noEmit` 0**, **14 files / 29 RTL tests passed**, Vite production bundle `189.05 kB` gzip |
-| **Frontend E2E + Axe Accessibility** | `npm run test:e2e` | **8 Playwright journey specs** in [`frontend/e2e/`](frontend/e2e/) (verified against live PostgreSQL + Express during Milestone 7) |
-| **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` ([`reports/query-plans/m4-events-search.md`](reports/query-plans/m4-events-search.md)) |
-| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-request contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) ([`reports/perf/k6-benchmark.md`](reports/perf/k6-benchmark.md)) |
-| **Mutation Analysis Note** | StrykerJS verdict + operator proofs | StrykerJS worker hung on Windows + Vitest 5.1.2 (`threads` `chdir()` failure / `forks` 360s timeout); uninstalled cleanly and mapped boundary/operator proofs ([`reports/mutation/notes.md`](reports/mutation/notes.md)) |
+| Check | Command | Verified Result | Raw Log / Report |
+|---|---|---|---|
+| **Backend Unit** | `npm run test:unit` | **6 files, 80 tests passed** (`money`, Zod schemas, env validation, DB pool listener) | [`backend-unit.txt`](reports/test-run/backend-unit.txt) ([JUnit](reports/test-run/backend-unit.junit.xml)) |
+| **Backend HTTP Contracts** | `npm run test:http` | **11 files, 39 tests passed** (Supertest request ID, validation envelopes, rate limit, error logging) | [`backend-http.txt`](reports/test-run/backend-http.txt) ([JUnit](reports/test-run/backend-http.junit.xml)) |
+| **Backend Integration (PostgreSQL 16)** | `npm run test:integration` | **17 files, 57 tests passed** (Testcontainers PG migrations, constraints, auth, CRUD, booking lock-wait, cancel, `GET /bookings/me`) | [`backend-integration.txt`](reports/test-run/backend-integration.txt) ([JUnit](reports/test-run/backend-integration.junit.xml)) |
+| **Backend Security Sweep** | `npm run test:security` | **2 files, 8 tests passed** (`cors`/`helmet`, mass assignment, forged JWT `alg:none`/admin claims, `ILIKE` safety, cross-user isolation) | [`backend-security.txt`](reports/test-run/backend-security.txt) ([JUnit](reports/test-run/backend-security.junit.xml)) |
+| **Backend Concurrency Races** | `npm run test:concurrency` | **4 files, 8 tests passed** (`50x`/`30x` booking contention, `20x` cancel race, `30x` `add-seats`, `20x` code-uniqueness race, `add-seats` vs `book`, `delete` vs `book`) | [`backend-concurrency.txt`](reports/test-run/backend-concurrency.txt) ([JUnit](reports/test-run/backend-concurrency.junit.xml)) |
+| **Backend Property Invariants** | `npm run test:property` | **3 files, 3 tests passed** (`fast-check` minor-unit round-trip, SQL filter subset invariants, stateful book/cancel/add-seats `I1`–`I5` conservation in PostgreSQL) | [`backend-property.txt`](reports/test-run/backend-property.txt) ([JUnit](reports/test-run/backend-property.junit.xml)) |
+| **Backend V8 Coverage** | `npm run coverage` | **43 files, 195 tests passed**; **89.26% Stmts / 87.19% Branch / 85.31% Funcs / 91.83% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` | [`backend-coverage.txt`](reports/test-run/backend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
+| **Frontend Unit & RTL** | `npm test` | **14 files, 29 tests passed** (app shell, route guards, auth, search filters, booking dialog, ticket stubs, admin CRUD, global offline/401/404) | [`frontend.txt`](reports/test-run/frontend.txt) ([JUnit](reports/test-run/frontend.junit.xml)) |
+| **Frontend V8 Coverage** | `npx vitest run --coverage` | **14 files, 29 tests passed**; **86.45% Stmts (`734/849`) / 77.52% Branch (`590/761`) / 87.14% Funcs (`217/249`) / 89.33% Lines (`670/750`)** | [`frontend-coverage.txt`](reports/test-run/frontend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
+| **Frontend E2E + Axe Accessibility** | `npm run test:e2e` | **8 Playwright journey specs** in [`frontend/e2e/`](frontend/e2e/) (Milestone 7 live stack run; see T9 for current axe raw log) | [`frontend/e2e/`](frontend/e2e/) |
+| **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
+| **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-req contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
+| **Mutation Analysis Note** | StrykerJS verdict + operator mapping | StrykerJS worker hung on Windows + Vitest 5.1.2 (`threads` `chdir()` failure / `forks` 360s timeout); uninstalled cleanly and mapped operator proofs | [`notes.md`](reports/mutation/notes.md) |
 
 ---
 

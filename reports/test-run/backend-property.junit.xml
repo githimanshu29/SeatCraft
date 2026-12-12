@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="3" failures="0" errors="0" time="2.6737021">
+    <testsuite name="tests/property/booking-conservation.property.test.ts" timestamp="2026-12-12T09:06:50.915Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="1.3990101">
+        <testcase classname="tests/property/booking-conservation.property.test.ts" name="Booking &amp; cancellation conservation property (B-11, C-09, CN-07, I1..I5) &gt; maintains I1-I5 invariants across arbitrary book/cancel/add-seats sequences in PostgreSQL" time="0.8280648">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/property/money.property.test.ts" timestamp="2026-12-12T09:06:50.926Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="0.0438897">
+        <testcase classname="tests/property/money.property.test.ts" name="money round-trip property (E-04, T-06) &gt; round-trips every integer minor value in 0..100,000,000 through major price cleanly" time="0.0414062">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/property/search-filters.property.test.ts" timestamp="2026-12-12T09:06:50.927Z" hostname="LAPTOP-BRAFU1SS" tests="1" failures="0" errors="0" skipped="0" time="1.2308023">
+        <testcase classname="tests/property/search-filters.property.test.ts" name="event search filter invariants (E-EVT-03, S-08) &gt; matches reference AND-composition, literal escaping, and subset monotonicity across filter combinations" time="0.2796728">
+        </testcase>
+    </testsuite>
+</testsuites>
