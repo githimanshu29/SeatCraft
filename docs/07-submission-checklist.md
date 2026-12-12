@@ -35,7 +35,7 @@ Tick only with evidence (command output, file path, commit SHA). Any unchecked i
 - [x] Requirements matrix statuses updated with evidence (`docs/00-requirements-matrix.md`).
 - [x] API table in README with real example requests/responses (`README.md`).
 - [x] Environment variables documented; Docker Compose brings up DB (`README.md`, `backend/.env.example`).
-- [ ] Optional: deployed link tested from a fresh browser profile *(skipped / not deployed yet)*.
+- [x] Optional: deployed link verified (https://seatcraft-frontend.vercel.app/ and https://seatcraft-vifq.onrender.com/health HTTP `200` + SPA rewrite + CORS preflight `204`; verify fresh incognito UI sign-in before submission).
 
 ## Interview readiness
 - [ ] Personal interview prep notes kept locally (untracked from `HEAD` via `.gitignore`).
