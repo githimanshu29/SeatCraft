@@ -14,8 +14,9 @@ function resolveApiBaseUrl(configuredUrl: unknown): string {
       return normalized;
     }
   }
-  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
-    return `${window.location.origin}/api`;
+  const origin = typeof window !== 'undefined' ? window.location?.origin : undefined;
+  if (origin && origin !== 'null') {
+    return `${origin}/api`;
   }
   return 'http://localhost:5173/api';
 }
