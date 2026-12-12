@@ -12,7 +12,7 @@ Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). *
 | E-DB-01 | "An in-memory database is not sufficient." | PDF p1 | backend/db | PostgreSQL via Drizzle migrations; integration tests use real PG | Testcontainers suite | `7c5ae4b`/`09ad817`, `c57e4a9`/`af843f0`, `9a2eff0`/`e41bcea`, `f96b317` (SQLSTATEs) | done |
 | E-AUTH-01 | "Users must be able to register" `POST /api/auth/register` | PDF p1 | auth | 201 with user (no hash), role=user; duplicate email 409 | unit, integration, security | `03aa411`/`5555fb5`, `3e1fa05`/`0f7a42d`, `ded3426` (`api-security-sweep.test.ts`) | done |
 | E-AUTH-02 | "...and log in" `POST /api/auth/login` | PDF p1 | auth | 200 + token on valid creds; generic 401 otherwise | integration, security | `0f6ee9e`/`672a052`, `c2a2b95`/`b58b55a` (`AUTH_RATE_LIMIT_MAX`), `ded3426`, `ADR-0002` | done |
-| E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | `c340f7c`/`67283e5`, `09c4f90`/`c4ef704` (`seed:admin`), `ded3426`, `ADR-0002`, `ADR-0006` | done |
+| E-AUTH-03 | "token-based authentication (e.g., JWT) to secure certain API endpoints" | PDF p1 | auth middleware | all event/booking routes need valid token; expired/tampered rejected | integration, security | `c340f7c`/`67283e5`, `09c4f90`/`c4ef704` (`seed:admin`), `ded3426`, `ADR-0002`, `ADR-0006`, `ADR-0010` | done |
 | E-EVT-01 | `POST /api/events`: "Add a new event (Admin only)" | PDF p1 | events | admin 201; user 403; no token 401; validation | integration, security | `3c270f5`/`9c7903e`, `cd63465`/`b6cd6d2`, `ded3426`, `ADR-0008` | done |
 | E-EVT-02 | `GET /api/events`: "View a list of all upcoming events" | PDF p1 | events | only starts_at > now(); ordered by start; paginated | integration | `51d40ff`/`74ea0dd` | done |
 | E-EVT-03 | `GET /api/events/search`: "by name, venue, category, date range, or price range" | PDF p1 | events | each filter and combinations; invalid ranges 400 | integration, property (filters) | `ba67461`/`6967451`, `abad0f9`/`2d3deaa`, `1bf886f`, `ADR-0009`, `reports/query-plans/m4-events-search.md` | done |
@@ -54,7 +54,7 @@ Kinds: **A** explicit in PDF. **B** necessary technical decision (not in PDF). *
 |---|---|---|
 | T-01 | Two independent packages: `backend/`, `frontend/` | ADR-0001 |
 | T-02 | PostgreSQL + Drizzle; migrations versioned | ADR-0001 |
-| T-03 | Bearer JWT (HS256), 1h expiry, stored client-side in memory + sessionStorage | ADR-0002 |
+| T-03 | Bearer JWT (HS256), 1h expiry, stored client-side in memory + sessionStorage | ADR-0002, ADR-0010 |
 | T-04 | Role read from DB per request; admins created by seed script only | ADR-0006 |
 | T-05 | Conditional-UPDATE concurrency design | ADR-0003 |
 | T-06 | Money as integer minor units; API uses 2-decimal numbers; currency INR | ADR-0004 |

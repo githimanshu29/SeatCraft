@@ -48,6 +48,7 @@ Architectural decisions are recorded in [`docs/adr/`](docs/adr/):
 - [`ADR-0007`](docs/adr/0007-no-idempotency-keys.md) — Explicit omission of idempotency keys
 - [`ADR-0008`](docs/adr/0008-closed-event-categories.md) — Closed event categories enforced in Zod and PostgreSQL `CHECK`
 - [`ADR-0009`](docs/adr/0009-search-started-events-visibility.md) — Upcoming-only default search vs explicit `dateFrom` historical queries
+- [`ADR-0010`](docs/adr/0010-session-token-storage.md) — Client session storage in `sessionStorage` + in-memory fallback, 1h JWT, and XSS trade-offs
 
 ---
 
@@ -341,7 +342,14 @@ All UI views implement the **Box Office** design system (`Matinee` light and `Ho
 ![Seatcraft Upcoming Events Light](reports/screenshots/events-1440-light.png)
 ![Seatcraft Upcoming Events Dark](reports/screenshots/events-1440-dark.png)
 
-### Mobile Schedule View (`390px` Light)
+### Search & Filter Bar Applied (`1440px` Light)
+![Seatcraft Events With Category Filter Applied](reports/screenshots/events-filters-1440-light.png)
+
+### Book Tickets Dialog with Quantity Chooser (`1440px` Light)
+![Seatcraft Book Tickets Dialog With Quantity 2](reports/screenshots/book-dialog-1440-light.png)
+
+### Mobile Schedule View (`320px` & `390px` Light)
+![Seatcraft Upcoming Events Mobile 320px](reports/screenshots/events-320-light.png)
 ![Seatcraft Upcoming Events Mobile 390px](reports/screenshots/events-390-light.png)
 
 ### My Bookings — Perforated Ticket Stubs (`1440px` Light)
@@ -397,7 +405,7 @@ npm run test:e2e
 | **Backend V8 Coverage** | `npm run coverage` | **43 files, 195 tests passed**; **89.26% Stmts / 87.19% Branch / 85.31% Funcs / 91.83% Lines** across `src/**/*.ts`; module services/schemas `97.67%`–`100%` | [`backend-coverage.txt`](reports/test-run/backend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
 | **Frontend Unit & RTL** | `npm test` | **14 files, 29 tests passed** (app shell, route guards, auth, search filters, booking dialog, ticket stubs, admin CRUD, global offline/401/404) | [`frontend.txt`](reports/test-run/frontend.txt) ([JUnit](reports/test-run/frontend.junit.xml)) |
 | **Frontend V8 Coverage** | `npx vitest run --coverage` | **14 files, 29 tests passed**; **86.45% Stmts (`734/849`) / 77.52% Branch (`590/761`) / 87.14% Funcs (`217/249`) / 89.33% Lines (`670/750`)** | [`frontend-coverage.txt`](reports/test-run/frontend-coverage.txt), [`coverage-summary.md`](reports/coverage-summary.md) |
-| **Frontend E2E + Axe Accessibility** | `npm run test:e2e` | **8 Playwright journey specs** in [`frontend/e2e/`](frontend/e2e/) (Milestone 7 live stack run; see T9 for current axe raw log) | [`frontend/e2e/`](frontend/e2e/) |
+| **Frontend E2E + Axe Accessibility** | `npx playwright test e2e/axe-all-routes.spec.ts` | **`axe-all-routes` passed (`0` violations across `/login`, `/`, `/bookings`, `/admin`, `/404` in Light & Dark)**; `8` E2E journey specs in [`frontend/e2e/`](frontend/e2e/) | [`e2e-axe.txt`](reports/test-run/e2e-axe.txt), [`frontend/e2e/`](frontend/e2e/) |
 | **Query Plans (`EXPLAIN ANALYZE`)** | Seeded `2,000` events | `Index Scan using events_starts_at_idx` + `Incremental Sort` in `0.264 ms`–`2.318 ms` | [`m4-events-search.md`](reports/query-plans/m4-events-search.md) |
 | **Load & Contention (`k6`)** | `smoke`, `booking-contention`, `ramp` | Smoke `303.14 req/s` (`p95 32.70ms`); 50-seat 150-req contention exact `50x201 / 100x409 / 0x5xx` (`0\|50\|50`); Ramp `294.25 req/s` (`p95 117.06ms`) | [`k6-benchmark.md`](reports/perf/k6-benchmark.md) |
 | **Mutation Analysis Note** | StrykerJS verdict + operator mapping | StrykerJS worker hung on Windows + Vitest 5.1.2 (`threads` `chdir()` failure / `forks` 360s timeout); uninstalled cleanly and mapped operator proofs | [`notes.md`](reports/mutation/notes.md) |
