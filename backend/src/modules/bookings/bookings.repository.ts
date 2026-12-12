@@ -40,6 +40,52 @@ export interface BookingsRepositoryDeps {
   ) => Promise<void>;
 }
 
+interface RawBookingColumns {
+  id: string;
+  user_id: string;
+  event_id: string;
+  tickets: number;
+  unit_price_minor: number;
+  total_price_minor: string;
+  status: BookingStatus;
+  booked_at: Date;
+  cancelled_at: Date | null;
+}
+
+interface LockedEventSummary {
+  id: string;
+  name: string;
+  venue: string;
+  starts_at: Date;
+}
+
+interface LockedBookingSummary {
+  id: string;
+  user_id: string;
+  status: BookingStatus;
+}
+
+function mapBookingRow(
+  row: RawBookingColumns,
+  eventMeta: { name: string; venue: string; startsAt: Date; started: boolean },
+): BookingRow {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    eventId: row.event_id,
+    eventName: eventMeta.name,
+    eventVenue: eventMeta.venue,
+    eventStartsAt: eventMeta.startsAt,
+    tickets: row.tickets,
+    unitPriceMinor: row.unit_price_minor,
+    totalPriceMinor: Number(row.total_price_minor),
+    status: row.status,
+    bookedAt: row.booked_at,
+    cancelledAt: row.cancelled_at,
+    eventStarted: eventMeta.started,
+  };
+}
+
 async function defaultRestoreEventSeats(
   client: PoolClient,
   eventId: string,
@@ -55,17 +101,7 @@ async function defaultInsertBookingRow(
   client: PoolClient,
   params: InsertBookingParams,
 ): Promise<BookingRow> {
-  const { rows } = await client.query<{
-    id: string;
-    user_id: string;
-    event_id: string;
-    tickets: number;
-    unit_price_minor: number;
-    total_price_minor: string;
-    status: BookingStatus;
-    booked_at: Date;
-    cancelled_at: Date | null;
-  }>(
+  const { rows } = await client.query<RawBookingColumns>(
     `INSERT INTO bookings (user_id, event_id, tickets, unit_price_minor, total_price_minor, booked_at)
      VALUES ($1, $2, $3, $4, $5::bigint, clock_timestamp())
      RETURNING id, user_id, event_id, tickets, unit_price_minor, total_price_minor, status, booked_at, cancelled_at`,
@@ -73,21 +109,73 @@ async function defaultInsertBookingRow(
   );
   const b = rows[0];
   if (!b) throw new Error('Booking insert returned no row');
-  return {
-    id: b.id,
-    userId: b.user_id,
-    eventId: b.event_id,
-    eventName: params.eventName,
-    eventVenue: params.eventVenue,
-    eventStartsAt: params.eventStartsAt,
-    tickets: b.tickets,
-    unitPriceMinor: b.unit_price_minor,
-    totalPriceMinor: Number(b.total_price_minor),
-    status: b.status,
-    bookedAt: b.booked_at,
-    cancelledAt: b.cancelled_at,
-    eventStarted: false,
-  };
+  return mapBookingRow(b, {
+    name: params.eventName,
+    venue: params.eventVenue,
+    startsAt: params.eventStartsAt,
+    started: false,
+  });
+}
+
+async function lookupBookingEventId(
+  client: PoolClient,
+  bookingId: string,
+): Promise<string | undefined> {
+  const lookup = await client.query<{ event_id: string }>(
+    'SELECT event_id FROM bookings WHERE id = $1',
+    [bookingId],
+  );
+  return lookup.rows[0]?.event_id;
+}
+
+async function lockEventAndBooking(
+  client: PoolClient,
+  eventId: string,
+  bookingId: string,
+): Promise<{ eventRow: LockedEventSummary; bookingRow: LockedBookingSummary } | null> {
+  // Canonical lock order: events FIRST, then bookings.
+  const lockedEvent = await client.query<LockedEventSummary>(
+    'SELECT id, name, venue, starts_at FROM events WHERE id = $1 FOR UPDATE',
+    [eventId],
+  );
+  const lockedBooking = await client.query<LockedBookingSummary>(
+    'SELECT id, user_id, status FROM bookings WHERE id = $1 FOR UPDATE',
+    [bookingId],
+  );
+
+  const eventRow = lockedEvent.rows[0];
+  const bookingRow = lockedBooking.rows[0];
+  if (!eventRow || !bookingRow) {
+    return null;
+  }
+  return { eventRow, bookingRow };
+}
+
+async function executeGuardedCancelUpdate(
+  client: PoolClient,
+  bookingId: string,
+  userId: string,
+): Promise<RawBookingColumns | undefined> {
+  const updatedRes = await client.query<RawBookingColumns>(
+    `UPDATE bookings b
+     SET status = 'cancelled', cancelled_at = clock_timestamp()
+     FROM events e
+     WHERE b.id = $1 AND b.user_id = $2 AND b.status = 'confirmed'
+       AND e.id = b.event_id AND e.starts_at > clock_timestamp()
+     RETURNING b.id, b.user_id, b.event_id, b.tickets, b.unit_price_minor, b.total_price_minor, b.status, b.booked_at, b.cancelled_at`,
+    [bookingId, userId],
+  );
+  return updatedRes.rows[0];
+}
+
+function throwCancelConflictError(bookingRow: LockedBookingSummary, userId: string): never {
+  if (bookingRow.user_id !== userId) {
+    throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
+  }
+  if (bookingRow.status === 'cancelled') {
+    throw new AppError(409, 'BOOKING_ALREADY_CANCELLED', 'Booking has already been cancelled');
+  }
+  throw new AppError(409, 'EVENT_STARTED', 'Cannot cancel bookings for an event that has started');
 }
 
 /** Creates PostgreSQL-backed transactional operations for bookings. */
@@ -133,7 +221,6 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
             'SELECT (starts_at <= clock_timestamp()) AS started FROM events WHERE id = $1',
             [eventId],
           );
-          await client.query('ROLLBACK');
           if (check.rows[0]?.started) {
             throw new AppError(
               409,
@@ -179,21 +266,14 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
           'SELECT COUNT(*) AS total FROM bookings WHERE user_id = $1',
           [userId],
         );
-        const listRes = await client.query<{
-          id: string;
-          user_id: string;
-          event_id: string;
-          event_name: string;
-          event_venue: string;
-          event_starts_at: Date;
-          tickets: number;
-          unit_price_minor: number;
-          total_price_minor: string;
-          status: BookingStatus;
-          booked_at: Date;
-          cancelled_at: Date | null;
-          event_started: boolean;
-        }>(
+        const listRes = await client.query<
+          RawBookingColumns & {
+            event_name: string;
+            event_venue: string;
+            event_starts_at: Date;
+            event_started: boolean;
+          }
+        >(
           `SELECT
              b.id,
              b.user_id,
@@ -217,21 +297,14 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
         );
         await client.query('COMMIT');
         return {
-          rows: listRes.rows.map((r) => ({
-            id: r.id,
-            userId: r.user_id,
-            eventId: r.event_id,
-            eventName: r.event_name,
-            eventVenue: r.event_venue,
-            eventStartsAt: r.event_starts_at,
-            tickets: r.tickets,
-            unitPriceMinor: r.unit_price_minor,
-            totalPriceMinor: Number(r.total_price_minor),
-            status: r.status,
-            bookedAt: r.booked_at,
-            cancelledAt: r.cancelled_at,
-            eventStarted: Boolean(r.event_started),
-          })),
+          rows: listRes.rows.map((r) =>
+            mapBookingRow(r, {
+              name: r.event_name,
+              venue: r.event_venue,
+              startsAt: r.event_starts_at,
+              started: Boolean(r.event_started),
+            }),
+          ),
           total: Number(countRes.rows[0]?.total ?? 0),
         };
       } catch (err) {
@@ -246,92 +319,31 @@ export function createBookingsRepository(pool: Pool, deps?: BookingsRepositoryDe
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        const lookup = await client.query<{ event_id: string }>(
-          'SELECT event_id FROM bookings WHERE id = $1',
-          [bookingId],
-        );
-        const eventId = lookup.rows[0]?.event_id;
+        const eventId = await lookupBookingEventId(client, bookingId);
         if (!eventId) {
           await client.query('ROLLBACK');
           return null;
         }
 
-        // Canonical lock order: events FIRST, then bookings.
-        const lockedEvent = await client.query<{
-          id: string;
-          name: string;
-          venue: string;
-          starts_at: Date;
-        }>('SELECT id, name, venue, starts_at FROM events WHERE id = $1 FOR UPDATE', [eventId]);
-        const lockedBooking = await client.query<{
-          id: string;
-          user_id: string;
-          status: BookingStatus;
-        }>('SELECT id, user_id, status FROM bookings WHERE id = $1 FOR UPDATE', [bookingId]);
-
-        const eventRow = lockedEvent.rows[0];
-        const bookingRow = lockedBooking.rows[0];
-        if (!eventRow || !bookingRow) {
+        const locked = await lockEventAndBooking(client, eventId, bookingId);
+        if (!locked) {
           await client.query('ROLLBACK');
           return null;
         }
 
-        const updatedRes = await client.query<{
-          id: string;
-          user_id: string;
-          event_id: string;
-          tickets: number;
-          unit_price_minor: number;
-          total_price_minor: string;
-          status: BookingStatus;
-          booked_at: Date;
-          cancelled_at: Date | null;
-        }>(
-          `UPDATE bookings b
-           SET status = 'cancelled', cancelled_at = clock_timestamp()
-           FROM events e
-           WHERE b.id = $1 AND b.user_id = $2 AND b.status = 'confirmed'
-             AND e.id = b.event_id AND e.starts_at > clock_timestamp()
-           RETURNING b.id, b.user_id, b.event_id, b.tickets, b.unit_price_minor, b.total_price_minor, b.status, b.booked_at, b.cancelled_at`,
-          [bookingId, userId],
-        );
-        const updated = updatedRes.rows[0];
+        const updated = await executeGuardedCancelUpdate(client, bookingId, userId);
         if (!updated) {
-          await client.query('ROLLBACK');
-          if (bookingRow.user_id !== userId) {
-            throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
-          }
-          if (bookingRow.status === 'cancelled') {
-            throw new AppError(
-              409,
-              'BOOKING_ALREADY_CANCELLED',
-              'Booking has already been cancelled',
-            );
-          }
-          throw new AppError(
-            409,
-            'EVENT_STARTED',
-            'Cannot cancel bookings for an event that has started',
-          );
+          throwCancelConflictError(locked.bookingRow, userId);
         }
 
-        await restoreEventSeats(client, eventRow.id, updated.tickets);
+        await restoreEventSeats(client, locked.eventRow.id, updated.tickets);
         await client.query('COMMIT');
-        return {
-          id: updated.id,
-          userId: updated.user_id,
-          eventId: updated.event_id,
-          eventName: eventRow.name,
-          eventVenue: eventRow.venue,
-          eventStartsAt: eventRow.starts_at,
-          tickets: updated.tickets,
-          unitPriceMinor: updated.unit_price_minor,
-          totalPriceMinor: Number(updated.total_price_minor),
-          status: updated.status,
-          bookedAt: updated.booked_at,
-          cancelledAt: updated.cancelled_at,
-          eventStarted: false,
-        };
+        return mapBookingRow(updated, {
+          name: locked.eventRow.name,
+          venue: locked.eventRow.venue,
+          startsAt: locked.eventRow.starts_at,
+          started: false,
+        });
       } catch (err) {
         await client.query('ROLLBACK').catch(() => undefined);
         throw err;

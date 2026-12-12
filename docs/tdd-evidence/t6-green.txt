@@ -1,0 +1,307 @@
+Date: 2026-12-12T09:33:27Z | Node: v24.20.0 | HEAD: 708800494fb13cba417e0dadf827ad1daf56493b | Cmd: npm run lint && npx prettier --check src/modules/bookings/bookings.repository.ts && npm run typecheck && npm run test:implemented && npm run coverage
+
+
+> seatcraft-backend@0.1.0 lint
+> eslint .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> seatcraft-backend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> seatcraft-backend@0.1.0 test:implemented
+> npm run test:unit && npm run test:http && npm run test:integration && npm run test:security && npm run test:concurrency && npm run test:property
+
+
+> seatcraft-backend@0.1.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/unit/money.test.ts (16 tests) 27ms
+ ✓ tests/unit/bookings-schema.test.ts (11 tests) 20ms
+ ✓ tests/unit/env.test.ts (11 tests) 54ms
+ ✓ tests/unit/events-search-schema.test.ts (16 tests) 40ms
+ ✓ tests/unit/events-schema.test.ts (26 tests) 44ms
+ ✓ tests/unit/db-reliability.test.ts (2 tests) 12ms
+
+ Test Files  6 passed (6)
+      Tests  82 passed (82)
+   Start at  15:03:54
+   Duration  3.76s (import 87%, tests 5%, transform 4%, worker 3%)
+
+
+> seatcraft-backend@0.1.0 test:http
+> vitest run tests/http --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/http/booking-rate-limit.test.ts (4 tests) 247ms
+ ✓ tests/http/auth-rate-limit.test.ts (4 tests) 247ms
+ ✓ tests/http/auth-register-validation.test.ts (9 tests) 111ms
+ ✓ tests/http/bookings-validation.test.ts (10 tests) 113ms
+ ✓ tests/http/error-handler-logging.test.ts (2 tests) 75ms
+ ✓ tests/http/events-validation.test.ts (1 test) 57ms
+ ✓ tests/http/not-found.test.ts (2 tests) 62ms
+ ✓ tests/http/events-search-validation.test.ts (1 test) 59ms
+ ✓ tests/http/request-id.test.ts (9 tests) 73ms
+ ✓ tests/http/error-handler.test.ts (1 test) 72ms
+ ✓ tests/http/health.test.ts (1 test) 50ms
+ ✓ tests/http/server-reliability.test.ts (1 test) 22ms
+
+ Test Files  12 passed (12)
+      Tests  45 passed (45)
+   Start at  15:03:59
+   Duration  29.59s (import 92%, tests 5%, transform 2%, worker 1%)
+
+     Import  55 modules were evaluated 81 times · 22.94s total, 92% of tracked time
+             ~7.36s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+> seatcraft-backend@0.1.0 test:integration
+> vitest run tests/integration --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/integration/bookings-atomicity-lockwait.test.ts (4 tests) 3059ms
+   ✓ Booking atomicity rollback (B-08) & lock-wait start-time cutoff (B-15, BK-15) (4)
+     ✓ rejects a booking blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (B-15, BK-15) 1098ms
+     ✓ rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10) 1023ms
+ ✓ tests/integration/events-add-seats.test.ts (8 tests) 2814ms
+ ✓ tests/integration/events-create.test.ts (4 tests) 1490ms
+ ✓ tests/integration/auth-register.test.ts (3 tests) 1604ms
+   ✓ POST /api/auth/register — registration & invariants (A-02..A-06) (3)
+     ✓ handles 20 parallel duplicate registrations cleanly with 1x201 and 19x409 (A-05) 703ms
+ ✓ tests/integration/events-list-delete.test.ts (3 tests) 5410ms
+   ✓ DELETE /api/events/:id & GET /api/events — delete and upcoming list (E-17, E-19) (3)
+     ✓ DELETE enforces 401/403/400/404 and deletes event with 204 for admin (E-17) 316ms
+ ✓ tests/integration/events-update.test.ts (3 tests) 1442ms
+ ✓ tests/integration/auth-login.test.ts (3 tests) 1053ms
+ ✓ tests/integration/bookings-cancel.test.ts (5 tests) 2352ms
+ ✓ tests/integration/bookings-create.test.ts (5 tests) 1303ms
+ ✓ tests/integration/auth-middleware.test.ts (4 tests) 1077ms
+ ✓ tests/integration/bookings-me.test.ts (2 tests) 946ms
+ ✓ tests/integration/events-search.test.ts (4 tests) 1197ms
+ ✓ tests/integration/db-constraints.test.ts (3 tests) 1031ms
+ ✓ tests/integration/seed-admin.test.ts (3 tests) 941ms
+ ✓ tests/integration/server-boot.test.ts (1 test) 613ms
+ ✓ tests/integration/migrations.test.ts (1 test) 544ms
+ ✓ tests/integration/db-health.test.ts (1 test) 411ms
+
+ Test Files  17 passed (17)
+      Tests  57 passed (57)
+   Start at  15:04:30
+   Duration  101.09s (import 67%, tests 32%, transform 1%)
+
+     Import  65 modules were evaluated 92 times · 58.18s total, 67% of tracked time
+             ~17.07s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+> seatcraft-backend@0.1.0 test:security
+> vitest run tests/security --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/security/api-security-sweep.test.ts (4 tests) 1780ms
+   ✓ API security sweep against live PostgreSQL (M8.1 HARDEN) (4)
+     ✓ blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12) 503ms
+     ✓ prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02) 419ms
+ ✓ tests/security/cors-helmet.test.ts (4 tests) 68ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  15:06:13
+   Duration  17.72s (import 75%, tests 23%, transform 2%)
+
+
+> seatcraft-backend@0.1.0 test:concurrency
+> vitest run tests/concurrency --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/concurrency/bookings-cancel-race.test.ts (3 tests) 1829ms
+   ✓ POST /api/bookings/:id/cancel & delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) (3)
+     ✓ restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5) 610ms
+     ✓ conserves I1/I2 during simultaneous cancels and parallel re-bookings (CN-09, E3) 375ms
+ ✓ tests/concurrency/bookings-race.test.ts (3 tests) 3342ms
+   ✓ POST /api/events/:id/book — concurrency & contention races (B-09, B-10, EV-11) (3)
+     ✓ allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04) 972ms
+     ✓ allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05) 441ms
+     ✓ preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11) 605ms
+ ✓ tests/concurrency/events-add-seats-race.test.ts (1 test) 1209ms
+   ✓ POST /api/events/:id/add-seats — atomic increment race (E-15) (1)
+     ✓ applies 30 parallel add-seats(+1) atomically without lost updates (10 -> 40) 601ms
+ ✓ tests/concurrency/events-create-race.test.ts (1 test) 1087ms
+   ✓ POST /api/events — code uniqueness concurrency race (E-07, EV-06) (1)
+     ✓ handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500) 555ms
+
+ Test Files  4 passed (4)
+      Tests  8 passed (8)
+   Start at  15:06:34
+   Duration  31.93s (import 66%, tests 33%, transform 1%)
+
+
+> seatcraft-backend@0.1.0 test:property
+> vitest run tests/property --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+
+ ✓ tests/property/booking-conservation.property.test.ts (1 test) 3244ms
+   ✓ Booking & cancellation conservation property (B-11, C-09, CN-07, I1..I5) (1)
+     ✓ maintains I1-I5 invariants across arbitrary book/cancel/add-seats sequences in PostgreSQL 2723ms
+ ✓ tests/property/search-filters.property.test.ts (1 test) 1405ms
+ ✓ tests/property/money.property.test.ts (1 test) 47ms
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  15:07:08
+   Duration  19.99s (import 57%, tests 42%, transform 1%)
+
+
+> seatcraft-backend@0.1.0 coverage
+> vitest run --coverage --fileParallelism=false
+
+
+ RUN  v5.1.2 E:/Incubyte/SeatCraft/backend
+      Coverage enabled with v8
+
+ ✓ tests/integration/events-list-delete.test.ts (3 tests) 1361ms
+   ✓ DELETE /api/events/:id & GET /api/events — delete and upcoming list (E-17, E-19) (3)
+     ✓ DELETE enforces 401/403/400/404 and deletes event with 204 for admin (E-17) 345ms
+ ✓ tests/concurrency/bookings-race.test.ts (3 tests) 2970ms
+   ✓ POST /api/events/:id/book — concurrency & contention races (B-09, B-10, EV-11) (3)
+     ✓ allows exact 10x201 and 40x409 for 50 parallel 1-ticket bookings vs 10 seats (B-09, BK-04) 924ms
+     ✓ allows exact 3x201 and 27x409 leaving 1 seat for 30 parallel 3-ticket bookings vs 10 seats (B-10, BK-05) 461ms
+     ✓ preserves seat conservation during 20 parallel add-seats(+1) interleaved with 20 parallel book(1) (EV-11) 711ms
+ ✓ tests/property/booking-conservation.property.test.ts (1 test) 1403ms
+   ✓ Booking & cancellation conservation property (B-11, C-09, CN-07, I1..I5) (1)
+     ✓ maintains I1-I5 invariants across arbitrary book/cancel/add-seats sequences in PostgreSQL 813ms
+ ✓ tests/integration/bookings-atomicity-lockwait.test.ts (4 tests) 3184ms
+   ✓ Booking atomicity rollback (B-08) & lock-wait start-time cutoff (B-15, BK-15) (4)
+     ✓ rejects a booking blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (B-15, BK-15) 1083ms
+     ✓ rejects a cancellation blocked on FOR UPDATE across starts_at with 409 EVENT_STARTED via clock_timestamp() (C-10, CN-10) 1026ms
+ ✓ tests/integration/events-add-seats.test.ts (8 tests) 2486ms
+   ✓ POST /api/events/:id/add-seats — validation, guards & cap (E-13, E-14, E-16) (8)
+     ✓ rejects unauthenticated 401, non-admin 403, invalid UUID 400, and unknown event 404 (E-14) 359ms
+ ✓ tests/integration/bookings-cancel.test.ts (5 tests) 1633ms
+ ✓ tests/concurrency/bookings-cancel-race.test.ts (3 tests) 1968ms
+   ✓ POST /api/bookings/:id/cancel & delete-vs-book contention races (C-06, CN-04, CN-09, EV-13) (3)
+     ✓ restores seats exactly once for 20 parallel cancel calls on one booking (C-06, CN-04, I5) 663ms
+     ✓ conserves I1/I2 during simultaneous cancels and parallel re-bookings (CN-09, E3) 439ms
+ ✓ tests/security/api-security-sweep.test.ts (4 tests) 1914ms
+   ✓ API security sweep against live PostgreSQL (M8.1 HARDEN) (4)
+     ✓ blocks mass assignment across register, event update, and ticket booking (AU-03, EV-08, BK-12) 403ms
+     ✓ prevents SQL/ILIKE injection, user enumeration, and cross-user booking access (AU-07, SE-01, BK-13, CN-02) 502ms
+ ✓ tests/integration/auth-register.test.ts (3 tests) 2947ms
+   ✓ POST /api/auth/register — registration & invariants (A-02..A-06) (3)
+     ✓ handles 20 parallel duplicate registrations cleanly with 1x201 and 19x409 (A-05) 895ms
+ ✓ tests/integration/events-create.test.ts (4 tests) 1507ms
+ ✓ tests/integration/events-update.test.ts (3 tests) 1436ms
+   ✓ PUT /api/events/:id — update, guards, scoped uniqueness & mass-assignment strip (E-09..E-12) (3)
+     ✓ rejects missing token with 401 and regular user with 403 (E-12) 358ms
+ ✓ tests/property/search-filters.property.test.ts (1 test) 1134ms
+   ✓ event search filter invariants (E-EVT-03, S-08) (1)
+     ✓ matches reference AND-composition, literal escaping, and subset monotonicity across filter combinations 449ms
+ ✓ tests/integration/bookings-create.test.ts (5 tests) 1314ms
+ ✓ tests/concurrency/events-add-seats-race.test.ts (1 test) 1158ms
+   ✓ POST /api/events/:id/add-seats — atomic increment race (E-15) (1)
+     ✓ applies 30 parallel add-seats(+1) atomically without lost updates (10 -> 40) 582ms
+ ✓ tests/integration/events-search.test.ts (4 tests) 1251ms
+ ✓ tests/concurrency/events-create-race.test.ts (1 test) 1077ms
+   ✓ POST /api/events — code uniqueness concurrency race (E-07, EV-06) (1)
+     ✓ handles 20 parallel event creates with one code cleanly (1x201, 19x409, zero 500) 542ms
+ ✓ tests/integration/auth-middleware.test.ts (4 tests) 997ms
+ ✓ tests/integration/auth-login.test.ts (3 tests) 1125ms
+ ✓ tests/integration/db-constraints.test.ts (3 tests) 992ms
+ ✓ tests/integration/bookings-me.test.ts (2 tests) 1428ms
+   ✓ GET /api/bookings/me — ownership, order, canCancel, pagination & no N+1 (B-13, BK-13, BK-14) (2)
+     ✓ requires auth, scopes to caller, sorts newest first, joins event info, and computes canCancel (B-13, BK-13) 482ms
+ ✓ tests/integration/seed-admin.test.ts (3 tests) 978ms
+ ✓ tests/integration/server-boot.test.ts (1 test) 890ms
+ ✓ tests/integration/migrations.test.ts (1 test) 750ms
+ ✓ tests/integration/db-health.test.ts (1 test) 488ms
+ ✓ tests/http/auth-rate-limit.test.ts (4 tests) 287ms
+ ✓ tests/http/booking-rate-limit.test.ts (4 tests) 230ms
+ ✓ tests/http/bookings-validation.test.ts (10 tests) 105ms
+ ✓ tests/http/auth-register-validation.test.ts (9 tests) 128ms
+ ✓ tests/http/error-handler-logging.test.ts (2 tests) 92ms
+ ✓ tests/http/request-id.test.ts (9 tests) 125ms
+ ✓ tests/http/error-handler.test.ts (1 test) 69ms
+ ✓ tests/security/cors-helmet.test.ts (4 tests) 99ms
+ ✓ tests/http/not-found.test.ts (2 tests) 76ms
+ ✓ tests/http/events-search-validation.test.ts (1 test) 58ms
+ ✓ tests/http/events-validation.test.ts (1 test) 121ms
+ ✓ tests/unit/env.test.ts (11 tests) 35ms
+ ✓ tests/http/health.test.ts (1 test) 72ms
+ ✓ tests/property/money.property.test.ts (1 test) 50ms
+ ✓ tests/unit/events-schema.test.ts (26 tests) 26ms
+ ✓ tests/unit/events-search-schema.test.ts (16 tests) 23ms
+ ✓ tests/unit/money.test.ts (16 tests) 11ms
+ ✓ tests/http/server-reliability.test.ts (1 test) 28ms
+ ✓ tests/unit/bookings-schema.test.ts (11 tests) 13ms
+ ✓ tests/unit/db-reliability.test.ts (2 tests) 15ms
+
+ Test Files  44 passed (44)
+      Tests  203 passed (203)
+   Start at  15:07:31
+   Duration  185.73s (import 74%, tests 24%, worker 1%, transform 1%)
+
+     Import  93 modules were evaluated 120 times · 117.13s total, 74% of tracked time
+             ~26.35s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   90.15 |    87.59 |   86.92 |   92.62 |                   
+ src               |   94.44 |      100 |     100 |   94.44 |                   
+  app.ts           |     100 |      100 |     100 |     100 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 1                 
+ src/config        |   96.96 |    89.65 |     100 |   96.87 |                   
+  env.ts           |   96.96 |    89.65 |     100 |   96.87 | 68                
+ src/db            |    72.5 |     62.5 |   64.28 |   71.79 |                   
+  client.ts        |   84.61 |    55.55 |     100 |   84.61 | 18,26             
+  migrate.ts       |    87.5 |    66.66 |     100 |   85.71 | 17                
+  ...res-errors.ts |   72.72 |    66.66 |     100 |   72.72 | 10,14,22          
+  schema.ts        |    37.5 |      100 |       0 |    37.5 | 14,35,55-66       
+ ...ttp/middleware |   98.14 |    88.57 |     100 |   98.11 |                   
+  error-handler.ts |     100 |     92.3 |     100 |     100 | 47                
+  rate-limit.ts    |     100 |    83.33 |     100 |     100 | 23                
+  request-id.ts    |     100 |    83.33 |     100 |     100 | 18                
+  require-auth.ts  |     100 |      100 |     100 |     100 |                   
+  require-role.ts  |   85.71 |       75 |     100 |   85.71 | 10                
+ src/http/routes   |   83.21 |    87.96 |   66.66 |   89.06 |                   
+  auth.routes.ts   |    92.3 |     87.5 |     100 |    92.3 | 55-58             
+  ...ngs.routes.ts |   85.18 |    95.83 |   66.66 |      92 | 46-47             
+  events.routes.ts |   79.76 |       85 |   58.82 |   87.01 | ...32-133,159-160 
+ src/modules/auth  |    93.1 |       84 |     100 |    93.1 |                   
+  ...repository.ts |   88.88 |       75 |     100 |   88.88 | 48,61             
+  auth.schema.ts   |     100 |      100 |     100 |     100 |                   
+  auth.service.ts  |     100 |      100 |     100 |     100 |                   
+  jwt.ts           |   92.85 |    88.88 |     100 |   92.85 | 29                
+  password.ts      |   88.88 |       50 |     100 |   88.88 | 22                
+ ...dules/bookings |   90.62 |    88.88 |   85.71 |   94.56 |                   
+  ...repository.ts |   88.88 |    85.71 |      80 |    93.5 | ...11-312,330-331 
+  ...ngs.schema.ts |     100 |      100 |     100 |     100 |                   
+  ...gs.service.ts |     100 |      100 |     100 |     100 |                   
+ ...modules/events |   93.02 |    90.32 |    92.5 |    95.7 |                   
+  ...repository.ts |   89.77 |    85.29 |   78.57 |   92.94 | ...29,139,147,167 
+  events.schema.ts |   97.77 |    92.59 |     100 |   97.67 | 86                
+  ...ts.service.ts |   94.87 |    93.75 |     100 |     100 | 82-83             
+ src/shared        |   95.23 |    92.68 |     100 |   95.12 |                   
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  logger.ts        |     100 |      100 |     100 |     100 |                   
+  money.ts         |   94.44 |    95.65 |     100 |   94.44 | 40                
+  pagination.ts    |    90.9 |    66.66 |     100 |    90.9 | 17                
+-------------------|---------|----------|---------|---------|-------------------
