@@ -115,7 +115,7 @@ Seatcraft resolves this across all event-scoped mutations:
 
 - **Node.js `>= 24.0.0`** and `npm`
 - **Docker** (used for local PostgreSQL 16 via Docker Compose and Testcontainers backend integration tests)
-- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (`cd E:\Incubyte\SeatCraft`), not lowercase `e:\`.
+- *(Windows users)*: Vitest 5 on Windows is sensitive to drive-letter casing; open your shell using an uppercase drive letter (for example `C:\path\to\SeatCraft`), not a lowercase drive letter (`c:\...`).
 
 ### 1. Start PostgreSQL 16
 
@@ -409,7 +409,7 @@ I treated AI tools as pair programmers working inside strict process guardrails 
 
 - **ChatGPT**: Used in the initial brainstorming phase for architecture trade-offs, judging workflow pacing, and evaluating intermediate repository readiness ([`prompts/chatgpt/`](prompts/chatgpt/)).
 - **Claude**: Used to establish the technical blueprint, architecture decision records, milestone roadmap, git/TDD governance framework, and the "Box Office" visual direction plan ([`prompts/claude/`](prompts/claude/)).
-- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 8 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks ([`prompts/antigravity/`](prompts/antigravity/) — `m0`–`m6` JSONL logs committed; `m7`–`m8` session exports to be added before final release tagging `[HUMAN TO CONFIRM]`).
+- **Google Antigravity (`Gemini 4 Hydrogen`)**: Used across Milestones 0 through 8 to write tests first (`RED`), implement backend modules and React/RTK Query components (`GREEN`), author ADRs, build Playwright accessibility/E2E suites, and script `k6` load benchmarks. Raw JSONL session exports currently committed in [`prompts/antigravity/`](prompts/antigravity/) are `2026-12-11_01_m0-m1.jsonl`, `2026-12-11_01_m0-m2.jsonl`, `2026-12-11_02_m3.jsonl`, `2026-12-11_03_m4.jsonl`, `2026-12-11_04_m5.jsonl`, and `2026-12-11_05_m6.jsonl`.
 
 ### How Generated Code and Tests Were Reviewed
 
@@ -429,4 +429,4 @@ AI accelerated boilerplate and edge-case brainstorming, but reviewing live runs 
 
 ### Reflection on How AI Impacted My Workflow
 
-Using AI inside a disciplined TDD harness dramatically compressed feedback cycles on repetitive scaffolding, Zod boundary cases, property-based generators (`fast-check`), and cross-viewport Playwright assertions, freeing my attention for transaction isolation (`FOR UPDATE` + post-lock `clock_timestamp()`), API contract consistency, and UX craft. At the same time, AI confidently introduced subtle runtime mismatches—especially around framework upgrades (Express 5, Vitest 5 on Windows), `node-postgres` type coercions, and accessibility contrast—confirming that fast AI output only translates into reliable software when paired with real databases, strict pre-commit failure evidence, and deliberate human code review. `[HUMAN TO CONFIRM]`
+Using AI inside a disciplined TDD harness dramatically compressed feedback cycles on repetitive scaffolding, Zod boundary cases, property-based generators (`fast-check`), and cross-viewport Playwright assertions, freeing my attention for transaction isolation (`FOR UPDATE` + post-lock `clock_timestamp()`), API contract consistency, and UX craft. At the same time, AI confidently introduced subtle runtime mismatches—especially around framework upgrades (Express 5, Vitest 5 on Windows), `node-postgres` type coercions, and accessibility contrast—confirming that fast AI output only translates into reliable software when paired with real databases, strict pre-commit failure evidence, and deliberate human code review.

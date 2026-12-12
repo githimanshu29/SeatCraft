@@ -4,9 +4,9 @@ This guide walks step-by-step from zero to a verified live deployment using **Re
 
 > [!IMPORTANT]
 > **Pre-deploy code items required before pushing for Render + Vercel:**
-> 1. **Vercel SPA fallback + API origin**: [`frontend/src/app/api.ts`](file:///e:/Incubyte/SeatCraft/frontend/src/app/api.ts) currently builds `${window.location.origin}/api`. For cross-origin Vercel -> Render hosting, `api.ts` needs `VITE_API_BASE_URL` support plus a `frontend/vercel.json` rewrite (`/(.*) -> /index.html`) so refreshing `/bookings`, `/admin`, or `/login` never returns a Vercel 404.
-> 2. **Render reverse proxy IP header**: [`backend/src/app.ts`](file:///e:/Incubyte/SeatCraft/backend/src/app.ts) should enable `app.set('trust proxy', 1)` so `express-rate-limit` reads client IPs cleanly behind Render's proxy instead of sharing one proxy IP across all users.
-> 3. **Build & Start commands with `devDependencies`**: [`backend/package.json`](file:///e:/Incubyte/SeatCraft/backend/package.json) runs `db:migrate` (`drizzle-kit`) and `seed:admin` (`tsx`) from `devDependencies`. Using `--include=dev` in Render's Build Command ensures `npm run db:migrate && npm run seed:admin && npm start` runs reliably even on Render's Free Tier (which has no Pre-Deploy step or interactive shell).
+> 1. **Vercel SPA fallback + API origin**: [`frontend/src/app/api.ts`](../frontend/src/app/api.ts) currently builds `${window.location.origin}/api`. For cross-origin Vercel -> Render hosting, `api.ts` needs `VITE_API_BASE_URL` support plus a `frontend/vercel.json` rewrite (`/(.*) -> /index.html`) so refreshing `/bookings`, `/admin`, or `/login` never returns a Vercel 404.
+> 2. **Render reverse proxy IP header**: [`backend/src/app.ts`](../backend/src/app.ts) should enable `app.set('trust proxy', 1)` so `express-rate-limit` reads client IPs cleanly behind Render's proxy instead of sharing one proxy IP across all users.
+> 3. **Build & Start commands with `devDependencies`**: [`backend/package.json`](../backend/package.json) runs `db:migrate` (`drizzle-kit`) and `seed:admin` (`tsx`) from `devDependencies`. Using `--include=dev` in Render's Build Command ensures `npm run db:migrate && npm run seed:admin && npm start` runs reliably even on Render's Free Tier (which has no Pre-Deploy step or interactive shell).
 
 ---
 

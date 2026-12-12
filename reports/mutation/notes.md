@@ -2,7 +2,7 @@
 
 ## Execution Verdict (`@stryker-mutator/vitest-runner` + Vitest 5.1.2 on Windows)
 - Automated `stryker run` was attempted (`@stryker-mutator/core` + `@stryker-mutator/vitest-runner`) and hung during dry-run/worker execution on Windows (`threads` rejected `process.chdir()`, while `forks` timed out at `360s` even with a scoped `vitest.stryker.config.ts` and single-file `--mutate src/shared/money.ts`).
-- Per [`AGENTS.md`](file:///e:/Incubyte/SeatCraft/AGENTS.md) rule 4 and [`docs/00-requirements-matrix.md`](file:///e:/Incubyte/SeatCraft/docs/00-requirements-matrix.md) (`C-04` is an optional engineering improvement, not a mandatory PDF requirement), automated Stryker packages were removed to avoid keeping broken/unused dependencies in `backend/package.json`.
+- Per [`AGENTS.md`](../../AGENTS.md) rule 4 and [`docs/00-requirements-matrix.md`](../../docs/00-requirements-matrix.md) (`C-04` is an optional engineering improvement, not a mandatory PDF requirement), automated Stryker packages were removed to avoid keeping broken/unused dependencies in `backend/package.json`.
 
 ## Verification of Listed Critical Operators (`docs/04-adversarial-matrix.md`)
 Each operator flagged for mutation verification in `docs/04-adversarial-matrix.md` is already guarded by explicit boundary, concurrency, property, and security tests:
