@@ -17,6 +17,7 @@ export interface AuthRouterDeps {
 export function createAuthRouter(deps?: AuthRouterDeps): Router {
   const router = Router();
   const rateLimitMax = deps?.env?.AUTH_RATE_LIMIT_MAX ?? 0;
+  const trustProxyHops = deps?.env?.TRUST_PROXY ?? 0;
 
   if (rateLimitMax > 0) {
     router.use(
@@ -25,6 +26,7 @@ export function createAuthRouter(deps?: AuthRouterDeps): Router {
         limit: rateLimitMax,
         standardHeaders: 'draft-8',
         legacyHeaders: false,
+        validate: trustProxyHops > 0 ? undefined : { xForwardedForHeader: false },
         handler: (_req, res) => {
           res
             .status(429)

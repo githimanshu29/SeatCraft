@@ -21,6 +21,7 @@ export interface CreateAppOptions {
 /** Creates the Express application instance without binding a network port. */
 export function createApp(options?: CreateAppOptions): Express {
   const app = express();
+  app.set('trust proxy', options?.env?.TRUST_PROXY ?? 0);
 
   app.use(requestIdMiddleware);
   app.use(

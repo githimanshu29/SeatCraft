@@ -58,8 +58,14 @@ const envSchema = z
           'CORS_ORIGINS must be comma-separated http:// or https:// origins without paths or wildcards',
       }),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(0).max(1000).default(10),
-    // Compile-only stub for T4 RED (real validation added in GREEN).
-    TRUST_PROXY: z.unknown().optional().transform(() => -1),
+    TRUST_PROXY: z.preprocess((value) => {
+      if (value === undefined) return 0;
+      if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed.length === 0 ? Number.NaN : Number(trimmed);
+      }
+      return value;
+    }, z.number().int().min(0).max(10)),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && data.AUTH_RATE_LIMIT_MAX === 0) {

@@ -5,7 +5,7 @@ This guide walks step-by-step from zero to a verified live deployment using **Re
 > [!IMPORTANT]
 > **Pre-deploy code items required before pushing for Render + Vercel:**
 > 1. **Vercel SPA fallback + API origin**: [`frontend/src/app/api.ts`](../frontend/src/app/api.ts) currently builds `${window.location.origin}/api`. For cross-origin Vercel -> Render hosting, `api.ts` needs `VITE_API_BASE_URL` support plus a `frontend/vercel.json` rewrite (`/(.*) -> /index.html`) so refreshing `/bookings`, `/admin`, or `/login` never returns a Vercel 404.
-> 2. **Render reverse proxy IP header**: [`backend/src/app.ts`](../backend/src/app.ts) should enable `app.set('trust proxy', 1)` so `express-rate-limit` reads client IPs cleanly behind Render's proxy instead of sharing one proxy IP across all users.
+> 2. **Render reverse proxy IP header**: Configure `TRUST_PROXY=1` on Render so `app.set('trust proxy', env.TRUST_PROXY)` in [`backend/src/app.ts`](../backend/src/app.ts) trusts one reverse-proxy hop and `express-rate-limit` reads client IPs cleanly instead of sharing one proxy IP across all users.
 > 3. **Build & Start commands with `devDependencies`**: [`backend/package.json`](../backend/package.json) runs `db:migrate` (`drizzle-kit`) and `seed:admin` (`tsx`) from `devDependencies`. Using `--include=dev` in Render's Build Command ensures `npm run db:migrate && npm run seed:admin && npm start` runs reliably even on Render's Free Tier (which has no Pre-Deploy step or interactive shell).
 
 ---
@@ -72,6 +72,7 @@ Browser (HTTPS)
    | `JWT_SECRET` | Generate a real random 48+ byte secret locally via `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` — **never** reuse the dev `.env.example` string |
    | `JWT_EXPIRES_IN` | `1h` |
    | `AUTH_RATE_LIMIT_MAX` | `10` *(must be >= `1` in `production`; `0` is rejected at startup!)* |
+| `TRUST_PROXY` | `1` *(trusts Render's 1 reverse-proxy hop so `express-rate-limit` isolates client IPs cleanly)* |
    | `CORS_ORIGINS` | Temporarily set `http://localhost:5173` (you will replace this with your exact Vercel `https://...vercel.app` URL in Step 4!) — **no trailing slash, no `*`** |
    | `ADMIN_NAME` | `Seatcraft Admin` *(Render UI handles spaces safely)* |
    | `ADMIN_EMAIL` | Your chosen live admin login email (e.g. `admin@seatcraft.app`) |
@@ -130,5 +131,5 @@ Browser (HTTPS)
 | Render deploy logs `Invalid environment configuration: AUTH_RATE_LIMIT_MAX` | `AUTH_RATE_LIMIT_MAX=0` was copied from test config | Set `AUTH_RATE_LIMIT_MAX=10` (`>= 1` required in `NODE_ENV=production`) |
 | Render build/start fails: `drizzle-kit: not found` | Render skipped `devDependencies` because `NODE_ENV=production` | Set Build Command to `npm ci --include=dev && npm run build` |
 | Render logs `self-signed certificate` on Postgres | External DB URL used without matching region Internal URL | Switch `DATABASE_URL` to Render **Internal Database URL** in the same region |
-| `Express` rate-limit warnings or all users rate-limited at once | `trust proxy` disabled behind Render reverse proxy | Ensure `app.set('trust proxy', 1)` is configured in `backend/src/app.ts` |
+| `Express` rate-limit warnings or all users rate-limited at once | `TRUST_PROXY` left at `0` behind Render reverse proxy | Set `TRUST_PROXY=1` in Render Environment Variables & redeploy |
 | First login after 15 mins spins for ~40s / times out | Render Free web service waking from sleep | Wait ~45s and retry once (`EventsPage` / Auth shows clean retry message) |
